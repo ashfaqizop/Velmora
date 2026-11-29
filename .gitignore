@@ -55,3 +55,6 @@ vault.enc
 
 # Third-party repos cloned for reference, never committed
 /.cache/
+
+# Personal .vlm unlocker and its keys, kept local
+/docs/unvlm/
