@@ -917,7 +917,8 @@ impl Provider for MovieLinkBd {
             return Ok(hit);
         }
         let q: String = url::form_urlencoded::byte_serialize(query.trim().as_bytes()).collect();
-        let (html, slugs) = tokio::join!(self.page(&format!("search?q={q}")), self.slugs(query));
+        let path = format!("search?q={q}");
+        let (html, slugs) = tokio::join!(self.page(&path), self.slugs(query));
         let found = parse_search(&html?, &slugs);
         self.ctx.cache.put(&key, &found, ttl::SEARCH).await;
         Ok(found)

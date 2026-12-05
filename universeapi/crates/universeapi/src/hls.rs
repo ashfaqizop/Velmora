@@ -273,7 +273,7 @@ pub(crate) async fn download(
         _ => (0, 0),
     };
 
-    let mut file = tokio::fs::OpenOptions::new().create(true).write(true).truncate(false).open(&part).await.map_err(fs)?;
+    let file = tokio::fs::OpenOptions::new().create(true).write(true).truncate(false).open(&part).await.map_err(fs)?;
     file.set_len(written).await.map_err(fs)?;
     let mut file = tokio::io::BufWriter::new(file);
     {
