@@ -165,7 +165,7 @@ the rest of the app.
 - Any card can be exported, not just the summary. Samples of every design:
   [docs/wrapped-samples](wrapped-samples/README.md).
 
-### 4.5: Music cache
+### 4.5: Music cache (done)
 
 - Songs you play are cached up to 2 GB, with their metadata, cover and synced
   lyrics, in a local index. They start at once.

@@ -297,6 +297,23 @@ export const musicRadio = (videoId: string) => invoke<MusicTrackPage>("music_rad
 export const musicQueueMore = (token: string) => invoke<MusicTrackPage>("music_queue_more", { token });
 export const musicLyrics = (videoId: string, title: string, artist: string, duration?: number | null) =>
   invoke<MusicLyrics | null>("music_lyrics", { videoId, title, artist, duration: duration ?? null });
+// The offline cache's index (musiccache.rs): Downloads > Cached.
+export interface CachedSong {
+  item: MusicItem;
+  path: string;
+  size: number;
+  /** A small cover as a data URL; it shows offline. */
+  cover: string | null;
+  lyrics: boolean;
+  /** Seconds since the epoch. */
+  added: number;
+}
+export const musicCacheIndex = (item: MusicItem, lyrics: MusicLyrics | null) => invoke<void>("music_cache_index", { item, lyrics });
+export const musicCacheList = () => invoke<CachedSong[]>("music_cache_list");
+export const musicCacheLyrics = (videoId: string) => invoke<MusicLyrics | null>("music_cache_lyrics", { videoId });
+export const musicCacheRemove = (videoId: string) => invoke<void>("music_cache_remove", { videoId });
+/** Copy a cached song into the Music downloads for good; returns its path. */
+export const musicCacheKeep = (videoId: string) => invoke<string>("music_cache_keep", { videoId });
 export const musicLiked = (limit?: number) => invoke<MusicPlaylist>("music_liked", { limit: limit ?? null });
 export const musicLibrary = (kind: MusicLibraryKind) => invoke<MusicItem[]>("music_library", { kind });
 export const musicOwnPlaylists = () => invoke<MusicItem[]>("music_own_playlists");

@@ -41,7 +41,9 @@ export interface PlaybackPrefs {
   quality: AudioQuality;
   /** Save the next few songs ahead of time. */
   precache: boolean;
-  /** Size cap for those songs, in MB. */
+  /** Keep every song played, for offline (Downloads > Cached). */
+  keepPlayed: boolean;
+  /** Size cap for saved and kept songs, in MB. */
   cacheMb: number;
   /** 0.5 to 2. */
   speed: number;
@@ -59,7 +61,8 @@ const PREFS_KEY = "velmora.music.playback";
 const PREFS_DEFAULTS: PlaybackPrefs = {
   quality: "high",
   precache: true,
-  cacheMb: 500,
+  keepPlayed: true,
+  cacheMb: 2000,
   speed: 1,
   keepPitch: true,
   normalize: true,
@@ -72,7 +75,9 @@ function cleanPrefs(p: Partial<PlaybackPrefs>): PlaybackPrefs {
   return {
     quality: n.quality === "low" || n.quality === "normal" ? n.quality : "high",
     precache: !!n.precache,
-    cacheMb: Math.min(4000, Math.max(100, Math.round(Number(n.cacheMb) || 500))),
+    keepPlayed: n.keepPlayed !== false,
+    // 500 MB was the default before songs played were kept too.
+    cacheMb: Number(n.cacheMb) === 500 ? 2000 : Math.min(8000, Math.max(100, Math.round(Number(n.cacheMb) || 2000))),
     speed: Math.min(2, Math.max(0.5, Math.round((Number(n.speed) || 1) * 100) / 100)),
     keepPitch: n.keepPitch !== false,
     normalize: n.normalize !== false,
@@ -913,7 +918,24 @@ class MusicPlayer {
     this.applyGain(item);
   }
 
-  // ── Saved ahead ──────────────────────────────────────────────────
+  // ── Saved ahead, and kept for offline ────────────────────────────
+
+  /**
+   * A song that was listened to stays in the cache (up to the cap) with its
+   * details, cover and lyrics, so Downloads > Cached plays it offline.
+   */
+  private async keep(item: MusicItem) {
+    if (!this.prefs.keepPlayed || item.localPath || item.kind !== "song") return;
+    const path = await api.musicPrecache(item.id, this.prefs.quality, this.prefs.cacheMb).catch(() => null);
+    if (path) await this.addToIndex(item);
+  }
+
+  /** Put a cached song in the index, with its lyrics when there are any. */
+  private async addToIndex(item: MusicItem) {
+    const artist = item.artists.map((a) => a.name).join(", ");
+    const lyrics = await api.musicLyrics(item.id, item.title, artist, item.duration).catch(() => null);
+    await api.musicCacheIndex(item, lyrics).catch(() => {});
+  }
 
   /** A few seconds into a song, save the next three on disk. */
   private schedulePrecache() {
@@ -923,7 +945,8 @@ class MusicPlayer {
       for (const item of this.queue.slice(this.index + 1, this.index + 1 + PRECACHE_AHEAD)) {
         if (run !== this.precacheRun || !this.prefs.precache) return;
         if (item.localPath) continue;
-        await api.musicPrecache(item.id, this.prefs.quality, this.prefs.cacheMb).catch(() => null);
+        const path = await api.musicPrecache(item.id, this.prefs.quality, this.prefs.cacheMb).catch(() => null);
+        if (path && this.prefs.keepPlayed) await this.addToIndex($state.snapshot(item) as MusicItem);
       }
     }, PRECACHE_DELAY);
   }
@@ -1178,6 +1201,7 @@ class MusicPlayer {
     if (secs >= PLAY_COUNTS_AT || (len > 0 && secs >= len / 2)) {
       api.musicPlayLog($state.snapshot(item) as MusicItem, secs).catch(() => {});
       analytics.listened(item.id);
+      void this.keep($state.snapshot(item) as MusicItem);
     }
   }
 

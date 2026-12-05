@@ -19,6 +19,7 @@
   import NumberTicker from "../kit/NumberTicker.svelte";
   import SplitText from "../kit/SplitText.svelte";
   import BlurFade from "../kit/BlurFade.svelte";
+  import CachedSongs from "./CachedSongs.svelte";
 
   onMount(() => downloads.watch());
 
@@ -167,6 +168,8 @@
       </div>
     </section>
   {/if}
+
+  <CachedSongs />
 
   {#if downloads.active}<AdSlot id="downloads" />{/if}
 

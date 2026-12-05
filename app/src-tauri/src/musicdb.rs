@@ -6,6 +6,8 @@
 //! - `searches`: recent Music searches for the search box.
 //! - `plays`: what was played, when and for how long. Later phases build
 //!   "Recently played" and the personal Home rows from it.
+//! - `cached`: the index of songs in the offline cache (musiccache.rs):
+//!   their details, synced lyrics and a small cover, so they play offline.
 //! - `state`: the queue, so Velmora reopens on the same song.
 //!
 //! Everything here can be lost without harm: a broken file is deleted and
@@ -67,6 +69,14 @@ fn migrate(conn: &Connection) -> rusqlite::Result<()> {
          );
          CREATE INDEX IF NOT EXISTS plays_video ON plays(video_id);
          CREATE INDEX IF NOT EXISTS plays_at ON plays(at);
+         CREATE TABLE IF NOT EXISTS cached (
+             video_id TEXT PRIMARY KEY,
+             item     TEXT NOT NULL,
+             lyrics   TEXT,
+             cover    BLOB,
+             cover_type TEXT,
+             added    INTEGER NOT NULL
+         );
          CREATE TABLE IF NOT EXISTS state (
              key   TEXT PRIMARY KEY,
              value TEXT NOT NULL
@@ -83,7 +93,8 @@ fn prune(conn: &Connection) -> rusqlite::Result<()> {
         // Delete oldest first until under the cap.
         let mut over = total - CACHE_BYTES;
         let mut stmt = conn.prepare("SELECT key, LENGTH(value) FROM cache ORDER BY at ASC")?;
-        let rows: Vec<(String, i64)> = stmt.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?.filter_map(Result::ok).collect();
+        let rows: Vec<(String, i64)> =
+            stmt.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?.filter_map(Result::ok).collect();
         for (key, len) in rows {
             if over <= 0 {
                 break;
@@ -100,7 +111,10 @@ fn prune(conn: &Connection) -> rusqlite::Result<()> {
         "DELETE FROM plays WHERE at < ?1 AND id NOT IN (SELECT id FROM plays ORDER BY id DESC LIMIT ?2)",
         params![now() - PLAYS_DAYS * 86_400, PLAYS_KEPT],
     )?;
-    conn.execute("DELETE FROM plays WHERE id NOT IN (SELECT id FROM plays ORDER BY id DESC LIMIT ?1)", params![PLAYS_MAX])?;
+    conn.execute(
+        "DELETE FROM plays WHERE id NOT IN (SELECT id FROM plays ORDER BY id DESC LIMIT ?1)",
+        params![PLAYS_MAX],
+    )?;
     Ok(())
 }
 
@@ -134,7 +148,7 @@ impl MusicDb {
         }
     }
 
-    fn with<T>(&self, f: impl FnOnce(&Connection) -> rusqlite::Result<T>) -> Result<T, String> {
+    pub(crate) fn with<T>(&self, f: impl FnOnce(&Connection) -> rusqlite::Result<T>) -> Result<T, String> {
         let conn = self.conn.lock().map_err(|_| "music database is busy".to_string())?;
         f(&conn).map_err(|e| e.to_string())
     }
@@ -223,7 +237,9 @@ pub async fn music_play_log(
     item: Value,
     seconds: u32,
 ) -> Result<(), String> {
-    let Some(id) = item.get("id").and_then(Value::as_str).map(str::to_string) else { return Ok(()) };
+    let Some(id) = item.get("id").and_then(Value::as_str).map(str::to_string) else {
+        return Ok(());
+    };
     if seconds == 0 || id.is_empty() {
         return Ok(());
     }
@@ -410,7 +426,9 @@ pub struct Storage {
 pub async fn music_storage(db: State<'_, MusicDb>) -> Result<Storage, String> {
     let (cache_pages, cache_bytes, searches, plays) = db.with(|c| {
         let (pages, bytes): (i64, i64) =
-            c.query_row("SELECT COUNT(*), COALESCE(SUM(LENGTH(value)), 0) FROM cache", [], |r| Ok((r.get(0)?, r.get(1)?)))?;
+            c.query_row("SELECT COUNT(*), COALESCE(SUM(LENGTH(value)), 0) FROM cache", [], |r| {
+                Ok((r.get(0)?, r.get(1)?))
+            })?;
         let searches: i64 = c.query_row("SELECT COUNT(*) FROM searches", [], |r| r.get(0))?;
         let plays: i64 = c.query_row("SELECT COUNT(*) FROM plays", [], |r| r.get(0))?;
         Ok((pages, bytes, searches, plays))

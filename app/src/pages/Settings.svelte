@@ -516,13 +516,21 @@
             </div>
             <Toggle checked={musicPlayer.prefs.precache} onchange={(v) => musicPlayer.setPrefs({ precache: v })} />
           </label>
-          {#if musicPlayer.prefs.precache}
+          <m3e-divider></m3e-divider>
+          <label class="row" data-setting="keep-played">
+            <div class="text">
+              <strong>Keep songs you play for offline</strong>
+              <span>Every song you listen to stays on this PC with its cover and lyrics, in Downloads under Cached. Old ones are cleared past the limit below.</span>
+            </div>
+            <Toggle checked={musicPlayer.prefs.keepPlayed} onchange={(v) => musicPlayer.setPrefs({ keepPlayed: v })} />
+          </label>
+          {#if musicPlayer.prefs.precache || musicPlayer.prefs.keepPlayed}
             <m3e-divider></m3e-divider>
             <div class="row">
-              <div class="text"><strong>Space for saved songs</strong><span>About 5 MB a song at High.</span></div>
+              <div class="text"><strong>Space for saved songs</strong><span>About 5 MB a song at High, so 2 GB is around 400 songs.</span></div>
               <Choice
                 label="Space for saved songs"
-                options={[250, 500, 1000, 2000].map((mb) => [mb, mb >= 1000 ? `${mb / 1000} GB` : `${mb} MB`] as [number, string])}
+                options={[500, 1000, 2000, 4000].map((mb) => [mb, mb >= 1000 ? `${mb / 1000} GB` : `${mb} MB`] as [number, string])}
                 value={musicPlayer.prefs.cacheMb}
                 onchange={(mb) => musicPlayer.setPrefs({ cacheMb: mb })}
               />

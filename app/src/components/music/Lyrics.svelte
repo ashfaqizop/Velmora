@@ -28,11 +28,13 @@
     loading = true;
     api
       .musicLyrics(song.id, song.title, artists(song), song.duration)
+      // Offline (or not found online): the copy kept with a cached song.
+      .then((l) => l ?? api.musicCacheLyrics(song.id).catch(() => null))
+      .catch(() => api.musicCacheLyrics(song.id).catch(() => null))
       .then((l) => {
         cache.set(song.id, l);
         if (musicPlayer.current?.id === song.id) lyrics = l;
       })
-      .catch(() => cache.set(song.id, null))
       .finally(() => (loading = false));
   });
 

@@ -108,6 +108,7 @@ export const SETTINGS_INDEX: SettingEntry[] = [
   { id: "exclusive", page: "music", label: "Exclusive mode", hint: "Bit-perfect, past the Windows mixer", words: "wasapi bit perfect audiophile exclusive" },
   { id: "music-quality", page: "music", label: "Audio quality", hint: "Low, Normal or High", words: "bitrate data saver kbps opus aac" },
   { id: "precache", page: "music", label: "Save the next songs ahead", hint: "Next songs start at once", words: "cache preload buffer offline" },
+  { id: "keep-played", page: "music", label: "Keep songs you play for offline", hint: "Downloads > Cached", words: "cache offline cached lyrics" },
   { id: "speed", page: "music", label: "Speed", hint: "0.5x to 2x", words: "tempo faster slower playback rate" },
   { id: "pitch", page: "music", label: "Keep pitch", hint: "Natural voices at any speed", words: "chipmunk tempo nightcore" },
   { id: "music-format", page: "music", label: "Download as", hint: "M4A, MP3, Opus or Velmora only", words: "format mp3 m4a aac opus export tags cover" },

@@ -326,6 +326,11 @@ pub fn run() {
             musiccache::music_precache,
             musiccache::music_precache_size,
             musiccache::music_precache_clear,
+            musiccache::music_cache_index,
+            musiccache::music_cache_list,
+            musiccache::music_cache_lyrics,
+            musiccache::music_cache_remove,
+            musiccache::music_cache_keep,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Velmora");
