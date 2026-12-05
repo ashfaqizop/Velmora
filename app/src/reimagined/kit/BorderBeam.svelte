@@ -21,17 +21,18 @@
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    border: var(--bw) solid transparent;
+    padding: var(--bw);
+    overflow: hidden;
     pointer-events: none;
-    /* Only the border ring shows. */
-    mask:
-      linear-gradient(transparent, transparent) padding-box,
-      linear-gradient(#000, #000) border-box;
-    mask-composite: intersect;
+    /* Only the ring between the padding edge and the border edge shows. */
     -webkit-mask:
-      linear-gradient(transparent, transparent) padding-box,
-      linear-gradient(#000, #000) border-box;
-    -webkit-mask-composite: source-in;
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
   }
   span {
     position: absolute;

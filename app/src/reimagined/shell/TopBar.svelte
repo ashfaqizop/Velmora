@@ -219,7 +219,9 @@
   .bar {
     height: var(--app-titlebar-height);
     display: grid;
-    grid-template-columns: minmax(220px, 1fr) minmax(0, 640px) minmax(220px, 1fr) auto;
+    /* The brand column never gets narrower than the logo and credit, so the
+       search shrinks instead of sliding over them. */
+    grid-template-columns: minmax(max-content, 1fr) minmax(0, 640px) minmax(220px, 1fr) auto;
     align-items: center;
     gap: 16px;
     padding: 0 0 0 24px;
