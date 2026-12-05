@@ -35,6 +35,7 @@
   const NAMES: Record<string, string> = {
     hdhub: "HDHub",
     four_k_hd_hub: "4KHDHub",
+    movie_link_bd: "MovieLinkBD",
     movie_box: "MovieBox",
     french_stream: "FrenchStream",
     zoko_anime: "ZokoAnime",

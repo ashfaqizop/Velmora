@@ -29,7 +29,7 @@
   }
 
   const SOURCE_NAMES: Record<string, string> = {
-    hd_hub: "HDHub", hi_anime: "HiAnime", zoko_anime: "ZokoAnime", movie_box: "MovieBox", four_k_hd_hub: "4KHDHub",
+    hd_hub: "HDHub", hi_anime: "HiAnime", zoko_anime: "ZokoAnime", movie_box: "MovieBox", four_k_hd_hub: "4KHDHub", movie_link_bd: "MovieLinkBD",
     dramachi: "Dramachi", anime_sama: "Anime-Sama", french_stream: "French Stream", coflix: "Coflix", yts: "YTS",
     eztv: "EZTV", nyaa: "Nyaa", iptv_org: "Live TV", youtube_music: "YouTube Music",
   };

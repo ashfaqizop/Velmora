@@ -20,6 +20,7 @@
     zoko_anime: "ZokoAnime",
     movie_box: "MovieBox",
     four_k_hd_hub: "4KHDHub",
+    movie_link_bd: "MovieLinkBD",
     dramachi: "Dramachi",
     anime_sama: "Anime-Sama",
     french_stream: "French Stream",

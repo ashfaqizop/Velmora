@@ -296,7 +296,7 @@ const REPO = "ashfaqizop/Velmora";
 const BRANCH = "config";
 const FILE = "registry.json";
 const PROVIDERS = new Set([
-  "cinemeta", "tmdb", "anilist", "hd_hub", "hi_anime", "zoko_anime", "movie_box", "four_k_hd_hub", "dramachi",
+  "cinemeta", "tmdb", "anilist", "hd_hub", "hi_anime", "zoko_anime", "movie_box", "four_k_hd_hub", "movie_link_bd", "dramachi",
   "anime_sama", "french_stream", "coflix", "yts", "eztv", "nyaa", "iptv_org", "youtube_music",
 ]);
 const SECRET_FIELDS = ["tmdb_api_key", "tmdb_read_token", "thesportsdb_key", "football_data_token"];

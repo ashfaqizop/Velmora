@@ -12,7 +12,8 @@ pub fn path(config_dir: &Path) -> PathBuf {
 pub fn load(file: &Path) -> Preferences {
     std::fs::read_to_string(file)
         .ok()
-        .and_then(|text| serde_json::from_str(&text).ok())
+        .and_then(|text| serde_json::from_str::<Preferences>(&text).ok())
+        .map(Preferences::with_new_providers)
         .unwrap_or_default()
 }
 

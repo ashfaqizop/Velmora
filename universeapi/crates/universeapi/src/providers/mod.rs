@@ -8,6 +8,7 @@ pub mod fourkhdhub;
 pub mod hdhub;
 pub mod hianime;
 pub mod moviebox;
+pub mod movielinkbd;
 pub mod torrents;
 pub mod zokoanime;
 

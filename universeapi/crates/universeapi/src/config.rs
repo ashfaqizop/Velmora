@@ -46,11 +46,11 @@ impl Default for Preferences {
     fn default() -> Self {
         use ProviderId::*;
         let mut provider_order = BTreeMap::new();
-        let movie_tv = vec![MovieBox, HdHub, FourKHdHub, FrenchStream, Coflix, Yts, Eztv];
+        let movie_tv = vec![MovieBox, HdHub, FourKHdHub, MovieLinkBd, FrenchStream, Coflix, Yts, Eztv];
         provider_order.insert(MediaKind::Movie, movie_tv.clone());
         provider_order.insert(MediaKind::Series, movie_tv);
-        provider_order.insert(MediaKind::Anime, vec![ZokoAnime, HiAnime, AnimeSama, Nyaa]);
-        provider_order.insert(MediaKind::AsianDrama, vec![Dramachi, MovieBox]);
+        provider_order.insert(MediaKind::Anime, vec![ZokoAnime, HiAnime, AnimeSama, MovieLinkBd, Nyaa]);
+        provider_order.insert(MediaKind::AsianDrama, vec![Dramachi, MovieBox, MovieLinkBd]);
         Self {
             preferred_resolution: 1080,
             max_auto_resolution: 1080,
@@ -72,6 +72,26 @@ impl Default for Preferences {
 }
 
 impl Preferences {
+    /// Adds providers that joined the defaults after these preferences were
+    /// saved, each placed after the provider it follows in the default order.
+    pub fn with_new_providers(mut self) -> Self {
+        for (kind, defaults) in Preferences::default().provider_order {
+            let order = self.provider_order.entry(kind).or_default();
+            for (i, p) in defaults.iter().enumerate() {
+                if order.contains(p) {
+                    continue;
+                }
+                let at = defaults[..i]
+                    .iter()
+                    .rev()
+                    .find_map(|prev| order.iter().position(|o| o == prev))
+                    .map_or(0, |pos| pos + 1);
+                order.insert(at, *p);
+            }
+        }
+        self
+    }
+
     pub fn is_enabled(&self, p: ProviderId) -> bool {
         if self.disabled_providers.contains(&p) {
             return false;
@@ -152,6 +172,7 @@ impl Default for Registry {
             ],
         );
         m(FourKHdHub, &["https://4khdhub.one"]);
+        m(MovieLinkBd, &["https://movielinkbd.one", "https://zgspwt.movielinkbd.de"]);
         m(Dramachi, &["https://api.nodeobjects.com"]);
         m(AnimeSama, &["https://anime-sama.pw"]);
         m(FrenchStream, &["https://french-stream.net"]);
@@ -330,6 +351,20 @@ fn merge_json(base: &mut serde_json::Value, patch: serde_json::Value) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn saved_orders_gain_new_providers() {
+        use ProviderId::*;
+        let mut p = Preferences::default();
+        p.provider_order.insert(MediaKind::Movie, vec![FourKHdHub, MovieBox, HdHub, FrenchStream, Coflix, Yts, Eztv]);
+        p.provider_order.remove(&MediaKind::AsianDrama);
+        let p = p.with_new_providers();
+        assert_eq!(
+            p.provider_order[&MediaKind::Movie],
+            vec![FourKHdHub, MovieLinkBd, MovieBox, HdHub, FrenchStream, Coflix, Yts, Eztv]
+        );
+        assert_eq!(p.provider_order[&MediaKind::AsianDrama], vec![Dramachi, MovieBox, MovieLinkBd]);
+    }
 
     #[test]
     fn partial_registry_layers_over_defaults() {

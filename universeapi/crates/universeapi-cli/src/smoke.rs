@@ -175,6 +175,20 @@ pub async fn run(engine: &Engine) -> SmokeReport {
     })
     .await;
 
+    // ── MovieLinkBD (hub → content host, coded download buttons) ──────
+    let ml = engine.provider(ProviderId::MovieLinkBd).unwrap();
+    check(&mut r, "movielinkbd: search + detail + sources", false, async {
+        let hits = ml.search("dune").await?;
+        let m = hits.iter().find(|h| h.kind == MediaKind::Movie).ok_or_else(|| anyhow::anyhow!("no movie hit"))?;
+        let d = ml.detail(&m.origin.id).await?;
+        ensure(d.links.iter().any(|l| !l.is_stream_page), "no download links decoded")?;
+        let sources = ml.sources(&d, Target::Movie, AudioMode::Sub).await?;
+        let hosts: std::collections::BTreeSet<&str> = sources.iter().map(|s| s.host.as_str()).collect();
+        let name = format!("{} ({:?}) at {}", d.summary.name, d.summary.year, d.summary.origin.id);
+        anyhow::Ok(format!("{name}: {} sources from {hosts:?}", sources.len()))
+    })
+    .await;
+
     // ── 4KHDHub + GreenMotors (no browser) ─────────────────────────────
     let fk = engine.provider(ProviderId::FourKHdHub).unwrap();
     let mut fk_movie: Option<TitleSummary> = None;
