@@ -101,23 +101,81 @@ Split in three so each part gets the full treatment.
 - The splash: aurora, a glowing progress ring and the dot-matrix loader.
 - Browser preview: `?show=onboarding` and `?show=gate`.
 
-## Phase 4: Wrapped
+## Phase 4: Wrapped, and offline polish
 
-- Stats from the logs:
+The last phase, Windows only for now. It has two Wrappeds, both linked to
+the account:
 
-  | Movies | Music |
+- **Wrapped** for music.
+- **That's a Wrap** for movies, shows and anime.
+
+Each comes in four periods: weekly, monthly, yearly and all time. Phase 4 also
+adds a music cache you can play offline, and makes movie downloads look like
+the rest of the app.
+
+### 4.1: Stats and sync
+
+- Both logs feed one stats engine:
+  - Music Wrapped reads Music's play log.
+  - That's a Wrap reads the watch log.
+- What That's a Wrap counts: movies, shows, anime, Theatre screenings and
+  downloads played offline. Live TV doesn't count.
+- The logs sync to the account, so a Wrapped covers every PC you're signed in
+  on.
+- Stats:
+
+  | That's a Wrap | Wrapped |
   |---|---|
   | minutes watched, top titles, top genres | minutes heard, top songs, top artists, top albums |
   | longest binge, busiest day and hour, streak | most replayed song, longest session, new finds |
   | watcher type | listener type |
 
-- Weekly has 3 or 4 cards and appears on Monday.
-- Monthly has about 6 cards and appears on the 1st.
-- Yearly is the full story of about 12 cards. It appears in December and
-  stays available afterwards.
-- Past Wrappeds stay saved and can be reopened.
-- Story player: full screen, using the arrow keys or clicks, with Reimagined's
-  effects.
-- Share cards:
-  - curated designs in 9:16 and 1:1, saved as PNG;
-  - an option to hide titles before saving.
+- When each period appears:
+  - weekly on Monday;
+  - monthly on the 1st;
+  - yearly in December;
+  - all time whenever you open Wrapped.
+- Past Wrappeds are saved and reopen exactly as they were.
+- A quiet week still gets a story, built from whatever was played. A week with
+  nothing played shows "This week was quiet".
+- A Windows notification says when a new Wrapped is ready.
+
+### 4.2: The Wrapped space
+
+- Opening Wrapped fades the whole window into its own page, with no nav bar or
+  Dock.
+- Wrapped and That's a Wrap sit side by side, with a period picker.
+- A profile window shows your avatar and the whole summary.
+- The backgrounds come from React Bits: Heatwave, Gradient ASCII and Silk,
+  ported in `reimagined/kit/gl/`.
+
+### 4.3: Presets and the story
+
+- A preset is a full design: a background, a layout, a typeface, a palette and
+  its own motion.
+- Each period gets a preset at random, and you can change it.
+- The story plays card by card, moved through with the arrow keys or clicks. It
+  uses the React Bits and Magic UI parts of the kit.
+
+### 4.4: Export
+
+- "Export as image" opens a size menu: portrait (1080×1920), landscape
+  (1920×1080) or square (1080×1080).
+- Each card is drawn off screen at full size and saved as a PNG.
+
+### 4.5: Music cache
+
+- Songs you play are cached up to 2 GB, with their metadata, cover and synced
+  lyrics, in a local index. They start at once.
+- The songs played longest ago are cleared first.
+- A Cached section under Downloads plays them offline.
+- "Keep as download" moves a cached song into your downloads.
+
+### 4.6: Movie downloads
+
+- Each download keeps a copy of its title page: details, poster, backdrop, cast
+  and episodes.
+- The Downloads page gets large cover art in the style of Home. Opening a
+  download shows its saved title page, even offline.
+- Files downloaded before this update get their art and title page fetched
+  once, in the background.
