@@ -9,6 +9,13 @@
   import { artists, openItem, playCollection, playable } from "../../lib/music/ui.svelte";
   import { musicPlayer } from "../../lib/music/player.svelte";
   import type { MusicSearchFilter, MusicSearchResults } from "../../lib/types";
+  import { ui } from "../../lib/ui.svelte";
+  import Btn from "../../components/Btn.svelte";
+  import Segmented from "../../reimagined/kit/Segmented.svelte";
+  import GradientText from "../../reimagined/kit/GradientText.svelte";
+  import DotMatrix from "../../reimagined/kit/DotMatrix.svelte";
+  import { art } from "../../lib/music/ui.svelte";
+  import { pointer } from "../../reimagined/kit/actions";
 
   let { query }: { query: string } = $props();
 
@@ -80,15 +87,24 @@
 </script>
 
 <div class="search">
-  <h1 class="display">“{query}”</h1>
-  <m3e-chip-set>
-    {#each FILTERS as [id, label] (id)}
-      <m3e-filter-chip selected={filter === id} onclick={() => (filter = id)}>{label}</m3e-filter-chip>
-    {/each}
-  </m3e-chip-set>
+  {#if ui.reimagined}
+    <div class="rx-head">
+      <span class="rx-kicker">Music search{#if loading}<DotMatrix pattern="radar" size={14} glow={false} />{/if}</span>
+      <h1><GradientText>“{query}”</GradientText></h1>
+      <Segmented options={FILTERS} value={filter} label="Show" onchange={(v) => (filter = v)} size="lg" />
+    </div>
+  {:else}
+    <h1 class="display">“{query}”</h1>
+    <m3e-chip-set>
+      {#each FILTERS as [id, label] (id)}
+        <m3e-filter-chip selected={filter === id} onclick={() => (filter = id)}>{label}</m3e-filter-chip>
+      {/each}
+    </m3e-chip-set>
+  {/if}
 
   {#if loading && !results}
-    <m3e-loading-indicator class="spin"></m3e-loading-indicator>
+    {#if ui.reimagined}<div class="spin"><DotMatrix pattern="radar" size={40} label="Searching" /></div>
+    {:else}<m3e-loading-indicator class="spin"></m3e-loading-indicator>{/if}
   {:else if error}
     <p class="note">{error}</p>
   {:else if results && !results.shelves.length && !top}
@@ -98,8 +114,11 @@
       {#if filter === "all" && (top || songShelf)}
         <div class="top-row">
           {#if top}
+            {@const halo = art(top.thumbnails, 60)}
             <div
               class="top"
+              style:--halo={halo ? `url("${halo}")` : "none"}
+              use:pointer
               role="button"
               tabindex="0"
               onclick={() => openItem(top)}
@@ -109,9 +128,7 @@
               <span class="kind">{top.kind === "artist" ? "Artist" : top.kind === "album" ? "Album" : top.kind === "playlist" ? "Playlist" : top.kind === "video" ? "Video" : "Song"}</span>
               <strong class="display">{top.title}</strong>
               <span class="by">{artists(top)}</span>
-              <m3e-button variant="filled" onclick={playTopClick}>
-                <m3e-icon slot="icon" name="play_arrow" filled></m3e-icon>Play
-              </m3e-button>
+              <Btn variant="filled" icon="play_arrow" filled onclick={playTopClick}>Play</Btn>
             </div>
           {/if}
           {#if songShelf}
@@ -228,5 +245,89 @@
     .top-row {
       grid-template-columns: 1fr;
     }
+  }
+
+  /* Reimagined */
+  .rx-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    padding-top: 10px;
+  }
+  .rx-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font: 500 12px/1 var(--rx-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--rx-faint);
+  }
+  .rx-head h1 {
+    margin: 0;
+    font-size: clamp(40px, 4.8vw, 72px);
+    font-weight: 700;
+    letter-spacing: -0.05em;
+    line-height: 1.02;
+  }
+  :global(html[data-ui="reimagined"]) .top {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: var(--rx-r-xl);
+    background: var(--rx-glass);
+    box-shadow:
+      0 0 0 1px var(--rx-line) inset,
+      var(--rx-shadow);
+    font-family: var(--rx-font);
+    --hover: 0;
+  }
+  :global(html[data-ui="reimagined"]) .top::before {
+    content: "";
+    position: absolute;
+    inset: -40px;
+    z-index: -1;
+    background: var(--halo) center / cover;
+    filter: blur(50px) saturate(1.8);
+    opacity: 0.35;
+  }
+  :global(html[data-ui="reimagined"]) .top::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(300px circle at var(--mx, 50%) var(--my, 50%), rgb(255 255 255 / 8%), transparent 70%);
+    opacity: var(--hover);
+    transition: opacity 300ms ease;
+  }
+  :global(html[data-ui="reimagined"]) .top:hover {
+    background: var(--rx-glass-strong);
+  }
+  :global(html[data-ui="reimagined"]) .top :global(.art) {
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 12%),
+      0 20px 40px -16px rgb(0 0 0 / 90%);
+  }
+  :global(html[data-ui="reimagined"]) .kind {
+    font-family: var(--rx-mono);
+    font-weight: 500;
+    color: var(--rx-accent-2);
+  }
+  :global(html[data-ui="reimagined"]) .top strong {
+    font-family: var(--rx-font);
+    font-size: 34px;
+    font-weight: 700;
+    letter-spacing: -0.045em;
+  }
+  :global(html[data-ui="reimagined"]) .by,
+  :global(html[data-ui="reimagined"]) .note {
+    color: var(--rx-muted);
+  }
+  :global(html[data-ui="reimagined"]) h2 {
+    font-family: var(--rx-font);
+    font-size: 21px;
+    font-weight: 640;
+    letter-spacing: -0.03em;
   }
 </style>

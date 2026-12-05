@@ -7,6 +7,7 @@
   import ShelfView from "../../components/music/ShelfView.svelte";
   import TrackRow from "../../components/music/TrackRow.svelte";
   import AdSlot from "../../components/AdSlot.svelte";
+  import Btn from "../../components/Btn.svelte";
   import { musicPlayer } from "../../lib/music/player.svelte";
   import { playable } from "../../lib/music/ui.svelte";
   import type { MusicArtist } from "../../lib/types";
@@ -53,23 +54,15 @@
     <MusicBanner title={artist.name} thumbs={artist.thumbnails} kicker="Artist" {meta} description={artist.description} round>
       {#snippet actions()}
         {#if artist!.shuffle}
-          <m3e-button variant="filled" onclick={() => musicPlayer.playTarget(artist!.shuffle!, artist!.name)}>
-            <m3e-icon slot="icon" name="shuffle"></m3e-icon>Shuffle
-          </m3e-button>
+          <Btn variant="filled" icon="shuffle" onclick={() => musicPlayer.playTarget(artist!.shuffle!, artist!.name)}>Shuffle</Btn>
         {:else if top}
-          <m3e-button variant="filled" onclick={() => musicPlayer.playList(top!.items, 0, artist!.name)}>
-            <m3e-icon slot="icon" name="play_arrow" filled></m3e-icon>Play
-          </m3e-button>
+          <Btn variant="filled" icon="play_arrow" filled onclick={() => musicPlayer.playList(top!.items, 0, artist!.name)}>Play</Btn>
         {/if}
         {#if artist!.radio}
-          <m3e-button variant="tonal" onclick={() => musicPlayer.playTarget(artist!.radio!, `${artist!.name} radio`)}>
-            <m3e-icon slot="icon" name="radio"></m3e-icon>Radio
-          </m3e-button>
+          <Btn variant="tonal" icon="radio" onclick={() => musicPlayer.playTarget(artist!.radio!, `${artist!.name} radio`)}>Radio</Btn>
         {/if}
         {#if artist!.channelId}
-          <m3e-button variant={subscribed ? "outlined" : "tonal"} onclick={toggleSubscribe}>
-            <m3e-icon slot="icon" name={subscribed ? "check" : "add"}></m3e-icon>{subscribed ? "Subscribed" : "Subscribe"}
-          </m3e-button>
+          <Btn variant={subscribed ? "outlined" : "tonal"} icon={subscribed ? "check" : "add"} onclick={toggleSubscribe}>{subscribed ? "Subscribed" : "Subscribe"}</Btn>
         {/if}
       {/snippet}
     </MusicBanner>
@@ -111,5 +104,13 @@
   }
   .note {
     color: var(--md-sys-color-on-surface-variant);
+  }
+
+  :global(html[data-ui="reimagined"]) h2 {
+    font-family: var(--rx-font);
+    font-size: 21px;
+    font-weight: 640;
+    letter-spacing: -0.03em;
+    margin-bottom: 12px;
   }
 </style>

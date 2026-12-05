@@ -4,6 +4,8 @@
   import { musicUi, openItem, playCollection, playable } from "../../lib/music/ui.svelte";
   import { musicPlayer } from "../../lib/music/player.svelte";
   import type { MusicItem } from "../../lib/types";
+  import { ui } from "../../lib/ui.svelte";
+  import RxMusicCard from "../../reimagined/music/MusicCard.svelte";
 
   let {
     item,
@@ -24,6 +26,9 @@
   }
 </script>
 
+{#if ui.reimagined}
+  <RxMusicCard {item} {list} {source} {size} />
+{:else}
 <div
   class="card"
   class:round
@@ -47,6 +52,7 @@
   </strong>
   {#if item.subtitle}<span class="sub">{item.subtitle}</span>{/if}
 </div>
+{/if}
 
 <style>
   .card {

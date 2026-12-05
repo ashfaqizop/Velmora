@@ -40,6 +40,8 @@
   import RxHome from "../reimagined/content/Home.svelte";
   import RxDownloads from "../reimagined/content/Downloads.svelte";
   import RxTitle from "../reimagined/content/Title.svelte";
+  import RxMusicHome from "../reimagined/music/Home.svelte";
+  import RxMusicSignIn from "../reimagined/music/SignIn.svelte";
 
   let { revealed = false }: { revealed?: boolean } = $props();
 
@@ -131,9 +133,9 @@
     {#key nav.route}
       <div class="page" in:fly={{ y: travel(12), opacity: 0, ...spring("default-spatial") }}>
         {#if mode === "music" && !musicSession.signedIn && !(nav.route.name === "music-library" && nav.route.tab === "downloaded")}
-          <SignIn />
+          {#if ui.reimagined}<RxMusicSignIn />{:else}<SignIn />{/if}
         {:else if nav.route.name === "music"}
-          <MusicHome />
+          {#if ui.reimagined}<RxMusicHome />{:else}<MusicHome />{/if}
         {:else if nav.route.name === "music-explore"}
           <MusicExplore tab={nav.route.tab} />
         {:else if nav.route.name === "music-search"}

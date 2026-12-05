@@ -8,6 +8,8 @@
   import { musicPlayer } from "../../lib/music/player.svelte";
   import { nav } from "../../lib/state.svelte";
   import type { MusicShelf } from "../../lib/types";
+  import { ui } from "../../lib/ui.svelte";
+  import RxShelf from "../../reimagined/music/Shelf.svelte";
 
   let { shelf, cardSize = 168 }: { shelf: MusicShelf; cardSize?: number } = $props();
 
@@ -41,6 +43,9 @@
   });
 </script>
 
+{#if ui.reimagined}
+  <RxShelf {shelf} {cardSize} />
+{:else}
 <section class="shelf" use:reveal>
   <header>
     <h2 class="display">{shelf.title}</h2>
@@ -95,6 +100,7 @@
     </div>
   {/if}
 </section>
+{/if}
 
 <style>
   .shelf {

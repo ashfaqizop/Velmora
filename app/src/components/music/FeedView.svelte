@@ -104,4 +104,15 @@
     place-items: center;
     min-height: 40px;
   }
+
+  :global(html[data-ui="reimagined"]) h1 {
+    font-family: var(--rx-font);
+    font-weight: 700;
+    letter-spacing: -0.055em;
+    background: linear-gradient(180deg, #fff 30%, rgb(255 255 255 / 55%));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    padding-bottom: 0.06em;
+  }
 </style>

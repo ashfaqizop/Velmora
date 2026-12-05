@@ -24,6 +24,8 @@
   import { startMediaControls } from "./lib/music/media.svelte";
   import { musicExports } from "./lib/music/exports.svelte";
   import NowPlaying from "./components/music/NowPlaying.svelte";
+  import RxNowPlaying from "./reimagined/music/NowPlaying.svelte";
+  import { ui } from "./lib/ui.svelte";
   import FullPlayer from "./components/music/FullPlayer.svelte";
   import SongMenu from "./components/music/SongMenu.svelte";
   import AddToPlaylist from "./components/music/AddToPlaylist.svelte";
@@ -99,11 +101,34 @@
   });
 
   /** Browser preview: ?go=movies|downloads|settings|title opens that page. */
+  /** ?go=music, music-explore, -library, -search, -album, -artist, -playlist,
+   *  -player (the full player) or -bar (the now playing bar). */
+  async function previewMusicGo(go: string) {
+    const { sampleQueue } = await import("./lib/preview-music");
+    nav.go({ name: "music" });
+    if (go === "music-explore") nav.go({ name: "music-explore", tab: "charts" });
+    else if (go === "music-library") nav.go({ name: "music-library", tab: "playlists" });
+    else if (go === "music-search") nav.go({ name: "music-search", query: "nova vale" });
+    else if (go === "music-album") nav.go({ name: "music-album", id: "album-2" });
+    else if (go === "music-artist") nav.go({ name: "music-artist", id: "artist-2" });
+    else if (go === "music-playlist") nav.go({ name: "music-playlist", id: "playlist-4" });
+    if (go === "music-player" || go === "music-bar") {
+      // Something "playing" without a stream: the queue and a position.
+      musicPlayer.queue = sampleQueue();
+      musicPlayer.index = 0;
+      musicPlayer.duration = 214;
+      musicPlayer.position = 63;
+      musicPlayer.playing = true;
+      if (go === "music-player") musicUi.setFull(true);
+    }
+  }
+
   async function previewGo() {
     const go = new URLSearchParams(location.search).get("go");
     if (go === "movies") nav.go({ name: "browse", kind: "movie" });
     else if (go === "downloads") nav.go({ name: "downloads" });
     else if (go === "settings") nav.go({ name: "settings", page: "appearance" });
+    else if (go?.startsWith("music")) previewMusicGo(go);
     else if (go === "title" || go === "search") {
       for (let i = 0; i < 40 && feed.loading; i++) await new Promise((r) => setTimeout(r, 250));
       const t = feed.rails[0]?.items[0];
@@ -183,7 +208,7 @@
 />
 
 {#if !splash}
-  <NowPlaying />
+  {#if ui.reimagined}<RxNowPlaying />{:else}<NowPlaying />{/if}
   {#if musicUi.full}<FullPlayer />{/if}
 {/if}
 <SongMenu />

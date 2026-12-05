@@ -22,6 +22,11 @@
   import { nav } from "../../lib/state.svelte";
   import { slider } from "../../lib/slider";
   import { M3eSnackbar } from "@m3e/web/snackbar";
+  import { ui } from "../../lib/ui.svelte";
+  import Segmented from "../../reimagined/kit/Segmented.svelte";
+  import DotPattern from "../../reimagined/kit/DotPattern.svelte";
+  import Particles from "../../reimagined/kit/Particles.svelte";
+  import DotMatrix from "../../reimagined/kit/DotMatrix.svelte";
 
   const cur = $derived(musicPlayer.current);
   const cover = $derived(cur ? art(cur.thumbnails, 600) : null);
@@ -198,6 +203,7 @@
   <div
     class="full"
     class:video={showingVideo}
+    class:rx={ui.reimagined}
     style:--np={tint}
     style:--np-deep={deep}
     transition:fly={{ y: travel(60), opacity: 0, ...spring("slow-spatial") }}
@@ -210,11 +216,28 @@
       {/key}
     {/if}
     <div class="shade"></div>
+    {#if ui.reimagined && !showingVideo}
+      <div class="rx-fx" aria-hidden="true">
+        <span class="rx-orb a"></span><span class="rx-orb b"></span>
+        <DotPattern gap={22} mask="radial-gradient(ellipse 60% 70% at 28% 50%, #000 10%, transparent 75%)" />
+        <Particles quantity={50} color={tint} size={1.3} />
+      </div>
+    {/if}
 
     <header>
       <button class="icon" aria-label="Close the player" onclick={close}><m3e-icon name="keyboard_arrow_down"></m3e-icon></button>
-      <span class="from">{musicPlayer.source ? `Playing from ${musicPlayer.source}` : "Now playing"}</span>
+      <span class="from">
+        {#if ui.reimagined}<span class="rx-live"></span>{/if}{musicPlayer.source ? `Playing from ${musicPlayer.source}` : "Now playing"}
+      </span>
       <span class="grow"></span>
+      {#if ui.reimagined}
+        <Segmented
+          options={[["song", "Song", "music_note"], ["video", "Video", "music_video"]]}
+          value={video ? "video" : "song"}
+          label="Show"
+          onchange={(v) => musicPlayer.setVideo(v === "video")}
+        />
+      {:else}
       <m3e-segmented-button class="mode">
         <m3e-button-segment checked={!video} onclick={() => musicPlayer.setVideo(false)}>
           <m3e-icon slot="icon" name="music_note"></m3e-icon>Song
@@ -223,6 +246,7 @@
           <m3e-icon slot="icon" name="music_video"></m3e-icon>Video
         </m3e-button-segment>
       </m3e-segmented-button>
+      {/if}
       <div class="eq-wrap">
         <button
           class="icon"
@@ -354,7 +378,7 @@
           <button class="icon mid" aria-label="Previous" onclick={() => musicPlayer.prev()}><m3e-icon name="skip_previous" filled></m3e-icon></button>
           <button class="play" class:playing={musicPlayer.playing} aria-label={musicPlayer.playing ? "Pause" : "Play"} onclick={() => musicPlayer.toggle()}>
             {#if musicPlayer.loading || musicPlayer.buffering}
-              <m3e-loading-indicator></m3e-loading-indicator>
+              {#if ui.reimagined}<DotMatrix pattern="spiral" size={30} color="#fff" glow={false} />{:else}<m3e-loading-indicator></m3e-loading-indicator>{/if}
             {:else}
               <PlayIcon playing={musicPlayer.playing} size={40} />
             {/if}
@@ -378,6 +402,18 @@
       </section>
 
       <section class="right">
+        {#if ui.reimagined}
+          <div class="rx-tabs">
+            <Segmented
+              options={[["lyrics", "Lyrics", "lyrics"], ["queue", "Up next", "queue_music"]]}
+              value={musicUi.fullTab}
+              label="Panel"
+              onchange={(v) => (musicUi.fullTab = v)}
+              size="lg"
+            />
+            <span class="rx-count">{Math.max(0, musicPlayer.queue.length - musicPlayer.index - 1)} up next</span>
+          </div>
+        {:else}
         <m3e-segmented-button class="tabs">
           <m3e-button-segment checked={musicUi.fullTab === "lyrics"} onclick={() => (musicUi.fullTab = "lyrics")}>
             <m3e-icon slot="icon" name="lyrics"></m3e-icon>Lyrics
@@ -386,6 +422,7 @@
             <m3e-icon slot="icon" name="queue_music"></m3e-icon>Up next
           </m3e-button-segment>
         </m3e-segmented-button>
+        {/if}
         <div class="panel" class:roomy={!adShown}>
           {#if musicUi.fullTab === "lyrics"}
             <Lyrics />
@@ -943,5 +980,223 @@
       grid-template-columns: 1fr;
       overflow-y: auto;
     }
+  }
+
+  /* ── Reimagined ── */
+  .rx {
+    font-family: var(--rx-font);
+    background: #050508;
+  }
+  .rx .glow {
+    inset: -20%;
+    filter: blur(110px) saturate(1.9) brightness(0.7);
+    opacity: 0.85;
+  }
+  .rx .shade {
+    background:
+      radial-gradient(70% 80% at 28% 50%, transparent, rgb(3 3 6 / 55%)),
+      linear-gradient(180deg, rgb(3 3 6 / 30%), rgb(3 3 6 / 70%));
+  }
+  .rx-fx {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+  .rx-fx :global(.dots) {
+    opacity: 0.22;
+  }
+  .rx-orb {
+    position: absolute;
+    width: 46vmax;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    filter: blur(80px);
+    mix-blend-mode: screen;
+    opacity: 0.32;
+    animation: rx-orb 26s ease-in-out infinite alternate;
+  }
+  .rx-orb.a {
+    left: -12vmax;
+    top: -14vmax;
+    background: var(--np);
+  }
+  .rx-orb.b {
+    right: -16vmax;
+    bottom: -20vmax;
+    background: var(--rx-accent-2);
+    opacity: 0.18;
+    animation-duration: 34s;
+    animation-direction: alternate-reverse;
+  }
+  @keyframes rx-orb {
+    to {
+      translate: 8vmax 6vmax;
+      scale: 1.15;
+    }
+  }
+  .rx header {
+    padding: 18px 28px 0;
+  }
+  .rx .from {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 7px 13px 7px 11px;
+    border-radius: 99px;
+    font: 500 11.5px/1 var(--rx-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgb(255 255 255 / 78%);
+    background: rgb(255 255 255 / 6%);
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 10%) inset;
+    backdrop-filter: blur(12px);
+  }
+  .rx-live {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--np);
+    box-shadow: 0 0 10px 2px var(--np);
+    animation: rx-pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes rx-pulse {
+    50% {
+      opacity: 0.4;
+      scale: 0.8;
+    }
+  }
+  .rx .icon {
+    color: rgb(255 255 255 / 82%);
+    transition:
+      background 180ms ease,
+      color 180ms ease,
+      transform 260ms var(--rx-ease);
+  }
+  .rx .icon:hover {
+    background: rgb(255 255 255 / 10%);
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 10%) inset;
+  }
+  .rx .icon:active {
+    transform: scale(0.9);
+  }
+  .rx .icon.on {
+    color: #fff;
+    background: color-mix(in oklab, var(--np) 35%, transparent);
+    box-shadow:
+      0 0 0 1px color-mix(in oklab, var(--np) 60%, transparent) inset,
+      0 0 18px -4px var(--np);
+  }
+  .rx .icon.liked {
+    color: #ff5a8a;
+    filter: drop-shadow(0 0 8px rgb(255 90 138 / 70%));
+  }
+  .rx .eq {
+    border-radius: 18px;
+    background: rgb(16 16 24 / 80%);
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 10%) inset,
+      0 24px 50px -16px rgb(0 0 0 / 90%);
+    backdrop-filter: blur(24px) saturate(160%);
+  }
+  .rx .eq button {
+    font-family: var(--rx-font);
+  }
+  .rx .eq strong {
+    font: 500 11px/1 var(--rx-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgb(255 255 255 / 55%);
+  }
+  .rx .cover {
+    filter: drop-shadow(0 40px 70px rgb(0 0 0 / 60%)) drop-shadow(0 0 60px color-mix(in oklab, var(--np) 45%, transparent));
+  }
+  .rx h1 {
+    font-family: var(--rx-font);
+    font-weight: 700;
+    letter-spacing: -0.05em;
+    font-size: clamp(32px, 3.4vw, 52px);
+  }
+  .rx .by {
+    font-size: 15px;
+    color: rgb(255 255 255 / 66%);
+  }
+  .rx .seek,
+  .rx .volume {
+    font-family: var(--rx-mono);
+    font-size: 11.5px;
+    color: rgb(255 255 255 / 60%);
+  }
+  .rx .play {
+    width: 82px;
+    height: 82px;
+    background: radial-gradient(120% 120% at 30% 20%, color-mix(in oklab, var(--np) 60%, #fff), var(--np) 60%);
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 30%) inset,
+      0 0 0 8px color-mix(in oklab, var(--np) 16%, transparent),
+      0 18px 44px -10px var(--np);
+  }
+  .rx .play.playing {
+    border-radius: 28px;
+  }
+  .rx .right {
+    padding: 16px;
+    border-radius: 28px;
+    background: linear-gradient(180deg, rgb(255 255 255 / 6%), rgb(255 255 255 / 2%));
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 9%) inset,
+      0 30px 60px -30px rgb(0 0 0 / 90%);
+    backdrop-filter: blur(24px) saturate(140%);
+  }
+  .rx-tabs {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .rx-count {
+    margin-left: auto;
+    font: 500 11.5px/1 var(--rx-mono);
+    color: rgb(255 255 255 / 45%);
+  }
+  .rx .q-tools {
+    background: rgb(10 10 16 / 60%);
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 8%) inset;
+  }
+  .rx .chip {
+    font-family: var(--rx-font);
+    font-weight: 560;
+    background: rgb(255 255 255 / 7%);
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 10%) inset;
+  }
+  .rx .chip:hover:not(:disabled) {
+    background: rgb(255 255 255 / 13%);
+  }
+  .rx .q.now {
+    background: linear-gradient(90deg, color-mix(in oklab, var(--np) 38%, transparent), rgb(255 255 255 / 4%));
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--np) 45%, transparent) inset;
+  }
+  .rx .q-main:hover {
+    background: rgb(255 255 255 / 6%);
+  }
+  .rx .q-main :global(.art) {
+    border-radius: 10px;
+  }
+  .rx .q-len {
+    font-family: var(--rx-mono);
+    font-size: 11.5px;
+  }
+  .rx .q-head {
+    font: 500 11px/1 var(--rx-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .rx .q-head small {
+    font-family: var(--rx-font);
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  :global(:root:not([data-motion="full"])) .rx-orb,
+  :global(:root:not([data-motion="full"])) .rx-live {
+    animation: none;
   }
 </style>

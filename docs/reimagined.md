@@ -63,13 +63,27 @@ themselves, so every page that uses them changes too.
 
 ## Phase 3: everything else
 
-- Music: home, explore, search, album, artist, playlist, library, the now
-  playing bar and the full player.
-- Theatre and screenings.
-- Live and Sports.
-- Ani.
+Split in three so each part gets the full treatment.
+
+### 3.1: Music (done)
+
+- Home, explore, search, album, artist, playlist, library and the feed pages.
+- Cards, shelves, song rows and mood tiles.
+- The now playing bar and the full player, with lyrics and the queue.
+- Music's sign-in page.
+- Browser preview: sample music, so the pages can be looked at.
+
+### 3.2: Theatre, Live, Sports and Ani
+
+- Theatre, its screening cards and the screening room with its chat.
+- Live channels, Sports and the match page.
+- Ani's chat.
+
+### 3.3: Settings, account and the edges
+
 - Settings, Social and account.
-- Dialogs, menus, onboarding, the splash and the sign-in gate.
+- Dialogs and menus.
+- Onboarding, the splash and the sign-in gate.
 
 ## Phase 4: Wrapped
 

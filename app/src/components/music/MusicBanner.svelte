@@ -7,6 +7,8 @@
   import Art from "./Art.svelte";
   import { art } from "../../lib/music/ui.svelte";
   import type { MusicThumb } from "../../lib/types";
+  import { ui } from "../../lib/ui.svelte";
+  import RxBanner from "../../reimagined/music/Banner.svelte";
 
   let {
     title,
@@ -30,6 +32,9 @@
   let open = $state(false);
 </script>
 
+{#if ui.reimagined}
+  <RxBanner {title} {thumbs} {kicker} {meta} {description} {round} {actions} />
+{:else}
 <header class="banner" class:round>
   {#if bg}<div class="glow" style:background-image={`url("${bg}")`}></div>{/if}
   <div class="fade"></div>
@@ -48,6 +53,7 @@
     </div>
   </div>
 </header>
+{/if}
 
 <style>
   .banner {

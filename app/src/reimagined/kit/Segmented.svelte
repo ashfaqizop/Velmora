@@ -5,7 +5,15 @@
     value,
     label,
     onchange,
-  }: { options: [T, string][]; value: T; label: string; onchange: (v: T) => void } = $props();
+    size = "md",
+  }: {
+    /** [value, name] or [value, name, icon]. */
+    options: [T, string, string?][];
+    value: T;
+    label: string;
+    onchange: (v: T) => void;
+    size?: "md" | "lg";
+  } = $props();
 
   let host: HTMLElement;
   let x = $state(0);
@@ -23,10 +31,12 @@
   });
 </script>
 
-<div class="seg" role="radiogroup" aria-label={label} bind:this={host}>
+<div class="seg {size}" role="radiogroup" aria-label={label} bind:this={host}>
   <span class="pill" class:ready style:translate="{x}px 0" style:width="{w}px" aria-hidden="true"></span>
-  {#each options as [v, name] (v)}
-    <button role="radio" aria-checked={v === value} class:on={v === value} data-v={v} onclick={() => onchange(v)}>{name}</button>
+  {#each options as [v, name, icon] (v)}
+    <button role="radio" aria-checked={v === value} class:on={v === value} data-v={v} onclick={() => onchange(v)}>
+      {#if icon}<span class="rx-icon">{icon}</span>{/if}{name}
+    </button>
   {/each}
 </div>
 
@@ -65,6 +75,20 @@
     font: 540 13px/1.2 var(--rx-font);
     color: var(--rx-muted);
     transition: color 200ms ease;
+  }
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    --rx-icon-size: 17px;
+  }
+  button.on .rx-icon {
+    color: var(--rx-accent-2);
+    --rx-icon-fill: 1;
+  }
+  .lg button {
+    padding: 9px 18px;
+    font-size: 14px;
   }
   button.on,
   button:hover {

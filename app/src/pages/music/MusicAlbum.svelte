@@ -7,6 +7,8 @@
   import MusicBanner from "../../components/music/MusicBanner.svelte";
   import TrackRow from "../../components/music/TrackRow.svelte";
   import AdSlot from "../../components/AdSlot.svelte";
+  import Btn from "../../components/Btn.svelte";
+  import IconBtn from "../../components/IconBtn.svelte";
   import { musicPlayer } from "../../lib/music/player.svelte";
   import { musicUi, shareLink } from "../../lib/music/ui.svelte";
   import { downloads, nav } from "../../lib/state.svelte";
@@ -53,32 +55,17 @@
   <div class="page">
     <MusicBanner title={album.title} thumbs={album.thumbnails} kicker="Album" {meta} description={album.description}>
       {#snippet actions()}
-        <m3e-button variant="filled" onclick={() => musicPlayer.playList(album!.tracks, 0, album!.title)}>
-          <m3e-icon slot="icon" name="play_arrow" filled></m3e-icon>Play
-        </m3e-button>
-        <m3e-button
-          variant="tonal"
-          onclick={() => {
+        <Btn variant="filled" icon="play_arrow" filled onclick={() => musicPlayer.playList(album!.tracks, 0, album!.title)}>Play</Btn>
+        <Btn variant="tonal" icon="shuffle" onclick={() => {
             if (!musicPlayer.shuffle) musicPlayer.toggleShuffle();
             musicPlayer.playList(album!.tracks, Math.floor(Math.random() * album!.tracks.length), album!.title);
-          }}
-        >
-          <m3e-icon slot="icon" name="shuffle"></m3e-icon>Shuffle
-        </m3e-button>
+          }}>Shuffle</Btn>
         {#if album!.artists[0]?.id}
-          <m3e-button variant="tonal" onclick={() => nav.go({ name: "music-artist", id: album!.artists[0].id! })}>
-            <m3e-icon slot="icon" name="person"></m3e-icon>Artist
-          </m3e-button>
+          <Btn variant="tonal" icon="person" onclick={() => nav.go({ name: "music-artist", id: album!.artists[0].id! })}>Artist</Btn>
         {/if}
-        <m3e-icon-button variant="tonal" aria-label="Add to playlist" onclick={() => musicUi.addToPlaylist(album!.tracks)}>
-          <m3e-icon name="playlist_add"></m3e-icon>
-        </m3e-icon-button>
-        <m3e-icon-button variant="tonal" aria-label="Download album" onclick={downloadAll}>
-          <m3e-icon name="download"></m3e-icon>
-        </m3e-icon-button>
-        <m3e-icon-button variant="tonal" aria-label="Copy link" onclick={copy}>
-          <m3e-icon name="link"></m3e-icon>
-        </m3e-icon-button>
+        <IconBtn icon="playlist_add" label="Add to playlist" onclick={() => musicUi.addToPlaylist(album!.tracks)} />
+        <IconBtn icon="download" label="Download album" onclick={downloadAll} />
+        <IconBtn icon="link" label="Copy link" onclick={copy} />
       {/snippet}
     </MusicBanner>
     <section class="tracks">

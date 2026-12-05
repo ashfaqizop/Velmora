@@ -152,4 +152,35 @@
   .source {
     margin-top: 24px;
   }
+
+  /* Reimagined: Geist, wider blur on far lines, the sung line glowing. */
+  :global(html[data-ui="reimagined"]) .lyrics {
+    font-family: var(--rx-font);
+  }
+  :global(html[data-ui="reimagined"]) .line {
+    letter-spacing: -0.035em;
+    font-weight: 700;
+    color: rgb(255 255 255 / 26%);
+    filter: blur(1.2px);
+  }
+  :global(html[data-ui="reimagined"]) .line.past {
+    color: rgb(255 255 255 / 40%);
+    filter: blur(0.6px);
+  }
+  :global(html[data-ui="reimagined"]) .line:hover {
+    color: rgb(255 255 255 / 70%);
+    filter: none;
+  }
+  :global(html[data-ui="reimagined"]) .line.active {
+    color: #fff;
+    filter: none;
+    text-shadow:
+      0 0 24px color-mix(in oklab, var(--np, var(--rx-accent)) 70%, transparent),
+      0 0 2px rgb(255 255 255 / 40%);
+  }
+  :global(html[data-ui="reimagined"]) .note,
+  :global(html[data-ui="reimagined"]) .source {
+    font-family: var(--rx-mono);
+    font-size: 12px;
+  }
 </style>

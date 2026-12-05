@@ -10,6 +10,10 @@
   import { musicPlayer } from "../../lib/music/player.svelte";
   import { likes } from "../../lib/music/ui.svelte";
   import { nav } from "../../lib/state.svelte";
+  import Tabs from "../../components/Tabs.svelte";
+  import Btn from "../../components/Btn.svelte";
+  import DotMatrix from "../../reimagined/kit/DotMatrix.svelte";
+  import { ui } from "../../lib/ui.svelte";
   import type { MusicItem, MusicLibraryKind, OfflineSong } from "../../lib/types";
 
   type Tab = "liked" | "playlists" | "albums" | "artists" | "downloaded";
@@ -89,13 +93,7 @@
 
 <div class="library">
   <h1 class="display">Library</h1>
-  <m3e-segmented-button class="tabs">
-    {#each TABS as [id, label, icon] (id)}
-      <m3e-button-segment checked={tab === id} onclick={() => nav.replace({ name: "music-library", tab: id })}>
-        <m3e-icon slot="icon" name={icon}></m3e-icon>{label}
-      </m3e-button-segment>
-    {/each}
-  </m3e-segmented-button>
+  <Tabs class="tabs" label="Library" tabs={TABS} value={tab} onchange={(id) => nav.replace({ name: "music-library", tab: id })} />
 
   {#if tab === "downloaded" && musicExports.active.length}
     <div class="jobs" aria-live="polite">
@@ -111,12 +109,15 @@
   {/if}
 
   {#if loading}
-    <m3e-loading-indicator class="spin"></m3e-loading-indicator>
+    {#if ui.reimagined}<div class="spin"><DotMatrix pattern="orbit" size={34} label="Loading your library" /></div>
+    {:else}<m3e-loading-indicator class="spin"></m3e-loading-indicator>{/if}
   {:else if error}
     <p class="note">{error}</p>
   {:else if !items.length}
     <div class="empty">
-      <m3e-icon name={TABS.find((t) => t[0] === tab)?.[2] ?? "library_music"}></m3e-icon>
+      {#if ui.reimagined}
+        <span class="rx-empty-icon"><span class="rx-icon">{TABS.find((t) => t[0] === tab)?.[2] ?? "library_music"}</span></span>
+      {:else}<m3e-icon name={TABS.find((t) => t[0] === tab)?.[2] ?? "library_music"}></m3e-icon>{/if}
       <p>
         {#if tab === "downloaded"}Songs you download play here without a connection. Download from any song's menu.
         {:else if tab === "liked"}Songs you like show up here.
@@ -125,9 +126,7 @@
     </div>
   {:else if tab === "liked" || tab === "downloaded"}
     <div class="bar">
-      <m3e-button variant="filled" onclick={() => musicPlayer.playList(items, 0, tab === "liked" ? "Liked songs" : "Downloaded")}>
-        <m3e-icon slot="icon" name="play_arrow" filled></m3e-icon>Play all
-      </m3e-button>
+      <Btn variant="filled" icon="play_arrow" filled onclick={() => musicPlayer.playList(items, 0, tab === "liked" ? "Liked songs" : "Downloaded")}>Play all</Btn>
       <span class="count">{items.length} songs</span>
     </div>
     <section class="tracks">
@@ -211,7 +210,7 @@
     font-weight: 400;
     line-height: 1;
   }
-  .tabs {
+  .library :global(.tabs) {
     align-self: flex-start;
   }
   .bar {
@@ -255,5 +254,62 @@
     padding: 60px 0;
     color: var(--md-sys-color-on-surface-variant);
     --m3e-icon-size: 40px;
+  }
+
+  /* Reimagined */
+  :global(html[data-ui="reimagined"]) .jobs {
+    border-radius: var(--rx-r-lg);
+    background: var(--rx-glass);
+    box-shadow:
+      0 0 0 1px var(--rx-line) inset,
+      var(--rx-shadow);
+    backdrop-filter: var(--rx-blur);
+  }
+  :global(html[data-ui="reimagined"]) .js,
+  :global(html[data-ui="reimagined"]) .count {
+    font-family: var(--rx-mono);
+    font-size: 12px;
+    color: var(--rx-faint);
+  }
+  :global(html[data-ui="reimagined"]) .jbar {
+    height: 5px;
+    background: var(--rx-fill-2);
+  }
+  :global(html[data-ui="reimagined"]) .jbar span {
+    background: linear-gradient(90deg, var(--rx-accent), var(--rx-accent-2));
+    box-shadow: 0 0 12px var(--rx-accent-glow);
+  }
+  .rx-empty-icon {
+    display: grid;
+    place-items: center;
+    width: 72px;
+    height: 72px;
+    margin-bottom: 6px;
+    border-radius: 22px;
+    color: var(--rx-accent-2);
+    background: linear-gradient(180deg, rgb(255 255 255 / 8%), rgb(255 255 255 / 2%));
+    box-shadow:
+      0 0 0 1px var(--rx-line-2) inset,
+      0 0 40px -10px var(--rx-accent-glow);
+    --rx-icon-size: 32px;
+  }
+  :global(html[data-ui="reimagined"]) .empty p {
+    color: var(--rx-muted);
+    max-width: 380px;
+    text-align: center;
+  }
+  :global(html[data-ui="reimagined"]) .grid {
+    gap: 30px 20px;
+  }
+
+  :global(html[data-ui="reimagined"]) h1 {
+    font-family: var(--rx-font);
+    font-weight: 700;
+    letter-spacing: -0.055em;
+    background: linear-gradient(180deg, #fff 30%, rgb(255 255 255 / 55%));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    padding-bottom: 0.06em;
   }
 </style>

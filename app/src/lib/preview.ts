@@ -66,9 +66,10 @@ if (PREVIEW) {
       delete (window as unknown as Record<string, unknown>)[`_${id}`];
     },
     convertFileSrc: (p: string) => p,
-    async invoke(cmd: string) {
+    async invoke(cmd: string, args?: Record<string, unknown>) {
       if (cmd in quiet) return quiet[cmd];
       if (cmd === "home") return previewHome();
+      if (cmd.startsWith("music_")) return (await import("./preview-music")).previewMusic(cmd, args);
       if (cmd.startsWith("plugin:window|") || cmd.startsWith("plugin:webview|")) return null;
       throw new Error(`Browser preview: "${cmd}" needs the desktop app`);
     },

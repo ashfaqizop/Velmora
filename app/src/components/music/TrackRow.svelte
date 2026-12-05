@@ -251,4 +251,81 @@
       display: none;
     }
   }
+
+  /* Reimagined: glass rows, a glowing edge on the playing song, mono numbers. */
+  :global(html[data-ui="reimagined"]) .row {
+    position: relative;
+    font-family: var(--rx-font);
+    border-radius: 14px;
+    transition:
+      background 200ms ease,
+      box-shadow 200ms ease;
+  }
+  :global(html[data-ui="reimagined"]) .row:hover,
+  :global(html[data-ui="reimagined"]) .row:focus-visible {
+    background: var(--rx-fill-2);
+    box-shadow: 0 0 0 1px var(--rx-line) inset;
+  }
+  :global(html[data-ui="reimagined"]) .row.current {
+    background: linear-gradient(90deg, var(--rx-accent-soft), rgb(255 255 255 / 2%) 70%);
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--rx-accent) 28%, transparent) inset;
+  }
+  :global(html[data-ui="reimagined"]) .row.current::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 12px;
+    bottom: 12px;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--rx-accent-2);
+    box-shadow: 0 0 12px 1px var(--rx-accent-glow);
+  }
+  :global(html[data-ui="reimagined"]) .row :global(.art) {
+    border-radius: 10px;
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 8%);
+  }
+  :global(html[data-ui="reimagined"]) .title {
+    color: var(--rx-ink);
+    letter-spacing: -0.01em;
+  }
+  :global(html[data-ui="reimagined"]) .row.current .title {
+    color: var(--rx-accent-2);
+  }
+  :global(html[data-ui="reimagined"]) .num,
+  :global(html[data-ui="reimagined"]) .plays,
+  :global(html[data-ui="reimagined"]) .len {
+    font-family: var(--rx-mono);
+    font-size: 12px;
+    color: var(--rx-faint);
+  }
+  :global(html[data-ui="reimagined"]) .by,
+  :global(html[data-ui="reimagined"]) .album {
+    color: var(--rx-muted);
+  }
+  :global(html[data-ui="reimagined"]) .link:hover {
+    color: var(--rx-ink);
+    text-decoration-color: var(--rx-accent-2);
+    text-underline-offset: 3px;
+  }
+  :global(html[data-ui="reimagined"]) .icon {
+    color: var(--rx-muted);
+  }
+  :global(html[data-ui="reimagined"]) .icon:hover {
+    color: var(--rx-ink);
+    background: var(--rx-fill-3);
+  }
+  :global(html[data-ui="reimagined"]) .like.on {
+    color: #ff5a8a;
+    filter: drop-shadow(0 0 6px rgb(255 90 138 / 60%));
+  }
+  :global(html[data-ui="reimagined"]) .eq i {
+    background: var(--rx-accent-2);
+  }
+  :global(html[data-ui="reimagined"]) .e {
+    border-radius: 4px;
+    font-family: var(--rx-mono);
+    background: var(--rx-muted);
+    color: var(--rx-bg);
+  }
 </style>

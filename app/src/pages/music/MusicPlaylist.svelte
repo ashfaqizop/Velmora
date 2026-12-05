@@ -7,6 +7,8 @@
   import MusicBanner from "../../components/music/MusicBanner.svelte";
   import TrackRow from "../../components/music/TrackRow.svelte";
   import AdSlot from "../../components/AdSlot.svelte";
+  import Btn from "../../components/Btn.svelte";
+  import IconBtn from "../../components/IconBtn.svelte";
   import { musicPlayer } from "../../lib/music/player.svelte";
   import { likes, musicUi, shareLink } from "../../lib/music/ui.svelte";
   import { downloads } from "../../lib/state.svelte";
@@ -89,39 +91,26 @@
       description={list.description}
     >
       {#snippet actions()}
-        <m3e-button variant="filled" disabled={!list!.tracks.length} onclick={() => musicPlayer.playList(list!.tracks, 0, list!.title)}>
-          <m3e-icon slot="icon" name="play_arrow" filled></m3e-icon>Play
-        </m3e-button>
-        <m3e-button
-          variant="tonal"
-          disabled={!list!.tracks.length}
+        <Btn variant="filled" icon="play_arrow" filled disabled={!list!.tracks.length} onclick={() => musicPlayer.playList(list!.tracks, 0, list!.title)}>Play</Btn>
+        <Btn variant="tonal" icon="shuffle" disabled={!list!.tracks.length}
           onclick={() => {
             if (list!.shuffle) return musicPlayer.playTarget(list!.shuffle, list!.title);
             if (!musicPlayer.shuffle) musicPlayer.toggleShuffle();
             musicPlayer.playList(list!.tracks, Math.floor(Math.random() * list!.tracks.length), list!.title);
-          }}
-        >
-          <m3e-icon slot="icon" name="shuffle"></m3e-icon>Shuffle
-        </m3e-button>
+          }}>Shuffle</Btn>
         {#if list!.tracks[0]}
-          <m3e-button variant="tonal" onclick={() => musicPlayer.playSong(list!.tracks[0], `Radio from ${list!.title}`)}>
-            <m3e-icon slot="icon" name="radio"></m3e-icon>Radio
-          </m3e-button>
+          <Btn variant="tonal" icon="radio" onclick={() => musicPlayer.playSong(list!.tracks[0], `Radio from ${list!.title}`)}>Radio</Btn>
         {/if}
-        <m3e-icon-button variant="tonal" aria-label="Download all" onclick={downloadAll}>
-          <m3e-icon name="download"></m3e-icon>
-        </m3e-icon-button>
+        <IconBtn icon="download" label="Download all" onclick={downloadAll} />
         {#if id !== "LM"}
-          <m3e-icon-button
-            variant="tonal"
-            aria-label="Copy link"
+          <IconBtn
+            icon="link"
+            label="Copy link"
             onclick={async () => {
               await navigator.clipboard.writeText(shareLink({ kind: "playlist", id } as never)).catch(() => {});
               M3eSnackbar.open("Link copied");
             }}
-          >
-            <m3e-icon name="link"></m3e-icon>
-          </m3e-icon-button>
+          />
         {/if}
       {/snippet}
     </MusicBanner>
