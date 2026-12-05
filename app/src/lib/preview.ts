@@ -26,6 +26,25 @@ if (PREVIEW) {
     "plugin:updater|check": null,
     "plugin:deep-link|get_current": null,
     "plugin:notification|is_permission_granted": false,
+    // Defaults, so Settings has something to show.
+    get_preferences: {
+      preferred_resolution: 1080,
+      max_auto_resolution: 2160,
+      preferred_codec: "h264",
+      audio_languages: ["en"],
+      subtitle_languages: ["en"],
+      show_adult: false,
+      include_torrents: true,
+      include_french: false,
+      provider_order: {},
+      disabled_providers: [],
+      verify_sources: true,
+      max_concurrent_downloads: 2,
+      seed_after_download: false,
+      region: null,
+      download_dir: null,
+    },
+    set_preferences: null,
   };
   w.__TAURI_INTERNALS__ = {
     metadata: { currentWindow: { label: "main" }, currentWebview: { windowLabel: "main", label: "main" } },
