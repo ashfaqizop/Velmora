@@ -22,6 +22,8 @@ use tauri::State;
 
 pub struct WrappedDb {
     conn: Mutex<Connection>,
+    /// Share images saved this session; only these can be shown in Explorer.
+    saved: Mutex<Vec<std::path::PathBuf>>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -151,6 +153,7 @@ impl WrappedDb {
         }
         Self {
             conn: Mutex::new(conn),
+            saved: Mutex::new(Vec::new()),
         }
     }
 
@@ -427,6 +430,62 @@ pub async fn wrapped_story_list(db: State<'_, WrappedDb>) -> Result<Vec<StoryInf
             .collect();
         Ok(rows)
     })
+}
+
+// ── Share images ────────────────────────────────────────────────────
+
+/// Save a share card. The body is the PNG; the `x-path` header is the
+/// base64 of the path the save dialog returned.
+#[tauri::command]
+pub fn wrapped_save_png(
+    db: State<'_, WrappedDb>,
+    request: tauri::ipc::Request<'_>,
+) -> Result<(), String> {
+    use base64::Engine as _;
+    let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else {
+        return Err("expected the image".into());
+    };
+    let path = request
+        .headers()
+        .get("x-path")
+        .and_then(|v| v.to_str().ok())
+        .and_then(|v| base64::engine::general_purpose::STANDARD.decode(v).ok())
+        .and_then(|v| String::from_utf8(v).ok())
+        .ok_or("no path")?;
+    let path = std::path::PathBuf::from(path);
+    let png = path
+        .extension()
+        .and_then(|e| e.to_str())
+        .is_some_and(|e| e.eq_ignore_ascii_case("png"));
+    if !png || !path.is_absolute() || !bytes.starts_with(&[0x89, b'P', b'N', b'G']) {
+        return Err("not a PNG".into());
+    }
+    std::fs::write(&path, bytes).map_err(|e| format!("Couldn't save the image: {e}"))?;
+    if let Ok(mut saved) = db.saved.lock() {
+        saved.push(path);
+    }
+    Ok(())
+}
+
+/// Show a share image saved this session in Explorer.
+#[tauri::command]
+pub fn wrapped_reveal(db: State<'_, WrappedDb>, path: String) -> Result<(), String> {
+    let path = std::path::PathBuf::from(path);
+    let known = db.saved.lock().map(|s| s.contains(&path)).unwrap_or(false);
+    if !known {
+        return Err("not a saved Wrapped image".into());
+    }
+    #[cfg(windows)]
+    std::process::Command::new("explorer")
+        .arg(format!("/select,{}", path.display()))
+        .spawn()
+        .map_err(|e| e.to_string())?;
+    #[cfg(not(windows))]
+    std::process::Command::new("xdg-open")
+        .arg(path.parent().unwrap_or(&path))
+        .spawn()
+        .map_err(|e| e.to_string())?;
+    Ok(())
 }
 
 #[cfg(test)]

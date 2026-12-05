@@ -312,6 +312,8 @@ pub fn run() {
             wrapped::wrapped_story_put,
             wrapped::wrapped_story_get,
             wrapped::wrapped_story_list,
+            wrapped::wrapped_save_png,
+            wrapped::wrapped_reveal,
             musicdb::music_personal,
             musicdb::music_queue_save,
             musicdb::music_queue_load,

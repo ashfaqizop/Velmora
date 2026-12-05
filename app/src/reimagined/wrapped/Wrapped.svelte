@@ -14,6 +14,12 @@
   import BorderBeam from "../kit/BorderBeam.svelte";
   import BlurFade from "../kit/BlurFade.svelte";
   import DotMatrix from "../kit/DotMatrix.svelte";
+  import Button from "../kit/Button.svelte";
+  import Story from "./Story.svelte";
+  import ExportMenu from "./ExportMenu.svelte";
+  import PresetPicker from "./PresetPicker.svelte";
+  import { choosePreset, presetFor, type Preset } from "../../lib/wrapped/presets";
+  import { buildStory } from "../../lib/wrapped/story";
   import Avatar from "../../components/Avatar.svelte";
   import { account } from "../../lib/account.svelte";
   import { nav } from "../../lib/state.svelte";
@@ -34,6 +40,10 @@
   let loading = $state(true);
   let problem = $state<string | null>(null);
   let shown = $state(false);
+  let preset = $state<Preset | null>(null);
+  let story = $state(false);
+  let exporting = $state(false);
+  let picking = $state(false);
 
   const win = getCurrentWindow();
   const PERIODS: [Period, string][] = [
@@ -48,6 +58,14 @@
 
   const who = $derived(account.profile);
   const avatar = $derived(who?.avatar || ANIMALS[0].id);
+  const me = $derived({ avatar, name: who?.display_name || "You", username: who?.username });
+  const brand = $derived(side === "music" ? "Wrapped" : "That's a Wrap");
+  const cards = $derived(stats ? buildStory(stats) : []);
+
+  function pick(p: Preset) {
+    preset = p;
+    if (range) choosePreset(side, range.key, p);
+  }
 
   async function statsOf(s: Side, r: Range): Promise<Stats> {
     const id = `stats:${s}:${r.key}`;
@@ -70,8 +88,11 @@
       const r = picked ?? (await rangeOf(side, period));
       const s = await statsOf(side, r);
       if (mine !== ticket) return;
+      const p = await presetFor(side, r.key);
+      if (mine !== ticket) return;
       range = r;
       stats = s;
+      preset = p;
       loading = false;
       earlier = await earlierOf(side, picked ?? r);
     } catch (e) {
@@ -169,7 +190,7 @@
   });
 </script>
 
-<svelte:window onkeydown={(e) => e.key === "Escape" && close()} />
+<svelte:window onkeydown={(e) => e.key === "Escape" && !story && !exporting && !picking && close()} />
 
 {#if shown}
   <div class="wrapped" class:watch={side === "watch"} role="dialog" aria-modal="true" aria-label="Wrapped" transition:fade={{ duration: 650 }}>
@@ -226,8 +247,8 @@
           {#if stats.quiet}
             <section class="quiet" in:scale={{ start: 0.96, ...spring("default-spatial") }}>
               <span class="rx-icon">bedtime</span>
-              <h2>This {range.period === "all" ? "space" : NOUN[range.period]} was quiet</h2>
-              <p>{side === "music" ? "Nothing was played in Music" : "Nothing was watched"} {range.period === "all" ? "yet" : "in this stretch"}. Your next Wrapped fills in as you {side === "music" ? "listen" : "watch"}.</p>
+              <h2>{range.period === "all" ? "Nothing here yet" : `This ${NOUN[range.period]} was quiet`}</h2>
+              <p>{side === "music" ? "Nothing was played in Music" : "Nothing was watched"} {range.period === "all" ? "yet" : "in this stretch"}. Your next {brand} fills in as you {side === "music" ? "listen" : "watch"}.</p>
             </section>
           {:else}
             <div class="grid">
@@ -247,6 +268,17 @@
                   <NumberTicker value={hours >= 100 ? Math.round(hours) : minutes} />
                   <span>{hours >= 100 ? "hours" : "minutes"} {side === "music" ? "of music" : "watched"}</span>
                 </div>
+                {#if preset}
+                  <div class="actions">
+                    <Button variant="shimmer" size="lg" icon="play_arrow" onclick={() => (story = true)}>Play your story</Button>
+                    <Button variant="glass" icon="ios_share" onclick={() => (exporting = true)}>Export</Button>
+                  </div>
+                  <button class="design" onclick={() => (picking = true)} aria-haspopup="dialog">
+                    <span class="dot" style:background="linear-gradient(135deg, {preset.swatch.join(', ')})"></span>
+                    <span>Design: <b>{preset.name}</b></span>
+                    <span class="rx-icon">expand_more</span>
+                  </button>
+                {/if}
               </section>
 
               <section class="top" in:fly={{ y: 30, ...spring("slow-spatial", { delay: 160 }) }}>
@@ -296,6 +328,23 @@
         {/if}
       {/if}
     </main>
+
+    {#if story && preset && range && cards.length}
+      <Story {cards} {preset} {me} {brand} label={range.label} onpreset={pick} onclose={() => (story = false)} />
+    {/if}
+    {#if exporting && preset && range && cards.length}
+      <ExportMenu {cards} index={cards.length - 1} {preset} {me} {brand} label={range.label} onclose={() => (exporting = false)} />
+    {/if}
+    {#if picking && preset}
+      <PresetPicker
+        current={preset}
+        onpick={(p) => {
+          pick(p);
+          picking = false;
+        }}
+        onclose={() => (picking = false)}
+      />
+    {/if}
   </div>
 {/if}
 
@@ -558,6 +607,44 @@
     font: 800 76px/0.95 var(--rx-font);
     letter-spacing: -0.05em;
     font-variant-numeric: tabular-nums;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 26px;
+  }
+  .design {
+    all: unset;
+    cursor: pointer;
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 14px;
+    padding: 7px 12px 7px 8px;
+    border-radius: 99px;
+    font-size: 13px;
+    color: rgb(255 255 255 / 70%);
+    transition: background 180ms ease;
+    --rx-icon-size: 18px;
+  }
+  .design:hover {
+    color: #fff;
+    background: rgb(255 255 255 / 8%);
+  }
+  .design:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+  .design b {
+    color: #fff;
+  }
+  .dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 30%) inset;
   }
   .big > span:last-child {
     margin-top: 6px;

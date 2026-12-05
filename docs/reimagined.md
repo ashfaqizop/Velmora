@@ -149,7 +149,7 @@ the rest of the app.
 - The backgrounds come from React Bits: Heatwave, Gradient ASCII and Silk,
   ported in `reimagined/kit/gl/`.
 
-### 4.3: Presets and the story
+### 4.3: Presets and the story (done)
 
 - A preset is a full design: a background, a layout, a typeface, a palette and
   its own motion.
@@ -157,11 +157,13 @@ the rest of the app.
 - The story plays card by card, moved through with the arrow keys or clicks. It
   uses the React Bits and Magic UI parts of the kit.
 
-### 4.4: Export
+### 4.4: Export (done)
 
 - "Export as image" opens a size menu: portrait (1080×1920), landscape
   (1920×1080) or square (1080×1080).
 - Each card is drawn off screen at full size and saved as a PNG.
+- Any card can be exported, not just the summary. Samples of every design:
+  [docs/wrapped-samples](wrapped-samples/README.md).
 
 ### 4.5: Music cache
 
