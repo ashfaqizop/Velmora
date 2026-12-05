@@ -194,7 +194,7 @@ impl MovieLinkBd {
         let badge = format!("S{want:02}");
         let hits = self.search(&d.summary.name).await.ok()?;
         let hit = hits.iter().find(|h| {
-            h.origin.id != d.summary.origin.id && norm_title(&h.name) == name && h.badges.iter().any(|b| *b == badge)
+            h.origin.id != d.summary.origin.id && norm_title(&h.name) == name && h.badges.contains(&badge)
         })?;
         self.detail(&hit.origin.id).await.ok()
     }
@@ -371,7 +371,7 @@ fn parse_suggest(json: &str) -> BTreeMap<String, String> {
 pub fn clean_title(raw: &str) -> String {
     let t = collapse_ws(raw);
     let cut = TITLE_CUT.find(&t).map(|m| &t[..m.start()]).unwrap_or(&t);
-    let s = cut.trim().trim_end_matches(|c: char| matches!(c, '-' | ':' | '–' | ',' | '.')).trim();
+    let s = cut.trim().trim_end_matches(['-', ':', '–', ',', '.']).trim();
     if s.is_empty() {
         t.trim().to_string()
     } else {
