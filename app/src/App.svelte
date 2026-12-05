@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import { PREVIEW } from "./lib/preview";
   import Splash from "./components/Splash.svelte";
   import Shell from "./components/Shell.svelte";
   import Onboarding from "./components/Onboarding.svelte";
@@ -146,11 +147,11 @@
 {/if}
 
 <!-- Velmora needs an account; only a PC with no saved sign-in sees this. -->
-{#if !splash && account.needsSignIn}
+{#if !splash && account.needsSignIn && !PREVIEW}
   <SignInGate />
 {/if}
 
-{#if onboarding && !account.needsSignIn}
+{#if onboarding && !account.needsSignIn && !PREVIEW}
   <Onboarding ondone={() => (onboarding = false)} />
 {/if}
 

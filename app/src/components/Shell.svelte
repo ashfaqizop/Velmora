@@ -32,6 +32,11 @@
   import { M3eSnackbar } from "@m3e/web/snackbar";
   import Theatre from "../pages/Theatre.svelte";
   import { ani, feed, library, nav, network } from "../lib/state.svelte";
+  import { ui } from "../lib/ui.svelte";
+  import RxBackdrop from "../reimagined/shell/Backdrop.svelte";
+  import RxDock from "../reimagined/shell/Dock.svelte";
+  import RxTopBar from "../reimagined/shell/TopBar.svelte";
+  import RxWelcome from "../reimagined/shell/Welcome.svelte";
 
   let { revealed = false }: { revealed?: boolean } = $props();
 
@@ -90,9 +95,13 @@
   });
 </script>
 
-<div class="shell" class:revealed class:scrolled>
-  <div class="top"><TopBar onabout={() => about.open()} /></div>
-  <div class="side"><Sidebar /></div>
+{#if ui.reimagined}<RxBackdrop />{/if}
+
+<div class="shell" class:revealed class:scrolled class:rx={ui.reimagined}>
+  <div class="top">
+    {#if ui.reimagined}<RxTopBar onabout={() => about.open()} />{:else}<TopBar onabout={() => about.open()} />{/if}
+  </div>
+  <div class="side">{#if ui.reimagined}<RxDock />{:else}<Sidebar />{/if}</div>
 
   <main class="content" class:wide={nav.route.name !== "home"} class:music={mode === "music"} bind:this={scroller} onscroll={onScroll}>
     <NoticeBanner />
@@ -191,6 +200,7 @@
 </div>
 
 <About bind:this={about} />
+<RxWelcome />
 <SignInDialog />
 
 <style>
@@ -214,6 +224,19 @@
   .shell.revealed {
     opacity: 1;
     transform: none;
+  }
+  /* Reimagined: the backdrop (reimagined/shell/Backdrop.svelte) shows through. */
+  .shell.rx {
+    position: relative;
+    z-index: 1;
+    background: transparent;
+  }
+  .shell.rx.scrolled .top {
+    background-color: rgb(8 8 12 / 55%);
+    backdrop-filter: blur(20px) saturate(160%);
+    box-shadow:
+      0 1px 0 var(--rx-line),
+      0 16px 32px -24px rgb(0 0 0 / 90%);
   }
   .top {
     grid-area: top;

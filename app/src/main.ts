@@ -1,3 +1,5 @@
+// First: in a plain browser (npm run dev without Tauri) this stands in for Tauri.
+import { PREVIEW } from "./lib/preview";
 import "@fontsource-variable/bricolage-grotesque/wght.css";
 import "@fontsource/instrument-serif/400.css";
 import "@fontsource/instrument-serif/400-italic.css";
@@ -7,6 +9,12 @@ import "./lib/fonts/noto.css";
 import "material-symbols/outlined.css";
 import "./lib/m3e";
 import "./app.css";
+// Velmora Reimagined: its fonts and tokens, and <html data-ui> before the first frame.
+import "@fontsource-variable/geist/wght.css";
+import "@fontsource-variable/geist-mono/wght.css";
+import "@fontsource-variable/doto/wght.css";
+import "./reimagined/tokens.css";
+import "./lib/ui.svelte";
 // Puts the motion springs and the Motion level on the page before anything draws.
 import "./lib/motion.svelte";
 
@@ -21,6 +29,7 @@ applyAccent(localStorage.getItem("velmora.accent") ?? DEFAULT_ACCENT);
 // Anything that fails without its own handling still tells the user.
 window.addEventListener("unhandledrejection", (e) => {
   console.error(e.reason);
+  if (PREVIEW) return;
   const message = String(e.reason?.message ?? e.reason ?? "Something went wrong");
   M3eSnackbar.open(message.length > 120 ? `${message.slice(0, 117)}...` : message, true);
 });

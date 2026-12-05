@@ -126,6 +126,7 @@ export const SETTINGS_INDEX: SettingEntry[] = [
   { id: "anilist", page: "accounts", label: "AniList", hint: "Keep your anime list in step", words: "anime sync account" },
   { id: "trakt", page: "accounts", label: "Trakt", hint: "Add what you finish to your history", words: "sync account movies" },
 
+  { id: "interface", page: "appearance", label: "Interface", hint: "Material 3 or Reimagined", words: "theme look design ui reimagined material new interface style dock glass" },
   { id: "accent", page: "appearance", label: "Accent colour", hint: "The app's colour", words: "color theme palette" },
   { id: "motion", page: "appearance", label: "Motion", hint: "Animations: full, reduced or off", words: "animation animations transitions reduce reduced motion effects slide fade spring off"},
 

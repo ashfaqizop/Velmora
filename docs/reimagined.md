@@ -1,0 +1,86 @@
+# Velmora Reimagined and Wrapped
+
+Desktop only for now; Android later.
+
+Reimagined is a second interface next to Material 3. Settings → Appearance
+picks one, and Material 3 stays the default and unchanged. Reimagined is
+built from Magic UI and React Bits components, ported to Svelte 5 with plain
+CSS (both libraries are copy-in source, so the app gets no React and no
+Tailwind), plus a dot-matrix loader.
+
+Wrapped is a recap of what you watched and heard: Weekly, Monthly and Yearly,
+for Movies and for Music. It is built from local logs, and nothing in it
+leaves the PC: no sync, no analytics, no Social. Its share cards export as
+images.
+
+Wrapped comes last because its cards are designed in Reimagined's style.
+
+## Phase 1: the foundation
+
+- The switch: a first row in Settings → Appearance with two live preview
+  cards, applied before the first frame (`html[data-ui]`).
+- Tokens in `app/src/reimagined/tokens.css`:
+  - near-black surfaces and the accent colour as light;
+  - Geist and Geist Mono for text; Doto only inside the dot-matrix loader.
+- The Material colour tokens are retinted under Reimagined, so pages not yet
+  rebuilt still match.
+- The kit in `app/src/reimagined/kit/`, every piece following the Motion
+  setting:
+  - Magic UI:
+    - Shimmer and shiny buttons, magic card, border beam, shine border
+    - Dock, marquee, number ticker, animated gradient text
+    - Dot pattern, particles, meteors, ripple, blur fade
+  - React Bits:
+    - Aurora, Spotlight card, Shiny text, Blur text, Split text
+    - Count up, Click spark, Gradient text, tilted cards, magnetic hover
+  - The dot-matrix loader: twelve patterns on 3×3, 5×5 or 7×7 grids, plus a
+    CSS version that replaces Material's spinners on pages not rebuilt yet.
+  - A first-run welcome the first time Reimagined is switched on.
+  - Browser preview: `npm run dev` in a normal browser, without Tauri
+    (`?ui=reimagined` picks the interface).
+- The Reimagined shell, which reuses the router, scroller and search logic:
+  - a floating Dock in place of the sidebar, in Velmora mode and in Music mode;
+  - a glass top bar with a command-style search;
+  - an aurora and particle backdrop.
+- Recording starts: a local watch log, plus Music plays kept for 400 days. A
+  Yearly Wrapped needs a year of data, so this ships first, unseen.
+
+## Phase 2: the main pages
+
+- Home: a spotlight hero, rails with magic cards, and a marquee of trending titles.
+- Movies, Series, Anime, My List, and collection grids.
+- Search.
+- The title page: hero, seasons and episodes, where to watch, and downloads.
+- The player's overlay controls.
+- Downloads.
+
+## Phase 3: everything else
+
+- Music: home, explore, search, album, artist, playlist, library, the now
+  playing bar and the full player.
+- Theatre and screenings.
+- Live and Sports.
+- Ani.
+- Settings, Social and account.
+- Dialogs, menus, onboarding, the splash and the sign-in gate.
+
+## Phase 4: Wrapped
+
+- Stats from the logs:
+
+  | Movies | Music |
+  |---|---|
+  | minutes watched, top titles, top genres | minutes heard, top songs, top artists, top albums |
+  | longest binge, busiest day and hour, streak | most replayed song, longest session, new finds |
+  | watcher type | listener type |
+
+- Weekly has 3 or 4 cards and appears on Monday.
+- Monthly has about 6 cards and appears on the 1st.
+- Yearly is the full story of about 12 cards. It appears in December and
+  stays available afterwards.
+- Past Wrappeds stay saved and can be reopened.
+- Story player: full screen, using the arrow keys or clicks, with Reimagined's
+  effects.
+- Share cards:
+  - curated designs in 9:16 and 1:1, saved as PNG;
+  - an option to hide titles before saving.

@@ -25,7 +25,12 @@ const CACHE_DAYS: i64 = 30;
 /// Cache size cap; the oldest pages go first.
 const CACHE_BYTES: i64 = 64 * 1024 * 1024;
 const SEARCHES_KEPT: i64 = 50;
+/// Plays are kept for this long so a yearly Wrapped covers the whole year
+/// (it never leaves the PC). Past that, only the newest PLAYS_KEPT stay.
+const PLAYS_DAYS: i64 = 400;
 const PLAYS_KEPT: i64 = 20_000;
+/// A ceiling, whatever their age.
+const PLAYS_MAX: i64 = 250_000;
 /// A queue longer than this is cut when saved (the rest is radio anyway).
 const QUEUE_KEPT: usize = 500;
 const SCHEMA: i32 = 1;
@@ -91,7 +96,11 @@ fn prune(conn: &Connection) -> rusqlite::Result<()> {
         "DELETE FROM searches WHERE query NOT IN (SELECT query FROM searches ORDER BY at DESC LIMIT ?1)",
         params![SEARCHES_KEPT],
     )?;
-    conn.execute("DELETE FROM plays WHERE id NOT IN (SELECT id FROM plays ORDER BY id DESC LIMIT ?1)", params![PLAYS_KEPT])?;
+    conn.execute(
+        "DELETE FROM plays WHERE at < ?1 AND id NOT IN (SELECT id FROM plays ORDER BY id DESC LIMIT ?2)",
+        params![now() - PLAYS_DAYS * 86_400, PLAYS_KEPT],
+    )?;
+    conn.execute("DELETE FROM plays WHERE id NOT IN (SELECT id FROM plays ORDER BY id DESC LIMIT ?1)", params![PLAYS_MAX])?;
     Ok(())
 }
 

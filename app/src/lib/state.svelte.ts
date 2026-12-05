@@ -522,6 +522,8 @@ export const DEFAULT_ACCENT = "#3271FE";
 
 export function applyAccent(color: string) {
   document.getElementById("theme")?.setAttribute("color", color);
+  // Reimagined lights its glass with the same colour.
+  document.documentElement.style.setProperty("--rx-accent", color);
 }
 
 export const settings = new Settings();

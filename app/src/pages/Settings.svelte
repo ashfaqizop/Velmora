@@ -1,4 +1,5 @@
 <script lang="ts">
+  import InterfacePicker from "../components/InterfacePicker.svelte";
   import { indicator } from "../lib/indicator";
   import { finder } from "../lib/finder.svelte";
   import { motion, type MotionPref } from "../lib/motion.svelte";
@@ -726,6 +727,11 @@
       <m3e-heading variant="title" size="large" level={2}>Appearance</m3e-heading>
       <m3e-card variant="filled">
         <div slot="content" class="rows">
+          <div class="row interface" data-setting="interface">
+            <div class="text"><strong>Interface</strong><span>How Velmora looks. Everything works the same in both.</span></div>
+            <InterfacePicker />
+          </div>
+          <m3e-divider></m3e-divider>
           <div class="row" data-setting="accent">
             <div class="text"><strong>Accent colour</strong><span>The whole palette is generated from it.</span></div>
             <div class="swatches" role="radiogroup" aria-label="Accent colour">
@@ -1067,6 +1073,11 @@
   }
   .provider-actions m3e-switch {
     margin-left: 8px;
+  }
+  .row.interface {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
   }
   .swatches {
     display: flex;

@@ -1,0 +1,288 @@
+/* Velmora Reimagined: tokens and the retint of Material pages.
+ *
+ * Everything here is scoped to :root[data-ui="reimagined"] (lib/ui.svelte.ts),
+ * so Material 3 is untouched. The selector outranks m3e-theme's own `html {}`
+ * sheet, which is how pages that aren't rebuilt yet pick up the new colours.
+ *
+ * Look: near-black glass, hairline borders, light from the accent colour.
+ * Type: Geist and Geist Mono. Doto is only for the dot-matrix loader.
+ */
+
+:root {
+  /* Set by applyAccent() in state.svelte.ts; here as a fallback. */
+  --rx-accent: #3271fe;
+  /* The accent's neighbours, for gradients and glow. Defined for both
+     interfaces so the Appearance previews can use them. */
+  --rx-accent-2: oklch(from var(--rx-accent) calc(l + 0.08) c calc(h + 55));
+  --rx-accent-3: oklch(from var(--rx-accent) calc(l + 0.12) calc(c * 0.9) calc(h - 50));
+  --rx-accent-soft: color-mix(in oklab, var(--rx-accent) 22%, transparent);
+  --rx-accent-glow: color-mix(in oklab, var(--rx-accent) 55%, transparent);
+  --rx-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --rx-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+:root[data-ui="reimagined"] {
+  color-scheme: dark;
+
+  /* ── Colour ── */
+  --rx-bg: #040406;
+  --rx-bg-2: #08080c;
+  --rx-ink: #f4f4f6;
+  --rx-muted: rgb(244 244 246 / 62%);
+  --rx-faint: rgb(244 244 246 / 40%);
+  --rx-glass: rgb(18 18 24 / 62%);
+  --rx-glass-strong: rgb(22 22 30 / 82%);
+  --rx-fill: rgb(255 255 255 / 4%);
+  --rx-fill-2: rgb(255 255 255 / 7%);
+  --rx-fill-3: rgb(255 255 255 / 11%);
+  --rx-line: rgb(255 255 255 / 8%);
+  --rx-line-2: rgb(255 255 255 / 14%);
+  --rx-on-accent: #fff;
+  --rx-danger: #ff5a6a;
+  --rx-live: #ff3b5c;
+
+  /* ── Shape and depth ── */
+  --rx-r-sm: 10px;
+  --rx-r: 14px;
+  --rx-r-lg: 20px;
+  --rx-r-xl: 28px;
+  --rx-shadow: 0 1px 0 rgb(255 255 255 / 5%) inset, 0 20px 50px -20px rgb(0 0 0 / 80%);
+  --rx-blur: blur(22px) saturate(160%);
+
+  /* ── Type ── */
+  --rx-font: "Geist Variable", var(--noto-scripts), var(--noto-cjk), "Segoe UI Variable Text", system-ui, sans-serif;
+  --rx-mono: "Geist Mono Variable", ui-monospace, "Cascadia Mono", monospace;
+  --rx-dot: "Doto Variable", var(--rx-mono);
+
+  /* ── The app's own layout and fonts ── */
+  --app-font: var(--rx-font);
+  --app-display-font: var(--rx-font);
+  --app-sidebar-width: 92px;
+  --app-titlebar-height: 68px;
+  --app-gutter: 28px;
+
+  /* ── Material tokens, retinted for pages not yet rebuilt ── */
+  --md-sys-color-background: var(--rx-bg);
+  --md-sys-color-on-background: var(--rx-ink);
+  --md-sys-color-surface: #0a0a0f;
+  --md-sys-color-surface-dim: #060609;
+  --md-sys-color-surface-bright: #23232c;
+  --md-sys-color-surface-container-lowest: #050508;
+  --md-sys-color-surface-container-low: #0c0c11;
+  --md-sys-color-surface-container: #111117;
+  --md-sys-color-surface-container-high: #16161d;
+  --md-sys-color-surface-container-highest: #1d1d26;
+  --md-sys-color-surface-variant: #1d1d26;
+  --md-sys-color-on-surface: var(--rx-ink);
+  --md-sys-color-on-surface-variant: rgb(244 244 246 / 66%);
+  --md-sys-color-outline: rgb(255 255 255 / 22%);
+  --md-sys-color-outline-variant: rgb(255 255 255 / 9%);
+  /* Snackbars and tooltips: dark glass, not white. */
+  --md-sys-color-inverse-surface: #1b1b23;
+  --md-sys-color-inverse-on-surface: var(--rx-ink);
+  --md-sys-color-inverse-primary: var(--rx-accent-2);
+  --md-sys-typescale-brand: var(--rx-font);
+  --md-sys-typescale-plain: var(--rx-font);
+  --md-ref-typeface-brand: var(--rx-font);
+  --md-ref-typeface-plain: var(--rx-font);
+  --m3e-scrollbar-thumb-color: rgb(255 255 255 / 16%);
+}
+
+:root[data-ui="reimagined"] body {
+  background: var(--rx-bg);
+  color: var(--rx-ink);
+  font-feature-settings: "ss01", "cv11";
+  letter-spacing: -0.005em;
+}
+
+/* Headings: Geist, tight and heavy, instead of Instrument Serif. */
+:root[data-ui="reimagined"] .display,
+:root[data-ui="reimagined"] m3e-heading:not([variant="label"]) {
+  font-family: var(--rx-font);
+  font-weight: 640;
+  letter-spacing: -0.035em;
+}
+
+/* Material cards and buttons on pages not rebuilt yet: glass and hairlines. */
+:root[data-ui="reimagined"] m3e-card[variant="filled"],
+:root[data-ui="reimagined"] m3e-card:not([variant]) {
+  --m3e-card-container-color: var(--rx-fill);
+  --m3e-filled-card-container-color: var(--rx-fill);
+  border: 1px solid var(--rx-line);
+  border-radius: var(--rx-r-lg);
+}
+
+/* Scrollbars: thin hairlines. */
+:root[data-ui="reimagined"] ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+:root[data-ui="reimagined"] ::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 99px;
+  background: rgb(255 255 255 / 14%) padding-box;
+}
+:root[data-ui="reimagined"] ::-webkit-scrollbar-thumb:hover {
+  background: rgb(255 255 255 / 26%) padding-box;
+}
+:root[data-ui="reimagined"] ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+:root[data-ui="reimagined"] ::selection {
+  background: var(--rx-accent-soft);
+}
+
+/* Switching interfaces: one circle wipe over the whole window, so the page
+   isn't its own picture for that one transition. */
+:root[data-vt="ui"] main.content {
+  view-transition-name: none;
+}
+:root[data-vt="ui"]::view-transition-old(root),
+:root[data-vt="ui"]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* The Reimagined icon: Material Symbols at a light weight. */
+.rx-icon {
+  font-family: "Material Symbols Outlined";
+  font-weight: normal;
+  font-style: normal;
+  font-size: var(--rx-icon-size, 20px);
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  direction: ltr;
+  flex: none;
+  -webkit-font-smoothing: antialiased;
+  font-variation-settings:
+    "FILL" var(--rx-icon-fill, 0),
+    "wght" var(--rx-icon-weight, 300),
+    "GRAD" 0,
+    "opsz" 24;
+  transition: font-variation-settings 240ms var(--rx-ease, ease);
+  user-select: none;
+}
+
+/* Material's loading indicators become a dot-matrix loader in Reimagined:
+   eight dots round a centre, a three-dot tail chasing clockwise. Pure CSS
+   (box-shadows on one pseudo-element), so every page that hasn't been
+   rebuilt gets it too. Pages built for Reimagined use kit/DotMatrix. */
+:root[data-ui="reimagined"] m3e-loading-indicator {
+  --m3e-loading-indicator-active-indicator-color: transparent;
+  --m3e-loading-indicator-contained-active-indicator-color: transparent;
+  --m3e-loading-indicator-contained-container-color: transparent;
+  position: relative;
+}
+:root[data-ui="reimagined"] m3e-loading-indicator::after {
+  --rx-dmx-c: var(--rx-accent-2);
+  --rx-dmx-g: calc(var(--m3e-loading-indicator-container-size, 48px) * 0.2);
+  --rx-dmx-d: calc(var(--m3e-loading-indicator-container-size, 48px) * 0.11);
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--rx-dmx-d);
+  height: var(--rx-dmx-d);
+  margin: calc(var(--rx-dmx-d) / -2) 0 0 calc(var(--rx-dmx-d) / -2);
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--rx-dmx-c) 45%, transparent);
+  filter: drop-shadow(0 0 3px color-mix(in oklab, var(--rx-dmx-c) 70%, transparent));
+  animation: rx-dmx 0.9s steps(1, end) infinite;
+}
+:root[data-ui="reimagined"][data-motion="off"] m3e-loading-indicator::after {
+  animation: none;
+}
+@keyframes rx-dmx {
+  0.0% {
+    box-shadow:
+      calc(-1 * var(--rx-dmx-g)) calc(-1 * var(--rx-dmx-g)) 0 0 var(--rx-dmx-c),
+      calc(0 * var(--rx-dmx-g)) calc(-1 * var(--rx-dmx-g)) 0 0 color-mix(in oklab, var(--rx-dmx-c) 12%, transparent),
+      calc(1 * var(--rx-dmx-g)) calc(-1 * var(--rx-dmx-g)) 0 0 color-mix(in oklab, var(--rx-dmx-c) 12%, transparent),
+      calc(1 * var(--rx-dmx-g)) calc(0 * var(--rx-dmx-g)) 0 0 color-mix(in oklab, var(--rx-dmx-c) 12%, transparent),
+      calc(1 * var(--rx-dmx-g)) calc(1 * var(--rx-dmx-g)) 0 0 color-mix(in oklab, var(--rx-dmx-c) 12%, transparent),
+      calc(0 * var(--rx-dmx-g)) calc(1 * var(--rx-dmx-g)) 0 0 color-mix(in oklab, var(--rx-dmx-c) 12%, transparent),
+      calc(-1 * var(--rx-dmx-g)) calc(1 * var(--rx-dmx-g)) 0 0 color-mix(in oklab, var(--rx-dmx-c) 28%, transparent),
+      calc(-1 * var(--rx-dmx-g)) calc(0 * var(--rx-dmx-g)) 0 0 color-mix(in oklab, var(--rx-dmx-c) 55%, transparent);
+  }
+  12.5% {
+    box-shadow:
+      calc(-1 * var(--rx-dmx-g)) calc(-1 * var(--rx-dmx-g)) 0 0 color-mix(in oklab, var(--rx-dmx-c) 55%, transparent),
+      calc(0 * var(--rx-dmx-g)) calc(-1 * var(--rx-dmx-g)) 0 0 var(--rx-dmx-c),
+      calc(1 * var(--rx-dmx-g)) calc(-1 * var(--rx-dmx-g)) 0 0 color-mix(in oklab, var(--rx-dmx-c) 12%, transparent),
+      calc(1 * var(--rx-dmx-g)) calc(0 * var(--rx-dmx-g)) 0 0 color-mix(in oklab, var(--rx-dmx-c) 12%, transparent),
+      calc(1 * var(--rx-dmx-g)) calc(1 * var(--rx-dmx-g)) 0 0 color-mix(in oklab, var(--rx-dmx-c) 12%, transparent),
+      calc(0 * var(--rx-dmx-g)) calc(1 * var(--rx-dmx-g)) 0 0 color-mix(in oklab, var(--rx-dmx-c) 12%, transparent),
+      calc(-1 * var(--rx-dmx-g)) calc(1 * var(--rx-dmx-g)) 0 0 color-mix(in oklab, var(--rx-dmx-c) 12%, transparent),
+      calc(-1 * var(--rx-dmx-g)) calc(0 * var(--rx-dmx-g)) 0 0 color-mix(in oklab, var(--rx-dmx-c) 28%, transparent);
+  }
+  25.0% {
+    box-shadow:
+      calc(-1 * var(--rx-dmx-g)) calc(-1 * var(--rx-dmx-g)) 0 0 color-mix(in oklab, var(--rx-dmx-c) 28%, transparent),
+      calc(0 * var(--rx-dmx-g)) calc(-1 * var(--rx-dmx-g)) 0 0 color-mix(in oklab, var(--rx-dmx-c) 55%, transparent),
+      calc(1 * var(--rx-dmx-g)) calc(-1 * var(--rx-dmx-g)) 0 0 var(--rx-dmx-c),
+      calc(1 * var(--rx-dmx-g)) calc(0 * var(--rx-dmx-g)) 0 0 color-mix(in oklab, var(--rx-dmx-c) 12%, transparent),
+      calc(1 * var(--rx-dmx-g)) calc(1 * var(--rx-dmx-g)) 0 0 color-mix(in oklab, var(--rx-dmx-c) 12%, transparent),
+      calc(0 * var(--rx-dmx-g)) calc(1 * var(--rx-dmx-g)) 0 0 color-mix(in oklab, var(--rx-dmx-c) 12%, transparent),
+      calc(-1 * var(--rx-dmx-g)) calc(1 * var(--rx-dmx-g)) 0 0 color-mix(in oklab, var(--rx-dmx-c) 12%, transparent),
+      calc(-1 * var(--rx-dmx-g)) calc(0 * var(--rx-dmx-g)) 0 0 color-mix(in oklab, var(--rx-dmx-c) 12%, transparent);
+  }
+  37.5% {
+    box-shadow:
+      calc(-1 * var(--rx-dmx-g)) calc(-1 * var(--rx-dmx-g)) 0 0 color-mix(in oklab, var(--rx-dmx-c) 12%, transparent),
+      calc(0 * var(--rx-dmx-g)) calc(-1 * var(--rx-dmx-g)) 0 0 color-mix(in oklab, var(--rx-dmx-c) 28%, transparent),
+      calc(1 * var(--rx-dmx-g)) calc(-1 * var(--rx-dmx-g)) 0 0 color-mix(in oklab, var(--rx-dmx-c) 55%, transparent),
+      calc(1 * var(--rx-dmx-g)) calc(0 * var(--rx-dmx-g)) 0 0 var(--rx-dmx-c),
+      calc(1 * var(--rx-dmx-g)) calc(1 * var(--rx-dmx-g)) 0 0 color-mix(in oklab, var(--rx-dmx-c) 12%, transparent),
+      calc(0 * var(--rx-dmx-g)) calc(1 * var(--rx-dmx-g)) 0 0 color-mix(in oklab, var(--rx-dmx-c) 12%, transparent),
+      calc(-1 * var(--rx-dmx-g)) calc(1 * var(--rx-dmx-g)) 0 0 color-mix(in oklab, var(--rx-dmx-c) 12%, transparent),
+      calc(-1 * var(--rx-dmx-g)) calc(0 * var(--rx-dmx-g)) 0 0 color-mix(in oklab, var(--rx-dmx-c) 12%, transparent);
+  }
+  50.0% {
+    box-shadow:
+      calc(-1 * var(--rx-dmx-g)) calc(-1 * var(--rx-dmx-g)) 0 0 color-mix(in oklab, var(--rx-dmx-c) 12%, transparent),
+      calc(0 * var(--rx-dmx-g)) calc(-1 * var(--rx-dmx-g)) 0 0 color-mix(in oklab, var(--rx-dmx-c) 12%, transparent),
+      calc(1 * var(--rx-dmx-g)) calc(-1 * var(--rx-dmx-g)) 0 0 color-mix(in oklab, var(--rx-dmx-c) 28%, transparent),
+      calc(1 * var(--rx-dmx-g)) calc(0 * var(--rx-dmx-g)) 0 0 color-mix(in oklab, var(--rx-dmx-c) 55%, transparent),
+      calc(1 * var(--rx-dmx-g)) calc(1 * var(--rx-dmx-g)) 0 0 var(--rx-dmx-c),
+      calc(0 * var(--rx-dmx-g)) calc(1 * var(--rx-dmx-g)) 0 0 color-mix(in oklab, var(--rx-dmx-c) 12%, transparent),
+      calc(-1 * var(--rx-dmx-g)) calc(1 * var(--rx-dmx-g)) 0 0 color-mix(in oklab, var(--rx-dmx-c) 12%, transparent),
+      calc(-1 * var(--rx-dmx-g)) calc(0 * var(--rx-dmx-g)) 0 0 color-mix(in oklab, var(--rx-dmx-c) 12%, transparent);
+  }
+  62.5% {
+    box-shadow:
+      calc(-1 * var(--rx-dmx-g)) calc(-1 * var(--rx-dmx-g)) 0 0 color-mix(in oklab, var(--rx-dmx-c) 12%, transparent),
+      calc(0 * var(--rx-dmx-g)) calc(-1 * var(--rx-dmx-g)) 0 0 color-mix(in oklab, var(--rx-dmx-c) 12%, transparent),
+      calc(1 * var(--rx-dmx-g)) calc(-1 * var(--rx-dmx-g)) 0 0 color-mix(in oklab, var(--rx-dmx-c) 12%, transparent),
+      calc(1 * var(--rx-dmx-g)) calc(0 * var(--rx-dmx-g)) 0 0 color-mix(in oklab, var(--rx-dmx-c) 28%, transparent),
+      calc(1 * var(--rx-dmx-g)) calc(1 * var(--rx-dmx-g)) 0 0 color-mix(in oklab, var(--rx-dmx-c) 55%, transparent),
+      calc(0 * var(--rx-dmx-g)) calc(1 * var(--rx-dmx-g)) 0 0 var(--rx-dmx-c),
+      calc(-1 * var(--rx-dmx-g)) calc(1 * var(--rx-dmx-g)) 0 0 color-mix(in oklab, var(--rx-dmx-c) 12%, transparent),
+      calc(-1 * var(--rx-dmx-g)) calc(0 * var(--rx-dmx-g)) 0 0 color-mix(in oklab, var(--rx-dmx-c) 12%, transparent);
+  }
+  75.0% {
+    box-shadow:
+      calc(-1 * var(--rx-dmx-g)) calc(-1 * var(--rx-dmx-g)) 0 0 color-mix(in oklab, var(--rx-dmx-c) 12%, transparent),
+      calc(0 * var(--rx-dmx-g)) calc(-1 * var(--rx-dmx-g)) 0 0 color-mix(in oklab, var(--rx-dmx-c) 12%, transparent),
+      calc(1 * var(--rx-dmx-g)) calc(-1 * var(--rx-dmx-g)) 0 0 color-mix(in oklab, var(--rx-dmx-c) 12%, transparent),
+      calc(1 * var(--rx-dmx-g)) calc(0 * var(--rx-dmx-g)) 0 0 color-mix(in oklab, var(--rx-dmx-c) 12%, transparent),
+      calc(1 * var(--rx-dmx-g)) calc(1 * var(--rx-dmx-g)) 0 0 color-mix(in oklab, var(--rx-dmx-c) 28%, transparent),
+      calc(0 * var(--rx-dmx-g)) calc(1 * var(--rx-dmx-g)) 0 0 color-mix(in oklab, var(--rx-dmx-c) 55%, transparent),
+      calc(-1 * var(--rx-dmx-g)) calc(1 * var(--rx-dmx-g)) 0 0 var(--rx-dmx-c),
+      calc(-1 * var(--rx-dmx-g)) calc(0 * var(--rx-dmx-g)) 0 0 color-mix(in oklab, var(--rx-dmx-c) 12%, transparent);
+  }
+  87.5% {
+    box-shadow:
+      calc(-1 * var(--rx-dmx-g)) calc(-1 * var(--rx-dmx-g)) 0 0 color-mix(in oklab, var(--rx-dmx-c) 12%, transparent),
+      calc(0 * var(--rx-dmx-g)) calc(-1 * var(--rx-dmx-g)) 0 0 color-mix(in oklab, var(--rx-dmx-c) 12%, transparent),
+      calc(1 * var(--rx-dmx-g)) calc(-1 * var(--rx-dmx-g)) 0 0 color-mix(in oklab, var(--rx-dmx-c) 12%, transparent),
+      calc(1 * var(--rx-dmx-g)) calc(0 * var(--rx-dmx-g)) 0 0 color-mix(in oklab, var(--rx-dmx-c) 12%, transparent),
+      calc(1 * var(--rx-dmx-g)) calc(1 * var(--rx-dmx-g)) 0 0 color-mix(in oklab, var(--rx-dmx-c) 12%, transparent),
+      calc(0 * var(--rx-dmx-g)) calc(1 * var(--rx-dmx-g)) 0 0 color-mix(in oklab, var(--rx-dmx-c) 28%, transparent),
+      calc(-1 * var(--rx-dmx-g)) calc(1 * var(--rx-dmx-g)) 0 0 color-mix(in oklab, var(--rx-dmx-c) 55%, transparent),
+      calc(-1 * var(--rx-dmx-g)) calc(0 * var(--rx-dmx-g)) 0 0 var(--rx-dmx-c);
+  }
+}

@@ -15,6 +15,7 @@
 </script>
 
 <script lang="ts">
+  import { watchLog } from "../lib/wrapped/watchlog";
   import AdSlot from "../components/AdSlot.svelte";
   import ProviderLogo from "../components/ProviderLogo.svelte";
   import { ads } from "../lib/ads.svelte";
@@ -513,6 +514,7 @@
   function saveProgress() {
     if (live || phase !== "playing" || duration <= 0) return;
     library.saveProgress(title, target, time, duration);
+    watchLog.tick(title, target, time, duration, detail, !!file);
     if (!counted && time >= 60 && source) {
       counted = true;
       analytics.watched(title, source, playerEngine.builtin || playerEngine.mpvDown ? "builtin" : "mpv");
