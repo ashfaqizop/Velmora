@@ -42,6 +42,10 @@
   import RxTitle from "../reimagined/content/Title.svelte";
   import RxMusicHome from "../reimagined/music/Home.svelte";
   import RxMusicSignIn from "../reimagined/music/SignIn.svelte";
+  import RxTheatre from "../reimagined/theatre/Theatre.svelte";
+  import RxLive from "../reimagined/live/Live.svelte";
+  import RxSports from "../reimagined/live/Sports.svelte";
+  import RxAni from "../reimagined/ani/Ani.svelte";
 
   let { revealed = false }: { revealed?: boolean } = $props();
 
@@ -170,13 +174,13 @@
         {:else if nav.route.name === "settings"}
           <Settings />
         {:else if nav.route.name === "ani"}
-          <Ani />
+          {#if ui.reimagined}<RxAni />{:else}<Ani />{/if}
         {:else if nav.route.name === "live"}
-          <Live />
+          {#if ui.reimagined}<RxLive />{:else}<Live />{/if}
         {:else if nav.route.name === "sports"}
-          <Sports />
+          {#if ui.reimagined}<RxSports />{:else}<Sports />{/if}
         {:else if nav.route.name === "theatre"}
-          <Theatre tab={nav.route.tab} />
+          {#if ui.reimagined}<RxTheatre tab={nav.route.tab} />{:else}<Theatre tab={nav.route.tab} />{/if}
         {:else if nav.route.name === "match"}
           <Match match={nav.route.match} />
         {:else if nav.route.name === "list"}

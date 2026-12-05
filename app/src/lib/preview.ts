@@ -70,6 +70,7 @@ if (PREVIEW) {
       if (cmd in quiet) return quiet[cmd];
       if (cmd === "home") return previewHome();
       if (cmd.startsWith("music_")) return (await import("./preview-music")).previewMusic(cmd, args);
+      if (/^(tv_|sports_|ani_key_status)/.test(cmd)) return (await import("./preview-live")).previewLive(cmd, args);
       if (cmd.startsWith("plugin:window|") || cmd.startsWith("plugin:webview|")) return null;
       throw new Error(`Browser preview: "${cmd}" needs the desktop app`);
     },

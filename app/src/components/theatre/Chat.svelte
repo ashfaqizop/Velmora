@@ -467,4 +467,58 @@
       animation: none;
     }
   }
+
+  /* ── Reimagined ── */
+  :global(html[data-ui="reimagined"]) .chat {
+    font-family: var(--rx-font);
+  }
+  :global(html[data-ui="reimagined"]) .sidebar {
+    background: linear-gradient(180deg, rgb(16 16 24 / 82%), rgb(8 8 12 / 90%));
+    border-left: 1px solid rgb(255 255 255 / 9%);
+    backdrop-filter: blur(28px) saturate(160%);
+  }
+  :global(html[data-ui="reimagined"]) header strong {
+    font-weight: 640;
+    letter-spacing: -0.02em;
+  }
+  :global(html[data-ui="reimagined"]) .closing,
+  :global(html[data-ui="reimagined"]) .at {
+    font-family: var(--rx-mono);
+  }
+  :global(html[data-ui="reimagined"]) .msg {
+    border-radius: 12px;
+  }
+  :global(html[data-ui="reimagined"]) .msg.mention {
+    background: linear-gradient(90deg, var(--rx-accent-soft), transparent);
+    box-shadow: inset 2px 0 0 var(--rx-accent-2);
+  }
+  :global(html[data-ui="reimagined"]) .me .name,
+  :global(html[data-ui="reimagined"]) .mention-tag {
+    color: var(--rx-accent-2);
+  }
+  :global(html[data-ui="reimagined"]) .tick {
+    color: var(--rx-accent-2);
+  }
+  :global(html[data-ui="reimagined"]) .new {
+    background: var(--rx-accent);
+    color: #fff;
+    box-shadow: 0 8px 20px -6px var(--rx-accent-glow);
+  }
+  :global(html[data-ui="reimagined"]) .react:hover {
+    background: rgb(255 255 255 / 10%);
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 12%) inset;
+  }
+  :global(html[data-ui="reimagined"]) input {
+    border-color: rgb(255 255 255 / 10%);
+    background: rgb(255 255 255 / 5%);
+    font-family: var(--rx-font);
+  }
+  :global(html[data-ui="reimagined"]) input:focus {
+    border-color: color-mix(in oklab, var(--rx-accent) 60%, transparent);
+    box-shadow: 0 0 0 4px var(--rx-accent-soft);
+  }
+  :global(html[data-ui="reimagined"]) .suggest {
+    background: rgb(18 18 26 / 92%);
+    backdrop-filter: blur(20px);
+  }
 </style>

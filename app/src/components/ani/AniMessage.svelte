@@ -5,6 +5,8 @@
   import { chats, type Turn } from "../../lib/ani/chat.svelte";
   import { personalize } from "../../lib/ani/personalize.svelte";
   import { renderMarkdown } from "../../lib/ani/markdown";
+  import { ui } from "../../lib/ui.svelte";
+  import Orb from "../../reimagined/ani/Orb.svelte";
 
   // One reply from Ani: research steps, then text and UI blocks in order.
   let { turn, last = false }: { turn: Extract<Turn, { role: "ani" }>; last?: boolean } = $props();
@@ -20,10 +22,14 @@
 </script>
 
 <div class="msg">
-  <span class="on-shape avatar" aria-hidden="true">
-    <m3e-shape name="very-sunny" class:spin={working}></m3e-shape>
-    <m3e-icon name="wand_stars" filled></m3e-icon>
-  </span>
+  {#if ui.reimagined}
+    <Orb size={34} busy={working} />
+  {:else}
+    <span class="on-shape avatar" aria-hidden="true">
+      <m3e-shape name="very-sunny" class:spin={working}></m3e-shape>
+      <m3e-icon name="wand_stars" filled></m3e-icon>
+    </span>
+  {/if}
   <div class="body">
     <AniSteps steps={turn.steps} thoughts={turn.thoughts} phase={turn.phase} thinkingMs={turn.thinkingMs} {working} />
 
@@ -192,5 +198,48 @@
   .stopped {
     font-size: 13px;
     color: var(--md-sys-color-on-surface-variant);
+  }
+
+  /* Reimagined */
+  :global(html[data-ui="reimagined"]) .msg {
+    font-family: var(--rx-font);
+  }
+  :global(html[data-ui="reimagined"]) .md {
+    color: rgb(244 244 246 / 88%);
+  }
+  :global(html[data-ui="reimagined"]) .md :global(strong) {
+    color: #fff;
+  }
+  :global(html[data-ui="reimagined"]) .md :global(h4) {
+    font-weight: 640;
+    letter-spacing: -0.02em;
+  }
+  :global(html[data-ui="reimagined"]) .md :global(code) {
+    font-family: var(--rx-mono);
+    background: var(--rx-fill-2);
+    box-shadow: 0 0 0 1px var(--rx-line) inset;
+  }
+  :global(html[data-ui="reimagined"]) .md :global(a) {
+    color: var(--rx-accent-2);
+    text-underline-offset: 3px;
+  }
+  :global(html[data-ui="reimagined"]) .note {
+    color: var(--rx-accent-2);
+    background: var(--rx-accent-soft);
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--rx-accent) 30%, transparent) inset;
+  }
+  :global(html[data-ui="reimagined"]) .typing span {
+    background: var(--rx-accent-2);
+    box-shadow: 0 0 8px var(--rx-accent-glow);
+  }
+  :global(html[data-ui="reimagined"]) .error {
+    border-radius: 16px;
+    background: rgb(255 90 106 / 10%);
+    border-color: rgb(255 90 106 / 30%);
+  }
+  :global(html[data-ui="reimagined"]) .stopped {
+    font-family: var(--rx-mono);
+    font-size: 12px;
+    color: var(--rx-faint);
   }
 </style>

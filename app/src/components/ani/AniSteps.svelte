@@ -198,4 +198,26 @@
       rotate: 360deg;
     }
   }
+
+  /* Reimagined */
+  :global(html[data-ui="reimagined"]) .activity {
+    font-family: var(--rx-font);
+    color: var(--rx-muted);
+  }
+  :global(html[data-ui="reimagined"]) .shimmer {
+    background-image: linear-gradient(90deg, var(--rx-muted) 0%, #fff 40%, var(--rx-accent-2) 55%, var(--rx-muted) 90%);
+  }
+  :global(html[data-ui="reimagined"]) .head:hover {
+    background: var(--rx-fill-2);
+  }
+  :global(html[data-ui="reimagined"]) .detail {
+    border-left: 1px solid transparent;
+    border-image: linear-gradient(180deg, var(--rx-accent-2), var(--rx-line) 60%, transparent) 1;
+  }
+  :global(html[data-ui="reimagined"]) li {
+    font-size: 12.5px;
+  }
+  :global(html[data-ui="reimagined"]) li.done m3e-icon {
+    color: var(--rx-accent-2);
+  }
 </style>

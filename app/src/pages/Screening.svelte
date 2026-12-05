@@ -22,6 +22,11 @@
   import RateCard from "../components/theatre/RateCard.svelte";
   import ScreeningCard from "../components/theatre/ScreeningCard.svelte";
   import type { TitleSummary } from "../lib/types";
+  import { ui } from "../lib/ui.svelte";
+  import Ripple from "../reimagined/kit/Ripple.svelte";
+  import DotPattern from "../reimagined/kit/DotPattern.svelte";
+  import Meteors from "../reimagined/kit/Meteors.svelte";
+  import DotMatrix from "../reimagined/kit/DotMatrix.svelte";
 
   let { id }: { id: string } = $props();
 
@@ -212,7 +217,7 @@
   const SHAPES = ["sunny", "soft-burst", "flower", "12-sided-cookie", "pill"];
 </script>
 
-<div class="screening">
+<div class="screening" class:rx={ui.reimagined}>
   {#if title && entry?.allowed && live}
     <Player {title} target={{ type: "movie" }} mode={settings.audioMode} theatre={live} />
   {/if}
@@ -247,6 +252,12 @@
   {:else if screening && stage === "lobby"}
     <section class="lobby" out:lift style:--bg={screening.backdrop ? `url(${screening.backdrop})` : "none"}>
       <span class="art" aria-hidden="true"></span>
+      {#if ui.reimagined}
+        <div class="rx-fx" aria-hidden="true">
+          <DotPattern gap={22} mask="radial-gradient(ellipse 50% 70% at 25% 55%, #000 10%, transparent 75%)" />
+          <span class="rx-beam"></span>
+        </div>
+      {/if}
       <header class="bar" data-tauri-drag-region>
         <m3e-icon-button variant="tonal" aria-label="Leave the lobby" onclick={leave}><m3e-icon name="arrow_back"></m3e-icon></m3e-icon-button>
         <span class="where" data-tauri-drag-region><m3e-icon name="theaters"></m3e-icon>Theatre · lobby</span>
@@ -262,7 +273,11 @@
 
           <div class="count" aria-live="off">
             <span class="label">Starts in</span>
-            <span class="digits">{hms(left)}</span>
+            {#if ui.reimagined}
+              <span class="rx-digits">{#each hms(left).split("") as ch, i (i)}{#if ch === ":"}<span class="rx-colon">:</span>{:else}<span class="rx-d">{ch}</span>{/if}{/each}</span>
+            {:else}
+              <span class="digits">{hms(left)}</span>
+            {/if}
           </div>
 
           <div class="ready" class:ok={ready} class:bad={player.phase === "error"}>
@@ -273,7 +288,7 @@
               <m3e-icon name="check_circle" filled></m3e-icon>
               <span>Ready{player.source ? ` · ${player.source}` : ""} · {Math.floor(player.cachedSecs / 60) || "<1"} min loaded ahead</span>
             {:else}
-              <m3e-loading-indicator class="spin"></m3e-loading-indicator>
+              {#if ui.reimagined}<DotMatrix pattern="spiral" size={18} glow={false} />{:else}<m3e-loading-indicator class="spin"></m3e-loading-indicator>{/if}
               <span>{player.phase === "playing" ? `Loading ahead · ${Math.round(player.cachedSecs)} s ready` : player.status}</span>
             {/if}
           </div>
@@ -304,7 +319,11 @@
         <div class="final" transition:fade={{ duration: 250 }}>
           {#key finalCount}
             <span class="num" in:scale={{ start: 0.4, duration: 450, easing: backOut }} out:scale={{ start: 1.6, duration: 350, opacity: 0 }}>
-              <m3e-shape name={SHAPES[finalCount % SHAPES.length]} class="num-shape"></m3e-shape>
+              {#if ui.reimagined}
+                <span class="rx-num-ring"><Ripple rings={5} base={200} step={90} /></span>
+              {:else}
+                <m3e-shape name={SHAPES[finalCount % SHAPES.length]} class="num-shape"></m3e-shape>
+              {/if}
               <span class="num-text">{finalCount}</span>
             </span>
           {/key}
@@ -313,7 +332,9 @@
     </section>
   {:else if stage === "after" && screening}
     <section class="after" in:fade={{ duration: 600 }}>
+      {#if ui.reimagined}<div class="rx-fx" aria-hidden="true"><Meteors count={16} /></div>{/if}
       <div class="end">
+        {#if ui.reimagined}<span class="rx-stamp-ring"><Ripple rings={5} base={150} step={60} /></span>{/if}
         <div class="stamp" in:scale={{ start: 0.5, duration: 700, delay: 200, easing: backOut }}>
           <span class="disc">{#if screening.poster}<img src={screening.poster} alt="" />{/if}</span>
           <span class="date">{new Date(start).toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" })}</span>
@@ -788,5 +809,251 @@
     .live-dot {
       animation: none;
     }
+  }
+
+  /* ── Reimagined ── */
+  .rx {
+    font-family: var(--rx-font);
+  }
+  .rx .gate,
+  .rx .lobby {
+    background: #040406;
+  }
+  .rx .after {
+    background: rgb(4 4 6 / 90%);
+  }
+  .rx-fx {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .rx-fx :global(.dots) {
+    opacity: 0.3;
+  }
+  .rx-beam {
+    position: absolute;
+    top: -20%;
+    left: 10%;
+    width: 50%;
+    height: 140%;
+    background: conic-gradient(from 180deg at 50% 0%, transparent 165deg, color-mix(in oklab, var(--rx-accent) 18%, transparent) 176deg, rgb(255 255 255 / 7%) 180deg, color-mix(in oklab, var(--rx-accent-2) 14%, transparent) 184deg, transparent 195deg);
+    transform-origin: 50% 0;
+    rotate: -12deg;
+    mix-blend-mode: screen;
+    animation: rx-sweep 10s ease-in-out infinite alternate;
+  }
+  @keyframes rx-sweep {
+    to {
+      rotate: 8deg;
+    }
+  }
+  .rx .art {
+    background:
+      linear-gradient(90deg, rgb(4 4 6 / 96%) 25%, rgb(4 4 6 / 60%) 60%, rgb(4 4 6 / 30%)),
+      linear-gradient(0deg, rgb(4 4 6 / 92%), transparent 50%),
+      var(--bg) center / cover no-repeat;
+  }
+  .rx .where {
+    padding: 7px 13px 7px 10px;
+    border-radius: 99px;
+    font: 500 11.5px/1 var(--rx-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 1;
+    color: rgb(255 255 255 / 75%);
+    background: rgb(255 255 255 / 6%);
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 10%) inset;
+  }
+  .rx .chip {
+    font: 600 11px/1 var(--rx-mono);
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    padding: 6px 11px;
+    color: #ffe2a8;
+    background: rgb(255 196 87 / 12%);
+    box-shadow: 0 0 0 1px rgb(255 196 87 / 28%) inset;
+  }
+  .rx h1 {
+    font-family: var(--rx-font);
+    font-weight: 700;
+    letter-spacing: -0.055em;
+  }
+  .rx .meta {
+    font-family: var(--rx-mono);
+    font-size: 13px;
+    color: rgb(255 255 255 / 65%);
+    opacity: 1;
+  }
+  .rx .count .label {
+    font: 500 11px/1 var(--rx-mono);
+    letter-spacing: 0.14em;
+    color: rgb(255 255 255 / 45%);
+    opacity: 1;
+    margin-bottom: 10px;
+  }
+  .rx-digits {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .rx-d {
+    display: grid;
+    place-items: center;
+    width: 0.78em;
+    height: 1.18em;
+    border-radius: 14px;
+    font: 600 clamp(44px, 6vw, 78px) / 1 var(--rx-mono);
+    font-variant-numeric: tabular-nums;
+    color: #fff;
+    background: linear-gradient(180deg, rgb(255 255 255 / 11%), rgb(255 255 255 / 3%) 50%, rgb(255 255 255 / 7%));
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 11%) inset,
+      0 1px 0 rgb(255 255 255 / 14%) inset,
+      0 20px 40px -20px rgb(0 0 0 / 95%);
+    text-shadow: 0 0 24px var(--rx-accent-glow);
+    backdrop-filter: blur(12px);
+  }
+  .rx-colon {
+    font: 600 clamp(36px, 5vw, 62px) / 1 var(--rx-mono);
+    color: rgb(255 255 255 / 35%);
+    animation: rx-tick 1s steps(2) infinite;
+  }
+  @keyframes rx-tick {
+    50% {
+      opacity: 0.25;
+    }
+  }
+  .rx .ready {
+    font-size: 13.5px;
+    background: rgb(255 255 255 / 6%);
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 10%) inset;
+  }
+  .rx .ready.ok {
+    box-shadow:
+      0 0 0 1px rgb(62 207 142 / 35%) inset,
+      0 0 24px -8px rgb(62 207 142 / 60%);
+  }
+  .rx .lobby-chat {
+    border-radius: 24px;
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 10%),
+      0 30px 60px -30px rgb(0 0 0 / 95%);
+  }
+  .rx .move-list,
+  .rx .ad {
+    background: rgb(255 255 255 / 5%);
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 9%) inset;
+    backdrop-filter: blur(16px);
+  }
+  .rx .gate-card {
+    padding: 40px;
+    border-radius: 32px;
+    background: linear-gradient(180deg, rgb(24 24 34 / 72%), rgb(10 10 16 / 82%));
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 12%) inset,
+      0 40px 90px -30px rgb(0 0 0 / 95%);
+  }
+  .rx .gate-icon {
+    border-radius: 24px;
+    background: linear-gradient(140deg, var(--rx-accent), var(--rx-accent-2));
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 30%) inset,
+      0 14px 34px -8px var(--rx-accent-glow);
+    color: #fff;
+  }
+  .rx .gate-icon m3e-shape {
+    display: none;
+  }
+  .rx .gate-card h1 {
+    font-size: 30px;
+  }
+  /* The last five seconds: a number in rings of light. */
+  .rx .final {
+    background: radial-gradient(50% 50% at 50% 50%, color-mix(in oklab, var(--rx-accent) 25%, transparent), rgb(4 4 6 / 70%));
+    backdrop-filter: blur(10px);
+  }
+  .rx-num-ring {
+    position: relative;
+    display: grid;
+    place-items: center;
+  }
+  .rx-num-ring :global(.ripple) {
+    inset: auto;
+    left: 50%;
+    top: 50%;
+    width: 720px;
+    height: 720px;
+    translate: -50% -50%;
+    mask-image: radial-gradient(closest-side, #000 50%, transparent);
+  }
+  .rx .num-text {
+    font: 700 200px/1 var(--rx-font);
+    letter-spacing: -0.06em;
+    color: #fff;
+    text-shadow:
+      0 0 40px var(--rx-accent-glow),
+      0 0 120px var(--rx-accent);
+  }
+  .rx .end {
+    position: relative;
+    isolation: isolate;
+  }
+  .rx-stamp-ring {
+    z-index: -1;
+    position: absolute;
+    top: 66px;
+    left: 50%;
+    pointer-events: none;
+  }
+  .rx-stamp-ring :global(.ripple) {
+    inset: auto;
+    left: 50%;
+    top: 50%;
+    width: 520px;
+    height: 520px;
+    translate: -50% -50%;
+    mask-image: radial-gradient(closest-side, #000 50%, transparent);
+  }
+  .rx .disc {
+    box-shadow:
+      0 0 0 4px #040406,
+      0 0 0 6px var(--rx-accent-2),
+      0 0 50px 4px var(--rx-accent-glow);
+  }
+  .rx .date {
+    font-family: var(--rx-mono);
+    font-weight: 600;
+    background: linear-gradient(90deg, var(--rx-accent), var(--rx-accent-2));
+    color: #fff;
+  }
+  .rx .end-title {
+    background: linear-gradient(90deg, #fff, var(--rx-accent-2), #fff);
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: rx-shine 6s linear infinite;
+  }
+  @keyframes rx-shine {
+    to {
+      background-position: -200% 0;
+    }
+  }
+  .rx .next-label {
+    font: 500 11px/1 var(--rx-mono);
+    letter-spacing: 0.12em;
+  }
+  .rx .chat-fab,
+  .rx .toast {
+    background: rgb(14 14 20 / 70%);
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 12%) inset;
+    backdrop-filter: blur(20px);
+  }
+  :global(:root:not([data-motion="full"])) .rx-beam,
+  :global(:root:not([data-motion="full"])) .rx-colon,
+  :global(:root:not([data-motion="full"])) .rx .end-title {
+    animation: none;
   }
 </style>

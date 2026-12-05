@@ -73,11 +73,17 @@ Split in three so each part gets the full treatment.
 - Music's sign-in page.
 - Browser preview: sample music, so the pages can be looked at.
 
-### 3.2: Theatre, Live, Sports and Ani
+### 3.2: Theatre, Live, Sports and Ani (done)
 
-- Theatre, its screening cards and the screening room with its chat.
-- Live channels, Sports and the match page.
-- Ani's chat.
+- Theatre: projector beams over the title, a timeline per day, a big
+  featured card with a countdown in glass tiles, and tickets drawn as stubs.
+- The screening room: glass countdown tiles, the last five seconds in rings
+  of light, and "You were there" with meteors; the chat goes glass.
+- Live channels, Sports and the match page: an "On air" heading, sliding
+  tabs, and live matches that glow red with mono scores.
+- Ani: an orb of moving light as Ani's mark, spotlight starter cards, accent
+  bubbles and a glass composer with a beam while busy.
+- Browser preview: sample channels and matches.
 
 ### 3.3: Settings, account and the edges
 

@@ -4,6 +4,8 @@
   import Avatar from "../Avatar.svelte";
   import { theatre, type Screening } from "../../lib/theatre.svelte";
   import { clock, dayLabel, runtime, span } from "./time";
+  import { ui } from "../../lib/ui.svelte";
+  import RxScreeningCard from "../../reimagined/theatre/ScreeningCard.svelte";
 
   let { s, big = false, onenter }: { s: Screening; big?: boolean; onenter?: (s: Screening) => void } = $props();
 
@@ -35,6 +37,9 @@
   );
 </script>
 
+{#if ui.reimagined}
+  <RxScreeningCard {s} {big} {onenter} />
+{:else}
 <article class="card" class:big class:live={phase === "live"} style:--bg={s.backdrop ? `url(${s.backdrop})` : "none"}>
   {#if big}<span class="art" aria-hidden="true"></span>{/if}
   <img class="poster" src={s.poster ?? ""} alt="" loading="lazy" />
@@ -88,6 +93,7 @@
     {/if}
   </div>
 </article>
+{/if}
 
 <style>
   .card {

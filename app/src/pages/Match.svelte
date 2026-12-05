@@ -4,6 +4,9 @@
   import WatchList from "../components/WatchList.svelte";
   import { hasScore, statusText, whenText } from "../lib/sports";
   import type { SportsMatch } from "../lib/types";
+  import { ui } from "../lib/ui.svelte";
+  import DotPattern from "../reimagined/kit/DotPattern.svelte";
+  import BorderBeam from "../reimagined/kit/BorderBeam.svelte";
 
   let { match: initial }: { match: SportsMatch } = $props();
 
@@ -34,6 +37,10 @@
 
 <div class="page">
   <section class="score">
+    {#if ui.reimagined}
+      <DotPattern gap={18} mask="radial-gradient(ellipse 60% 80% at 50% 50%, #000 10%, transparent 75%)" />
+      <BorderBeam size={200} duration={9} from={isLive ? "var(--rx-live)" : "var(--rx-accent)"} />
+    {/if}
     <div class="league">
       {#if m.league.badge}<img src={m.league.badge} alt="" />{/if}
       <span>{m.league.name || m.sport}</span>
@@ -214,5 +221,95 @@
     .goals {
       font-size: 44px;
     }
+  }
+
+  /* Reimagined: a glass scoreboard, mono numbers that glow. */
+  :global(html[data-ui="reimagined"]) .page {
+    font-family: var(--rx-font);
+    max-width: 960px;
+  }
+  :global(html[data-ui="reimagined"]) .score {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding: 30px;
+    border-radius: var(--rx-r-xl);
+    background:
+      radial-gradient(60% 100% at 50% 0%, var(--rx-accent-soft), transparent 70%),
+      linear-gradient(180deg, rgb(255 255 255 / 5%), rgb(255 255 255 / 2%));
+    box-shadow:
+      0 0 0 1px var(--rx-line) inset,
+      var(--rx-shadow);
+  }
+  :global(html[data-ui="reimagined"]) .score:has(.status.live) {
+    background:
+      radial-gradient(60% 100% at 50% 0%, rgb(255 59 92 / 16%), transparent 70%),
+      linear-gradient(180deg, rgb(255 255 255 / 5%), rgb(255 255 255 / 2%));
+  }
+  :global(html[data-ui="reimagined"]) .score :global(.dots) {
+    z-index: -1;
+    opacity: 0.3;
+  }
+  :global(html[data-ui="reimagined"]) .league {
+    justify-content: center;
+    font: 500 12px/1 var(--rx-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--rx-muted);
+  }
+  :global(html[data-ui="reimagined"]) .side strong {
+    font: 680 24px/1.1 var(--rx-font);
+    letter-spacing: -0.035em;
+  }
+  :global(html[data-ui="reimagined"]) .badge {
+    color: var(--rx-accent-2);
+    background: radial-gradient(circle at 50% 30%, rgb(255 255 255 / 12%), rgb(255 255 255 / 3%));
+    box-shadow:
+      0 0 0 1px var(--rx-line-2) inset,
+      0 20px 40px -18px rgb(0 0 0 / 95%),
+      0 0 50px -16px var(--rx-accent-glow);
+  }
+  :global(html[data-ui="reimagined"]) .badge img {
+    background: transparent;
+    padding: 12px;
+  }
+  :global(html[data-ui="reimagined"]) .goals {
+    font: 600 72px/1 var(--rx-mono);
+    letter-spacing: -0.06em;
+    color: #fff;
+    text-shadow: 0 0 30px var(--rx-accent-glow);
+  }
+  :global(html[data-ui="reimagined"]) .status {
+    font: 600 12px/1.5 var(--rx-mono);
+    letter-spacing: 0.04em;
+    padding: 6px 14px;
+    background: var(--rx-fill-2);
+    box-shadow: 0 0 0 1px var(--rx-line) inset;
+  }
+  :global(html[data-ui="reimagined"]) .status.live {
+    color: #ffb3bf;
+    background: rgb(255 59 92 / 18%);
+    box-shadow:
+      0 0 0 1px rgb(255 59 92 / 45%) inset,
+      0 0 24px -6px var(--rx-live);
+  }
+  :global(html[data-ui="reimagined"]) .when,
+  :global(html[data-ui="reimagined"]) .fine {
+    font-family: var(--rx-mono);
+    font-size: 12px;
+    color: var(--rx-faint);
+  }
+  :global(html[data-ui="reimagined"]) .meta {
+    justify-content: center;
+    color: var(--rx-muted);
+  }
+  :global(html[data-ui="reimagined"]) .meta span {
+    padding: 6px 12px;
+    border-radius: 99px;
+    background: var(--rx-fill);
+    box-shadow: 0 0 0 1px var(--rx-line) inset;
+  }
+  :global(html[data-ui="reimagined"]) .fine {
+    text-align: center;
   }
 </style>

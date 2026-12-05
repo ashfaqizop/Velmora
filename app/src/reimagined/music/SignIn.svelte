@@ -137,9 +137,13 @@
     place-items: center;
   }
   .badge :global(.ripple) {
-    position: absolute;
+    inset: auto;
     left: 50%;
     top: 50%;
+    width: 340px;
+    height: 340px;
+    translate: -50% -50%;
+    mask-image: radial-gradient(closest-side, #000 50%, transparent);
   }
   .mark {
     position: relative;

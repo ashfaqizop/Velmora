@@ -129,6 +129,11 @@
     else if (go === "downloads") nav.go({ name: "downloads" });
     else if (go === "settings") nav.go({ name: "settings", page: "appearance" });
     else if (go?.startsWith("music")) previewMusicGo(go);
+    else if (go === "theatre" || go === "live" || go === "sports" || go === "ani") nav.go({ name: go });
+    else if (go === "match") {
+      const { previewLive } = await import("./lib/preview-live");
+      nav.go({ name: "match", match: (previewLive("sports_live") as import("./lib/types").SportsMatch[])[0] });
+    }
     else if (go === "title" || go === "search") {
       for (let i = 0; i < 40 && feed.loading; i++) await new Promise((r) => setTimeout(r, 250));
       const t = feed.rails[0]?.items[0];

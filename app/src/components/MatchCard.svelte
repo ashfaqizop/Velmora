@@ -187,4 +187,97 @@
     font-size: 12px;
     color: var(--md-sys-color-on-surface-variant);
   }
+
+  /* Reimagined: glass, mono scores, and a red glow with a sweep for live games. */
+  :global(html[data-ui="reimagined"]) .match {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    border-radius: 20px;
+    font-family: var(--rx-font);
+    background: linear-gradient(180deg, rgb(255 255 255 / 5%), rgb(255 255 255 / 2%));
+    box-shadow: 0 0 0 1px var(--rx-line) inset;
+    transition:
+      box-shadow 240ms ease,
+      transform 300ms var(--rx-ease);
+  }
+  :global(html[data-ui="reimagined"]) .match:hover,
+  :global(html[data-ui="reimagined"]) .match:focus-visible {
+    background: linear-gradient(180deg, rgb(255 255 255 / 8%), rgb(255 255 255 / 3%));
+    box-shadow:
+      0 0 0 1px var(--rx-line-2) inset,
+      0 20px 40px -22px rgb(0 0 0 / 95%);
+  }
+  :global(html[data-ui="reimagined"]) .match:has(.status.live) {
+    background: linear-gradient(160deg, rgb(255 59 92 / 12%), rgb(255 255 255 / 2%) 60%);
+    box-shadow:
+      0 0 0 1px rgb(255 59 92 / 32%) inset,
+      0 0 36px -18px var(--rx-live);
+  }
+  :global(html[data-ui="reimagined"]) .match:has(.status.live)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(100deg, transparent 35%, rgb(255 59 92 / 10%) 50%, transparent 65%) 0 0 / 250% 100%;
+    animation: rx-sweep 3.2s linear infinite;
+  }
+  @keyframes rx-sweep {
+    from {
+      background-position: 120% 0;
+    }
+    to {
+      background-position: -120% 0;
+    }
+  }
+  :global(html[data-ui="reimagined"]) .league {
+    font: 500 11px/1 var(--rx-mono);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--rx-faint);
+  }
+  :global(html[data-ui="reimagined"]) .status {
+    font: 600 11px/1.5 var(--rx-mono);
+    color: var(--rx-muted);
+    background: var(--rx-fill-2);
+    box-shadow: 0 0 0 1px var(--rx-line) inset;
+  }
+  :global(html[data-ui="reimagined"]) .status.live {
+    color: #ffb3bf;
+    background: rgb(255 59 92 / 18%);
+    box-shadow: 0 0 0 1px rgb(255 59 92 / 40%) inset;
+  }
+  :global(html[data-ui="reimagined"]) .team {
+    color: var(--rx-muted);
+  }
+  :global(html[data-ui="reimagined"]) .team.leading {
+    color: var(--rx-ink);
+  }
+  :global(html[data-ui="reimagined"]) .badge {
+    color: var(--rx-accent-2);
+    background: var(--rx-fill-2);
+    box-shadow: 0 0 0 1px var(--rx-line) inset;
+  }
+  :global(html[data-ui="reimagined"]) .badge img {
+    background: transparent;
+  }
+  :global(html[data-ui="reimagined"]) .goals {
+    font: 600 20px/1 var(--rx-mono);
+    letter-spacing: -0.04em;
+  }
+  :global(html[data-ui="reimagined"]) .team.leading .goals {
+    color: #fff;
+    text-shadow: 0 0 14px var(--rx-accent-glow);
+  }
+  :global(html[data-ui="reimagined"]) .event {
+    font: 680 20px/1.15 var(--rx-font);
+    letter-spacing: -0.03em;
+  }
+  :global(html[data-ui="reimagined"]) footer {
+    font: 500 11.5px/1 var(--rx-mono);
+    color: var(--rx-faint);
+  }
+  :global(:root:not([data-motion="full"])) .match::after {
+    animation: none;
+  }
 </style>
