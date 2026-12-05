@@ -428,3 +428,20 @@ export const wrappedMetaSet = (key: string, value: string) => invoke<void>("wrap
 export const wrappedStoryPut = (id: string, data: unknown) => invoke<void>("wrapped_story_put", { id, data });
 export const wrappedStoryGet = <T>(id: string) => invoke<T | null>("wrapped_story_get", { id });
 export const wrappedStoryList = () => invoke<{ id: string; created: number }[]>("wrapped_story_list");
+
+// Saved title pages for downloads (downloadmeta.rs), keyed by the download's label.
+export interface SavedTitle {
+  label: string;
+  title: TitleSummary | null;
+  detail: TitleDetail | null;
+  target: Target | null;
+  /** Data URLs, so they show offline. */
+  poster: string | null;
+  backdrop: string | null;
+  missing: boolean;
+}
+export const downloadMetaSave = (label: string, title: TitleSummary, detail: TitleDetail | null, target: Target | null) =>
+  invoke<void>("download_meta_save", { label, title, detail, target });
+export const downloadMetaMissing = (label: string) => invoke<void>("download_meta_missing", { label });
+export const downloadMetaAll = () => invoke<SavedTitle[]>("download_meta_all");
+export const downloadMetaForget = (label: string) => invoke<void>("download_meta_forget", { label });

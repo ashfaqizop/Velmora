@@ -7,6 +7,7 @@ mod analytics;
 mod theatre;
 mod ani;
 mod commands;
+mod downloadmeta;
 mod license;
 mod media;
 mod music;
@@ -154,6 +155,7 @@ pub fn run() {
             ));
             app.manage(musiccache::MusicCache::new(paths.app_local_data_dir()?.join("music").join("cache")));
             app.manage(musicdl::MusicExports::new());
+            app.manage(downloadmeta::DownloadMeta::new(paths.app_local_data_dir()?.join("downloads-meta")));
             app.manage(state);
             app.manage(music_store);
 
@@ -214,6 +216,10 @@ pub fn run() {
             commands::download_cancel,
             commands::downloads_clear,
             commands::reveal_file,
+            downloadmeta::download_meta_save,
+            downloadmeta::download_meta_missing,
+            downloadmeta::download_meta_all,
+            downloadmeta::download_meta_forget,
             commands::downloads_library,
             commands::download_existing,
             commands::download_folder,

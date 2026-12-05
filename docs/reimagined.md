@@ -173,7 +173,7 @@ the rest of the app.
 - A Cached section under Downloads plays them offline.
 - "Keep as download" moves a cached song into your downloads.
 
-### 4.6: Movie downloads
+### 4.6: Movie downloads (done)
 
 - Each download keeps a copy of its title page: details, poster, backdrop, cast
   and episodes.

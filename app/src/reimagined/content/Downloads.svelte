@@ -1,7 +1,8 @@
 <script lang="ts">
-  // Reimagined Downloads. Same behaviour as pages/Downloads.svelte: the live
-  // list (newest first) and what's already on this PC. A running download
-  // shows a dot-matrix rain and a glowing bar with a moving sheen.
+  // Reimagined Downloads: the live list (newest first), then what's on this
+  // PC laid out like Home with each title's saved page (DownloadLibrary),
+  // then the music cache (CachedSongs). A running download shows a
+  // dot-matrix rain and a glowing bar with a moving sheen.
   import { flip } from "svelte/animate";
   import { fade, fly } from "svelte/transition";
   import { onMount } from "svelte";
@@ -15,11 +16,11 @@
   import IconButton from "../kit/IconButton.svelte";
   import DotMatrix from "../kit/DotMatrix.svelte";
   import Ripple from "../kit/Ripple.svelte";
-  import MagicCard from "../kit/MagicCard.svelte";
   import NumberTicker from "../kit/NumberTicker.svelte";
   import SplitText from "../kit/SplitText.svelte";
   import BlurFade from "../kit/BlurFade.svelte";
   import CachedSongs from "./CachedSongs.svelte";
+  import DownloadLibrary from "./DownloadLibrary.svelte";
 
   onMount(() => downloads.watch());
 
@@ -52,7 +53,6 @@
       file: path,
     });
   }
-  const ago = (secs: number) => new Date(secs * 1000).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
   const STATE_LABEL: Record<string, string> = {
     queued: "Waiting",
     running: "Downloading",
@@ -145,28 +145,7 @@
   {/if}
 
   {#if onDisk.length}
-    <section class="disk">
-      <h2>On this PC</h2>
-      <div class="files">
-        {#each onDisk as f, i (f.path)}
-          <BlurFade delay={Math.min(i, 10) * 40}>
-            <MagicCard class="file" onclick={() => playFile(f.path, f.title)}>
-              <div class="file-in">
-                <span class="file-icon"><span class="rx-icon">movie</span></span>
-                <span class="file-text">
-                  <strong>{f.title}</strong>
-                  <span>{formatBytes(f.size)} · {ago(f.modified)}</span>
-                </span>
-                <span class="file-actions">
-                  <IconButton icon="folder_open" label="Show in folder" size={34} onclick={(e) => { e.stopPropagation(); act(api.revealFile(f.path)); }} />
-                  <span class="file-play"><span class="rx-icon">play_arrow</span></span>
-                </span>
-              </div>
-            </MagicCard>
-          </BlurFade>
-        {/each}
-      </div>
-    </section>
+    <DownloadLibrary files={onDisk} onchange={loadLibrary} />
   {/if}
 
   <CachedSongs />
@@ -372,78 +351,10 @@
     display: flex;
     gap: 4px;
   }
-  .disk {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
   h2 {
     margin: 0;
     font: 650 21px/1.2 var(--rx-font);
     letter-spacing: -0.03em;
-  }
-  .files {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-    gap: 12px;
-  }
-  .file-in {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 14px;
-  }
-  .file-icon {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    border-radius: 12px;
-    color: var(--rx-accent-2);
-    background: var(--rx-fill-2);
-    box-shadow: 0 0 0 1px var(--rx-line) inset;
-  }
-  .file-text {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-  }
-  .file-text strong {
-    font-weight: 600;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .file-text span {
-    font: 400 11.5px/1 var(--rx-mono);
-    color: var(--rx-faint);
-  }
-  .file-actions {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .file-play {
-    display: grid;
-    place-items: center;
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    color: #0a0a0f;
-    background: #fff;
-    --rx-icon-fill: 1;
-    scale: 0.85;
-    opacity: 0.7;
-    transition:
-      scale 300ms var(--rx-ease),
-      opacity 200ms ease;
-  }
-  :global(.file:hover) .file-play {
-    scale: 1;
-    opacity: 1;
   }
   .empty {
     position: relative;

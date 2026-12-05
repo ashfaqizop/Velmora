@@ -1088,7 +1088,7 @@ mod tests {
         assert_eq!(episode_range("Episode 01-02 Added"), (None, Some(1), Some(2)));
         let b = range_badge("Bachelor Point (2026) S05 [Ep 135-140 Completed]").unwrap();
         assert_eq!(b, "Ep 135–140");
-        assert!(covers(&[b.clone()], 137) && !covers(&[b], 134));
+        assert!(covers(std::slice::from_ref(&b), 137) && !covers(std::slice::from_ref(&b), 134));
         assert_eq!(range_badge("Dune (2021)"), None);
     }
 

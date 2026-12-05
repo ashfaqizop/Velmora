@@ -3,6 +3,7 @@
   import { personalize } from "../lib/ani/personalize.svelte";
   import { M3eSnackbar } from "@m3e/web/snackbar";
   import * as api from "../lib/api";
+  import { downloadMeta } from "../lib/downloadmeta.svelte";
   import { torrentConsent } from "../lib/overlays";
   import { isTorrent, sourceChips, sourceTitle } from "../lib/sources";
   import { downloads, nav, settings, targetLabel } from "../lib/state.svelte";
@@ -56,6 +57,8 @@
     try {
       const episode: [number, number] | null = target.type === "episode" ? [target.season, target.episode] : null;
       await api.downloadStart(src, label(title, target), episode);
+      // Keep the title page with the download, so Downloads shows it offline.
+      void downloadMeta.remember(label(title, target), title, target);
       personalize.download(title, target);
       downloads.start();
       await dialog.hide();
