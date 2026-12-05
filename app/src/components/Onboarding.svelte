@@ -52,6 +52,8 @@
     if (torrents) localStorage.setItem("velmora.torrentNoticeAccepted", "1");
     ani.setEnabled(aniOn);
     localStorage.setItem("velmora.onboarded", "1");
+    // New installs start in Reimagined, so its welcome isn't needed later.
+    localStorage.setItem("velmora.rx.welcomed", "1");
     ondone();
   }
 </script>

@@ -1,5 +1,6 @@
-// Which interface Velmora draws: Material 3 (the @m3e/web components) or
-// Reimagined (app/src/reimagined). Settings → Appearance switches it.
+// Which interface Velmora draws: Reimagined (app/src/reimagined), the
+// default, or Material 3 (the @m3e/web components). Settings → Appearance
+// switches it.
 //
 // The choice sits on <html data-ui>, set before the first frame, so the
 // Reimagined tokens (reimagined/tokens.css) apply from the start.
@@ -10,9 +11,9 @@ const KEY = "velmora.ui";
 
 function read(): UiKind {
   try {
-    return localStorage.getItem(KEY) === "reimagined" ? "reimagined" : "material";
+    return localStorage.getItem(KEY) === "material" ? "material" : "reimagined";
   } catch {
-    return "material";
+    return "reimagined";
   }
 }
 

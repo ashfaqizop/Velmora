@@ -2,8 +2,9 @@
 
 Desktop only for now; Android later.
 
-Reimagined is a second interface next to Material 3. Settings → Appearance
-picks one, and Material 3 stays the default and unchanged. Reimagined is
+Reimagined is Velmora's default interface, with Material 3 kept next to it
+and unchanged. Settings → Appearance picks one. People who set Velmora up in
+Material before the switch move to Reimagined and see its welcome once. Reimagined is
 built from Magic UI and React Bits components, ported to Svelte 5 with plain
 CSS (both libraries are copy-in source, so the app gets no React and no
 Tailwind), plus a dot-matrix loader.

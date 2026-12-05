@@ -19,8 +19,13 @@
   const KEY = "velmora.rx.welcomed";
   let open = $state(false);
 
-  // Opens when Reimagined is switched on (not on a launch that's already in it).
+  // Opens when Reimagined is switched on, and once for people who set
+  // Velmora up in Material before Reimagined became the default.
   let was = ui.kind;
+  onMount(() => {
+    if (ui.reimagined && localStorage.getItem("velmora.onboarded") === "1" && localStorage.getItem(KEY) !== "1")
+      setTimeout(() => (open = true), 1400);
+  });
   $effect(() => {
     const now = ui.kind;
     if (now === "reimagined" && was === "material" && localStorage.getItem(KEY) !== "1") setTimeout(() => (open = true), 650);
