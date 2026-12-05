@@ -1,6 +1,8 @@
 <script lang="ts">
   // Rate and review a title on Velmora Social, from its page in the app.
   // Shows the Velmora score next to it; the reviews live on the social site.
+  import Btn from "./Btn.svelte";
+  import Toggle from "./Toggle.svelte";
   import { M3eSnackbar } from "@m3e/web/snackbar";
   import Stars from "./Stars.svelte";
   import { account } from "../lib/account.svelte";
@@ -78,10 +80,9 @@
 </script>
 
 {#if k && account.signedIn && !account.offline}
-  <m3e-button variant="tonal" size="medium" onclick={open}>
-    <m3e-icon slot="icon" name="star" filled={!!mine}></m3e-icon>
+  <Btn variant="tonal" size="medium" icon="star" filled={!!mine} onclick={open}>
     {mine ? `${(mine.score / 2).toFixed(1)} ★` : "Rate"}
-  </m3e-button>
+  </Btn>
   {#if score?.ratings}
     <button type="button" class="score" title="Reviews on Velmora Social" onclick={() => api.openExternal(`${SOCIAL}/title/${k}`).catch(() => {})}>
       <Stars value={Math.round(score.average ?? 0)} size={14} />
@@ -102,15 +103,15 @@
         <span slot="hint">{text.length}/500 · Public on your Velmora Social profile.</span>
       </m3e-form-field>
       <label class="spoil">
-        <m3e-switch checked={spoiler} onchange={(e: Event) => (spoiler = (e.currentTarget as HTMLElement & { checked: boolean }).checked)}></m3e-switch>
+        <Toggle checked={spoiler} onchange={(v) => (spoiler = v)} />
         It has spoilers
       </label>
     </div>
     <div slot="actions" class="actions">
-      {#if mine}<m3e-button variant="text" disabled={busy} onclick={remove}>Remove</m3e-button>{/if}
+      {#if mine}<Btn variant="text" disabled={busy} onclick={remove}>Remove</Btn>{/if}
       <span class="grow"></span>
-      <m3e-button variant="text" onclick={() => dialog?.hide()}>Cancel</m3e-button>
-      <m3e-button variant="filled" disabled={!pick || busy} onclick={save}>{busy ? "Saving…" : mine ? "Update" : "Post"}</m3e-button>
+      <Btn variant="text" onclick={() => dialog?.hide()}>Cancel</Btn>
+      <Btn variant="filled" disabled={!pick || busy} onclick={save}>{busy ? "Saving…" : mine ? "Update" : "Post"}</Btn>
     </div>
   </m3e-dialog>
 {/if}

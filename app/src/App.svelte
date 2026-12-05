@@ -5,6 +5,8 @@
   import Shell from "./components/Shell.svelte";
   import Onboarding from "./components/Onboarding.svelte";
   import SignInGate from "./components/SignInGate.svelte";
+  import RxOnboarding from "./reimagined/shell/Onboarding.svelte";
+  import RxSignInGate from "./reimagined/shell/SignInGate.svelte";
   import TorrentNotice from "./components/TorrentNotice.svelte";
   import DownloadDialog from "./components/DownloadDialog.svelte";
   import Player from "./pages/Player.svelte";
@@ -33,6 +35,8 @@
   import { theatre } from "./lib/theatre.svelte";
 
   let splash = $state(true);
+  /** Browser preview: ?show=onboarding or ?show=gate opens that screen. */
+  const previewShow = PREVIEW ? new URLSearchParams(location.search).get("show") : null;
   let onboarding = $state(false);
   let notice: ReturnType<typeof TorrentNotice>;
   let downloadDialog: ReturnType<typeof DownloadDialog>;
@@ -171,7 +175,7 @@
   function splashDone() {
     splash = false;
     if (PREVIEW) previewGo();
-    onboarding = localStorage.getItem("velmora.onboarded") !== "1";
+    onboarding = localStorage.getItem("velmora.onboarded") !== "1" || previewShow === "onboarding";
     downloads.refresh();
   }
 </script>
@@ -192,12 +196,16 @@
 {/if}
 
 <!-- Velmora needs an account; only a PC with no saved sign-in sees this. -->
-{#if !splash && account.needsSignIn && !PREVIEW}
-  <SignInGate />
+{#if !splash && ((account.needsSignIn && !PREVIEW) || previewShow === "gate")}
+  {#if ui.reimagined}<RxSignInGate />{:else}<SignInGate />{/if}
 {/if}
 
-{#if onboarding && !account.needsSignIn && !PREVIEW}
-  <Onboarding ondone={() => (onboarding = false)} />
+{#if onboarding && ((!account.needsSignIn && !PREVIEW) || previewShow === "onboarding")}
+  {#if ui.reimagined}
+    <RxOnboarding ondone={() => (onboarding = false)} />
+  {:else}
+    <Onboarding ondone={() => (onboarding = false)} />
+  {/if}
 {/if}
 
 {#if splash}

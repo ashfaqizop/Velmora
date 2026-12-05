@@ -1,6 +1,7 @@
 <script lang="ts">
   // Settings → Playback → Player: mpv or the built-in player, which graphics
   // mode mpv settled on, and a report to send when it won't start.
+  import Btn from "./Btn.svelte";
   import { M3eSnackbar } from "@m3e/web/snackbar";
   import { playerEngine, type EngineChoice } from "../lib/engine.svelte";
   import { profileLabel } from "../lib/mpv";
@@ -71,8 +72,8 @@
       </span>
     </div>
     <div class="actions">
-      <m3e-button variant="text" onclick={startOver} disabled={!playerEngine.profile && !playerEngine.mpvDown}>Start over</m3e-button>
-      <m3e-button variant="tonal" onclick={copy}><m3e-icon slot="icon" name="content_copy"></m3e-icon>Copy details</m3e-button>
+      <Btn variant="text" onclick={startOver} disabled={!playerEngine.profile && !playerEngine.mpvDown}>Start over</Btn>
+      <Btn variant="tonal" icon="content_copy" onclick={copy}>Copy details</Btn>
     </div>
   </div>
 </div>

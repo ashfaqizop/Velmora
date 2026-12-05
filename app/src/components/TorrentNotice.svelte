@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Btn from "./Btn.svelte";
   let dialog: HTMLElement & { show(): Promise<void>; returnValue?: string };
   let resolve: ((ok: boolean) => void) | null = null;
 
@@ -24,8 +25,8 @@
     <p>Use a VPN if you aren't sure. Velmora stops uploading once a download finishes unless you turn seeding on in Settings.</p>
   </div>
   <div slot="actions" {...{ end: "" }}>
-    <m3e-button><m3e-dialog-action return-value="cancel">Not now</m3e-dialog-action></m3e-button>
-    <m3e-button variant="filled"><m3e-dialog-action return-value="ok">I understand</m3e-dialog-action></m3e-button>
+    <Btn><m3e-dialog-action return-value="cancel">Not now</m3e-dialog-action></Btn>
+    <Btn variant="filled"><m3e-dialog-action return-value="ok">I understand</m3e-dialog-action></Btn>
   </div>
 </m3e-dialog>
 

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Btn from "./Btn.svelte";
   import Logo from "./Logo.svelte";
   import PoweredBy from "./PoweredBy.svelte";
   import * as api from "../lib/api";
@@ -37,7 +38,7 @@
     </div>
   </div>
   <div slot="actions" {...{ end: "" }}>
-    <m3e-button variant="filled"><m3e-dialog-action>Close</m3e-dialog-action></m3e-button>
+    <Btn variant="filled"><m3e-dialog-action>Close</m3e-dialog-action></Btn>
   </div>
 </m3e-dialog>
 

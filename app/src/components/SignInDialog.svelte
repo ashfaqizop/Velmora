@@ -2,6 +2,7 @@
   // Shown while the browser has the sign-in. It closes by itself when the
   // browser hands the result back. The typed code is the way out if a
   // firewall stops the browser reaching the app.
+  import Btn from "./Btn.svelte";
   import { fade, scale } from "svelte/transition";
   import { spring } from "../lib/motion.svelte";
   import { account } from "../lib/account.svelte";
@@ -59,9 +60,8 @@
               onkeydown={(e) => e.key === "Enter" && redeem()}
               aria-label="Sign-in code"
             />
-            <m3e-button variant="filled" disabled={busy || code.replace(/\s/g, "").length < 8} onclick={redeem}>
-              {busy ? "Checking…" : "Continue"}
-            </m3e-button>
+            <Btn variant="filled" disabled={busy || code.replace(/\s/g, "").length < 8} onclick={redeem}>
+              {busy ? "Checking…" : "Continue"}</Btn>
           </div>
         </div>
       {/if}
@@ -70,9 +70,9 @@
 
       <div class="actions">
         {#if !manual}
-          <m3e-button variant="text" onclick={() => (manual = true)}>Enter a code instead</m3e-button>
+          <Btn variant="text" onclick={() => (manual = true)}>Enter a code instead</Btn>
         {/if}
-        <m3e-button variant="tonal" onclick={() => account.cancel()}>Cancel</m3e-button>
+        <Btn variant="tonal" onclick={() => account.cancel()}>Cancel</Btn>
       </div>
     </div>
   </div>

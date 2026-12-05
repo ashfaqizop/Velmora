@@ -7,6 +7,14 @@
   import { listen } from "@tauri-apps/api/event";
   import { M3eSnackbar } from "@m3e/web/snackbar";
   import PoweredBy from "../components/PoweredBy.svelte";
+  import Btn from "../components/Btn.svelte";
+  import Toggle from "../components/Toggle.svelte";
+  import Choice from "../components/Choice.svelte";
+  import Pick from "../components/Pick.svelte";
+  import { ui } from "../lib/ui.svelte";
+  import RxHeading from "../reimagined/content/Heading.svelte";
+  import DotMatrix from "../reimagined/kit/DotMatrix.svelte";
+  import { pointer } from "../reimagined/kit/actions";
   import ProviderLogo from "../components/ProviderLogo.svelte";
   import DownloadFolder from "../components/DownloadFolder.svelte";
   import AniKey from "../components/AniKey.svelte";
@@ -161,8 +169,6 @@
   const isAccent = (c: string) => settings.accent.toLowerCase() === c.toLowerCase();
 
   const set = (patch: Partial<Preferences>) => settings.update(patch);
-  const checked = (e: Event) => (e.currentTarget as HTMLElement & { checked: boolean }).checked;
-  const selectValue = (e: Event) => (e.currentTarget as HTMLElement & { value: string }).value;
 
   const SOUND: [SoundOption, string, string][] = [
     ["dialogue", "Dialogue boost", "Makes voices clearer over music and effects. Works best on 5.1 and 7.1 audio."],
@@ -193,9 +199,7 @@
   }
 </script>
 
-<div class="page">
-  <header class="head">
-    <m3e-heading variant="headline" size="large" level={1}>Settings</m3e-heading>
+{#snippet findBox()}
     <label class="find">
       <m3e-icon name="search"></m3e-icon>
       <input
@@ -210,17 +214,48 @@
       />
       {#if find}
         <button class="find-x" aria-label="Clear search" onclick={() => (find = "")}><m3e-icon name="close"></m3e-icon></button>
+      {:else if ui.reimagined}
+        <kbd>Ctrl F</kbd>
       {/if}
     </label>
-  </header>
+{/snippet}
+
+{#snippet h2(text: string)}
+  {#if ui.reimagined}
+    {@const info = SETTINGS_PAGES.find((x) => x.id === page)}
+    <div class="rx-h2">
+      <span class="rx-h2-icon"><span class="rx-icon">{searching ? "search" : (info?.icon ?? "tune")}</span></span>
+      <h2>{text}</h2>
+      {#if !searching && info}
+        <span class="rx-h2-n">{String(SETTINGS_PAGES.indexOf(info) + 1).padStart(2, "0")} / {String(SETTINGS_PAGES.length).padStart(2, "0")}</span>
+      {/if}
+    </div>
+  {:else}
+    <m3e-heading variant="title" size="large" level={2}>{text}</m3e-heading>
+  {/if}
+{/snippet}
+
+<div class="page" class:rx={ui.reimagined}>
+  {#if ui.reimagined}
+    <RxHeading title="Settings" kicker="Velmora" icon="tune" aside={findBox} />
+  {:else}
+    <header class="head">
+      <m3e-heading variant="headline" size="large" level={1}>Settings</m3e-heading>
+      {@render findBox()}
+    </header>
+  {/if}
 
   <div class="layout">
-    <nav class="rail" aria-label="Settings pages" use:indicator={{ selector: ".rail-item.on", radius: "22px" }}>
+    <nav class="rail" class:rx={ui.reimagined} aria-label="Settings pages" use:indicator={{ selector: ".rail-item.on", radius: "22px" }}>
       {#each SETTINGS_GROUPS as g (g.label)}
         <div class="rail-group">{g.label}</div>
         {#each g.pages as pg (pg.id)}
           <button class="rail-item" class:on={page === pg.id && !searching} aria-current={page === pg.id ? "page" : undefined} onclick={() => open(pg.id)}>
-            <m3e-icon name={pg.icon} filled={page === pg.id && !searching}></m3e-icon>{pg.label}
+            {#if ui.reimagined}
+              <span class="rx-tile"><span class="rx-icon">{pg.icon}</span></span>{pg.label}
+            {:else}
+              <m3e-icon name={pg.icon} filled={page === pg.id && !searching}></m3e-icon>{pg.label}
+            {/if}
           </button>
         {/each}
       {/each}
@@ -229,9 +264,9 @@
     <div class="settings-content">
   {#if searching}
     <section>
-      <m3e-heading variant="title" size="large" level={2}>Results</m3e-heading>
+      {@render h2("Results")}
       {#if results.length}
-        <m3e-card variant="filled">
+        <m3e-card use:pointer variant="filled">
           <div slot="content" class="rows">
             {#each results as r, i (r.id)}
               {#if i}<m3e-divider></m3e-divider>{/if}
@@ -250,88 +285,73 @@
       {/if}
     </section>
   {:else if !p}
-    <m3e-skeleton animation="wave" shape="rounded" class="ghost"></m3e-skeleton>
+    {#if ui.reimagined}
+      <div class="rx-wait"><DotMatrix pattern="spiral" size={44} /></div>
+    {:else}
+      <m3e-skeleton animation="wave" shape="rounded" class="ghost"></m3e-skeleton>
+    {/if}
   {:else}
     {#if page === "playback"}
     <section>
-      <m3e-heading variant="title" size="large" level={2}>Playback</m3e-heading>
-      <m3e-card variant="filled">
+      {@render h2("Playback")}
+      <m3e-card use:pointer variant="filled">
         <div slot="content"><PlayerEngine /></div>
       </m3e-card>
-      <m3e-card variant="filled">
+      <m3e-card use:pointer variant="filled">
         <div slot="content" class="rows">
           <div class="row" data-setting="quality">
             <div class="text"><strong>Preferred quality</strong><span>Velmora picks the closest match first.</span></div>
-            <m3e-segmented-button aria-label="Preferred quality">
-              {#each [720, 1080, 2160] as r (r)}
-                <m3e-button-segment
-                  checked={p.preferred_resolution === r}
-                  onclick={() => set({ preferred_resolution: r, max_auto_resolution: r === 2160 ? 2160 : p.max_auto_resolution })}
-                >
-                  {r === 2160 ? "4K" : `${r}p`}
-                </m3e-button-segment>
-              {/each}
-            </m3e-segmented-button>
+            <Choice
+              label="Preferred quality"
+              options={[[720, "720p"], [1080, "1080p"], [2160, "4K"]]}
+              value={p.preferred_resolution}
+              onchange={(r) => set({ preferred_resolution: r, max_auto_resolution: r === 2160 ? 2160 : p.max_auto_resolution })}
+            />
           </div>
           <m3e-divider></m3e-divider>
           <label class="row" data-setting="auto4k">
             <div class="text"><strong>Pick 4K automatically</strong><span>Off keeps 4K for when you choose it yourself; it uses a lot of data.</span></div>
-            <m3e-switch
-              checked={p.max_auto_resolution >= 2160}
-              onchange={(e: Event) => set({ max_auto_resolution: checked(e) ? 2160 : 1080 })}
-            ></m3e-switch>
+            <Toggle checked={p.max_auto_resolution >= 2160} onchange={(v) => set({ max_auto_resolution: v ? 2160 : 1080 })} />
           </label>
           <m3e-divider></m3e-divider>
           <div class="row" data-setting="codec">
             <div class="text"><strong>Video codec</strong><span>HEVC and AV1 are smaller but need a newer GPU to decode smoothly.</span></div>
-            <m3e-segmented-button aria-label="Video codec">
-              {#each [["h264", "H.264"], ["h265", "HEVC"], ["av1", "AV1"]] as [value, name] (value)}
-                <m3e-button-segment
-                  checked={p.preferred_codec === value}
-                  onclick={() => set({ preferred_codec: value as Preferences["preferred_codec"] })}
-                >
-                  {name}
-                </m3e-button-segment>
-              {/each}
-            </m3e-segmented-button>
+            <Choice
+              label="Video codec"
+              options={[["h264", "H.264"], ["h265", "HEVC"], ["av1", "AV1"]] as [Preferences["preferred_codec"], string][]}
+              value={p.preferred_codec}
+              onchange={(c) => set({ preferred_codec: c })}
+            />
           </div>
           <m3e-divider></m3e-divider>
           <div class="row" data-setting="audio-lang">
             <div class="text"><strong>Audio language</strong></div>
-            <m3e-form-field class="field">
-              <m3e-select
-                aria-label="Audio language"
-                value={p.audio_languages[0] ?? "en"}
-                onchange={(e: Event) => set({ audio_languages: preferLanguage(p.audio_languages, selectValue(e)) })}
-              >
-                {#each LANGUAGES as [code, name] (code)}
-                  <m3e-option value={code} selected={p.audio_languages[0] === code}>{name}</m3e-option>
-                {/each}
-              </m3e-select>
-            </m3e-form-field>
+            <Pick
+              label="Audio language"
+              options={LANGUAGES}
+              value={p.audio_languages[0] ?? "en"}
+              onchange={(v) => set({ audio_languages: preferLanguage(p.audio_languages, v) })}
+            />
           </div>
           <m3e-divider></m3e-divider>
           <div class="row" data-setting="sub-lang">
             <div class="text"><strong>Subtitle language</strong></div>
-            <m3e-form-field class="field">
-              <m3e-select
-                aria-label="Subtitle language"
-                value={p.subtitle_languages[0] ?? "en"}
-                onchange={(e: Event) => set({ subtitle_languages: preferLanguage(p.subtitle_languages, selectValue(e)) })}
-              >
-                {#each LANGUAGES as [code, name] (code)}
-                  <m3e-option value={code} selected={p.subtitle_languages[0] === code}>{name}</m3e-option>
-                {/each}
-              </m3e-select>
-            </m3e-form-field>
+            <Pick
+              label="Subtitle language"
+              options={LANGUAGES}
+              value={p.subtitle_languages[0] ?? "en"}
+              onchange={(v) => set({ subtitle_languages: preferLanguage(p.subtitle_languages, v) })}
+            />
           </div>
           <m3e-divider></m3e-divider>
           <div class="row" data-setting="anime-audio">
             <div class="text"><strong>Anime audio</strong><span>Subtitled Japanese or an English dub when there is one.</span></div>
-            <m3e-segmented-button aria-label="Anime audio">
-              <m3e-button-segment checked={settings.audioMode === "sub"} onclick={() => settings.setAudioMode("sub")}>Sub</m3e-button-segment>
-              <m3e-button-segment checked={settings.audioMode === "dub"} onclick={() => settings.setAudioMode("dub")}>Dub</m3e-button-segment>
-            </m3e-segmented-button>
+            <Choice
+              label="Anime audio"
+              options={[["sub", "Sub"], ["dub", "Dub"]]}
+              value={settings.audioMode}
+              onchange={(m) => settings.setAudioMode(m)}
+            />
           </div>
         </div>
       </m3e-card>
@@ -340,14 +360,14 @@
 
     {#if page === "sound"}
     <section>
-      <m3e-heading variant="title" size="large" level={2}>Sound</m3e-heading>
-      <m3e-card variant="filled">
+      {@render h2("Sound")}
+      <m3e-card use:pointer variant="filled">
         <div slot="content" class="rows">
           {#each SOUND as [option, name, hint], i (option)}
             {#if i}<m3e-divider></m3e-divider>{/if}
             <label class="row" data-setting={option}>
               <div class="text"><strong>{name}</strong><span>{hint}</span></div>
-              <m3e-switch checked={sound[option]} onchange={(e: Event) => sound.set(option, checked(e))}></m3e-switch>
+              <Toggle checked={sound[option]} onchange={(v) => sound.set(option, v)} />
             </label>
           {/each}
         </div>
@@ -357,8 +377,8 @@
 
     {#if page === "sources"}
     <section>
-      <m3e-heading variant="title" size="large" level={2}>Sources</m3e-heading>
-      <m3e-card variant="filled">
+      {@render h2("Sources")}
+      <m3e-card use:pointer variant="filled">
         <div slot="content" class="rows">
           <label class="row" data-setting="sources-ahead">
             <div class="text">
@@ -368,27 +388,27 @@
                 as it answers. Uses a little data in the background; links are remembered until they expire.
               </span>
             </div>
-            <m3e-switch checked={finder.ahead} onchange={(e: Event) => finder.setAhead(checked(e))}></m3e-switch>
+            <Toggle checked={finder.ahead} onchange={(v) => finder.setAhead(v)} />
           </label>
           <m3e-divider></m3e-divider>
           <label class="row" data-setting="torrents">
             <div class="text"><strong>Torrents</strong><span>Adds YTS, EZTV and Nyaa. Your IP is visible to peers, so a VPN is a good idea.</span></div>
-            <m3e-switch checked={p.include_torrents} onchange={(e: Event) => set({ include_torrents: checked(e) })}></m3e-switch>
+            <Toggle checked={p.include_torrents} onchange={(v) => set({ include_torrents: v })} />
           </label>
           <m3e-divider></m3e-divider>
           <label class="row" data-setting="french">
             <div class="text"><strong>French sources</strong><span>VF and VOSTFR releases, labelled as such.</span></div>
-            <m3e-switch checked={p.include_french} onchange={(e: Event) => set({ include_french: checked(e) })}></m3e-switch>
+            <Toggle checked={p.include_french} onchange={(v) => set({ include_french: v })} />
           </label>
           <m3e-divider></m3e-divider>
           <label class="row" data-setting="verify">
             <div class="text"><strong>Check links first</strong><span>Drops dead links and ad pages before you see them. Slightly slower.</span></div>
-            <m3e-switch checked={p.verify_sources} onchange={(e: Event) => set({ verify_sources: checked(e) })}></m3e-switch>
+            <Toggle checked={p.verify_sources} onchange={(v) => set({ verify_sources: v })} />
           </label>
           <m3e-divider></m3e-divider>
           <label class="row" data-setting="adult">
             <div class="text"><strong>Show 18+ titles</strong></div>
-            <m3e-switch checked={p.show_adult} onchange={(e: Event) => set({ show_adult: checked(e) })}></m3e-switch>
+            <Toggle checked={p.show_adult} onchange={(v) => set({ show_adult: v })} />
           </label>
         </div>
       </m3e-card>
@@ -423,11 +443,7 @@
                     >
                       <m3e-icon name="arrow_downward"></m3e-icon>
                     </m3e-icon-button>
-                    <m3e-switch
-                      aria-label="Use {providerLabel(id)}"
-                      checked={!p.disabled_providers.includes(id)}
-                      onchange={(e: Event) => toggleProvider(id, checked(e))}
-                    ></m3e-switch>
+                    <Toggle label="Use {providerLabel(id)}" checked={!p.disabled_providers.includes(id)} onchange={(v) => toggleProvider(id, v)} />
                   </div>
                 </m3e-list-item>
               {/each}
@@ -440,8 +456,8 @@
 
     {#if page === "downloads"}
     <section>
-      <m3e-heading variant="title" size="large" level={2}>Downloads</m3e-heading>
-      <m3e-card variant="filled">
+      {@render h2("Downloads")}
+      <m3e-card use:pointer variant="filled">
         <div slot="content" class="rows">
           <div class="row folder-row" data-setting="folder">
             <div class="text"><strong>Download folder</strong><span>Movies and episodes you download are saved here.</span></div>
@@ -460,7 +476,7 @@
           <m3e-divider></m3e-divider>
           <label class="row" data-setting="seeding">
             <div class="text"><strong>Keep seeding finished torrents</strong><span>Off stops uploading as soon as a download completes.</span></div>
-            <m3e-switch checked={p.seed_after_download} onchange={(e: Event) => set({ seed_after_download: checked(e) })}></m3e-switch>
+            <Toggle checked={p.seed_after_download} onchange={(v) => set({ seed_after_download: v })} />
           </label>
         </div>
       </m3e-card>
@@ -469,15 +485,15 @@
 
     {#if page === "music"}
     <section>
-      <m3e-heading variant="title" size="large" level={2}>Music</m3e-heading>
-      <m3e-card variant="filled">
+      {@render h2("Music")}
+      <m3e-card use:pointer variant="filled">
         <div slot="content" class="rows">
           <label class="row" data-setting="autoplay">
             <div class="text">
               <strong>Autoplay</strong>
               <span>When an album, playlist or your queue ends, keep going with songs like the last few you played.</span>
             </div>
-            <m3e-switch checked={musicPlayer.autoplay} onchange={(e: Event) => musicPlayer.setAutoplay(checked(e))}></m3e-switch>
+            <Toggle checked={musicPlayer.autoplay} onchange={(v) => musicPlayer.setAutoplay(v)} />
           </label>
           <m3e-divider></m3e-divider>
           <div class="row" data-setting="music-quality">
@@ -485,14 +501,12 @@
               <strong>Audio quality</strong>
               <span>Low saves data (about 64 kbps). High is the best YouTube has, usually Opus at about 160 kbps.</span>
             </div>
-            <m3e-segmented-button aria-label="Audio quality">
-              {#each [["low", "Low"], ["normal", "Normal"], ["high", "High"]] as [q, name] (q)}
-                <m3e-button-segment
-                  checked={musicPlayer.prefs.quality === q}
-                  onclick={() => musicPlayer.setPrefs({ quality: q as "low" | "normal" | "high" })}>{name}</m3e-button-segment
-                >
-              {/each}
-            </m3e-segmented-button>
+            <Choice
+              label="Audio quality"
+              options={[["low", "Low"], ["normal", "Normal"], ["high", "High"]]}
+              value={musicPlayer.prefs.quality}
+              onchange={(q) => musicPlayer.setPrefs({ quality: q })}
+            />
           </div>
           <m3e-divider></m3e-divider>
           <label class="row" data-setting="precache">
@@ -500,19 +514,18 @@
               <strong>Save the next songs ahead</strong>
               <span>Keeps the next 3 songs on this PC so skipping starts at once. Old ones are cleared past the limit below.</span>
             </div>
-            <m3e-switch checked={musicPlayer.prefs.precache} onchange={(e: Event) => musicPlayer.setPrefs({ precache: checked(e) })}></m3e-switch>
+            <Toggle checked={musicPlayer.prefs.precache} onchange={(v) => musicPlayer.setPrefs({ precache: v })} />
           </label>
           {#if musicPlayer.prefs.precache}
             <m3e-divider></m3e-divider>
             <div class="row">
               <div class="text"><strong>Space for saved songs</strong><span>About 5 MB a song at High.</span></div>
-              <m3e-segmented-button aria-label="Space for saved songs">
-                {#each [250, 500, 1000, 2000] as mb (mb)}
-                  <m3e-button-segment checked={musicPlayer.prefs.cacheMb === mb} onclick={() => musicPlayer.setPrefs({ cacheMb: mb })}
-                    >{mb >= 1000 ? `${mb / 1000} GB` : `${mb} MB`}</m3e-button-segment
-                  >
-                {/each}
-              </m3e-segmented-button>
+              <Choice
+                label="Space for saved songs"
+                options={[250, 500, 1000, 2000].map((mb) => [mb, mb >= 1000 ? `${mb / 1000} GB` : `${mb} MB`] as [number, string])}
+                value={musicPlayer.prefs.cacheMb}
+                onchange={(mb) => musicPlayer.setPrefs({ cacheMb: mb })}
+              />
             </div>
           {/if}
           <m3e-divider></m3e-divider>
@@ -534,12 +547,12 @@
               <strong>Keep pitch</strong>
               <span>Voices sound natural at any speed. Off makes faster songs higher, like a sped-up track.</span>
             </div>
-            <m3e-switch checked={musicPlayer.prefs.keepPitch} onchange={(e: Event) => musicPlayer.setPrefs({ keepPitch: checked(e) })}></m3e-switch>
+            <Toggle checked={musicPlayer.prefs.keepPitch} onchange={(v) => musicPlayer.setPrefs({ keepPitch: v })} />
           </label>
         </div>
       </m3e-card>
       <m3e-heading variant="title" size="medium" level={3}>Sound</m3e-heading>
-      <m3e-card variant="filled">
+      <m3e-card use:pointer variant="filled">
         <div slot="content" class="rows">
           <label class="row" data-setting="music-normalize">
             <div class="text">
@@ -549,17 +562,17 @@
                 The level changes between songs, never inside one.
               </span>
             </div>
-            <m3e-switch checked={musicPlayer.prefs.normalize} onchange={(e: Event) => musicPlayer.setPrefs({ normalize: checked(e) })}></m3e-switch>
+            <Toggle checked={musicPlayer.prefs.normalize} onchange={(v) => musicPlayer.setPrefs({ normalize: v })} />
           </label>
           <m3e-divider></m3e-divider>
           <MusicOutput />
         </div>
       </m3e-card>
-      <m3e-card variant="filled" data-setting="eq">
+      <m3e-card use:pointer variant="filled" data-setting="eq">
         <div slot="content"><EqEditor /></div>
       </m3e-card>
       <m3e-heading variant="title" size="medium" level={3}>Downloads</m3e-heading>
-      <m3e-card variant="filled">
+      <m3e-card use:pointer variant="filled">
         <div slot="content" class="rows">
           <div class="row" data-setting="music-format">
             <div class="text">
@@ -572,26 +585,25 @@
                 Title, artist, album, track number and the cover are in every file.
               </span>
             </div>
-            <m3e-segmented-button aria-label="Download format">
-              {#each [["m4a", "M4A"], ["mp3", "MP3"], ["opus", "Opus"], ["vault", "Velmora only"]] as [f, name] (f)}
-                <m3e-button-segment checked={musicExports.format === f} onclick={() => musicExports.setFormat(f as DownloadFormat)}
-                  >{name}</m3e-button-segment
-                >
-              {/each}
-            </m3e-segmented-button>
+            <Choice
+              label="Download format"
+              options={[["m4a", "M4A"], ["mp3", "MP3"], ["opus", "Opus"], ["vault", "Velmora only"]] as [DownloadFormat, string][]}
+              value={musicExports.format}
+              onchange={(f) => musicExports.setFormat(f)}
+            />
           </div>
         </div>
       </m3e-card>
       <m3e-heading variant="title" size="medium" level={3}>Account</m3e-heading>
-      <m3e-card variant="filled">
+      <m3e-card use:pointer variant="filled">
         <div slot="content"><MusicSettings /></div>
       </m3e-card>
     </section>
     {/if}
     {#if page === "music-storage"}
     <section>
-      <m3e-heading variant="title" size="large" level={2}>Storage and history</m3e-heading>
-      <m3e-card variant="filled">
+      {@render h2("Storage and history")}
+      <m3e-card use:pointer variant="filled">
         <div slot="content"><MusicStorage /></div>
       </m3e-card>
     </section>
@@ -599,15 +611,15 @@
 
     {#if page === "ani"}
     <section>
-      <m3e-heading variant="title" size="large" level={2}>Ani</m3e-heading>
-      <m3e-card variant="filled">
+      {@render h2("Ani")}
+      <m3e-card use:pointer variant="filled">
         <div slot="content" class="rows">
           <label class="row" data-setting="ani-use">
             <div class="text">
               <strong>Use Ani</strong>
               <span>Velmora's assistant, in the menu on the left. It runs on your own Gemini key.</span>
             </div>
-            <m3e-switch checked={ani.enabled} onchange={(e: Event) => ani.setEnabled(checked(e))}></m3e-switch>
+            <Toggle checked={ani.enabled} onchange={(v) => ani.setEnabled(v)} />
           </label>
           {#if ani.enabled}
             <m3e-divider></m3e-divider>
@@ -620,37 +632,33 @@
                 <strong>Learn from what I watch</strong>
                 <span>Searches, titles you open, watch and download go into Personalize, so Ani's picks fit you.</span>
               </div>
-              <m3e-switch checked={personalize.learning} onchange={(e: Event) => personalize.setLearning(checked(e))}></m3e-switch>
+              <Toggle checked={personalize.learning} onchange={(v) => personalize.setLearning(v)} />
             </label>
             <m3e-divider></m3e-divider>
             <div class="row" data-setting="ani-personalize">
               <div class="text"><strong>Personalize</strong><span>{learned}. Stays on this PC.</span></div>
-              <m3e-button variant="tonal" onclick={() => personalizeDialog.open()}>
-                <m3e-icon slot="icon" name="person_heart"></m3e-icon>See what Ani knows
-              </m3e-button>
+              <Btn icon="person_heart" onclick={() => personalizeDialog.open()}>See what Ani knows</Btn>
             </div>
             {#if ani.key?.set}
               <m3e-divider></m3e-divider>
               <div class="row" data-setting="ani-models">
                 <div class="text"><strong>Chat model</strong><span>Writes Ani's answers.</span></div>
-                <m3e-form-field class="field">
-                  <m3e-select aria-label="Chat model" value={ani.chatModel} onchange={(e: Event) => ani.setChatModel(selectValue(e))}>
-                    {#each modelChoices(ani.chatModel, ANI_CHAT_MODEL) as m (m.id)}
-                      <m3e-option value={m.id} selected={ani.chatModel === m.id}>{m.displayName}</m3e-option>
-                    {/each}
-                  </m3e-select>
-                </m3e-form-field>
+                <Pick
+                  label="Chat model"
+                  options={modelChoices(ani.chatModel, ANI_CHAT_MODEL).map((m) => [m.id, m.displayName] as [string, string])}
+                  value={ani.chatModel}
+                  onchange={(v) => ani.setChatModel(v)}
+                />
               </div>
               <m3e-divider></m3e-divider>
               <div class="row">
                 <div class="text"><strong>Research model</strong><span>Looks things up before Ani answers. A small, fast model works best.</span></div>
-                <m3e-form-field class="field">
-                  <m3e-select aria-label="Research model" value={ani.toolModel} onchange={(e: Event) => ani.setToolModel(selectValue(e))}>
-                    {#each modelChoices(ani.toolModel, ANI_TOOL_MODEL) as m (m.id)}
-                      <m3e-option value={m.id} selected={ani.toolModel === m.id}>{m.displayName}</m3e-option>
-                    {/each}
-                  </m3e-select>
-                </m3e-form-field>
+                <Pick
+                  label="Research model"
+                  options={modelChoices(ani.toolModel, ANI_TOOL_MODEL).map((m) => [m.id, m.displayName] as [string, string])}
+                  value={ani.toolModel}
+                  onchange={(v) => ani.setToolModel(v)}
+                />
               </div>
             {/if}
           {/if}
@@ -661,8 +669,8 @@
 
     {#if page === "account"}
     <section>
-      <m3e-heading variant="title" size="large" level={2}>Velmora account</m3e-heading>
-      <m3e-card variant="filled">
+      {@render h2("Velmora account")}
+      <m3e-card use:pointer variant="filled">
         <div slot="content" data-setting="account-profile"><AccountCard /></div>
       </m3e-card>
     </section>
@@ -670,8 +678,8 @@
 
     {#if page === "privacy"}
     <section>
-      <m3e-heading variant="title" size="large" level={2}>Privacy</m3e-heading>
-      <m3e-card variant="filled">
+      {@render h2("Privacy")}
+      <m3e-card use:pointer variant="filled">
         <div slot="content"><PrivacyCard /></div>
       </m3e-card>
     </section>
@@ -679,8 +687,8 @@
 
     {#if page === "accounts"}
     <section>
-      <m3e-heading variant="title" size="large" level={2}>Linked accounts</m3e-heading>
-      <m3e-card variant="filled">
+      {@render h2("Linked accounts")}
+      <m3e-card use:pointer variant="filled">
         <div slot="content" class="rows">
           <div class="row" data-setting="anilist">
             <div class="text">
@@ -692,11 +700,9 @@
               </span>
             </div>
             {#if sync?.anilistUser}
-              <m3e-button variant="outlined" onclick={() => api.syncDisconnect("anilist")}>Disconnect</m3e-button>
+              <Btn variant="outlined" onclick={() => api.syncDisconnect("anilist")}>Disconnect</Btn>
             {:else}
-              <m3e-button variant="tonal" disabled={!sync?.anilistAvailable} onclick={() => api.anilistLogin()}>
-                <m3e-icon slot="icon" name="login"></m3e-icon>Connect
-              </m3e-button>
+              <Btn icon="login" disabled={!sync?.anilistAvailable} onclick={() => api.anilistLogin()}>Connect</Btn>
             {/if}
           </div>
           <m3e-divider></m3e-divider>
@@ -710,11 +716,9 @@
               </span>
             </div>
             {#if sync?.traktUser}
-              <m3e-button variant="outlined" onclick={() => api.syncDisconnect("trakt")}>Disconnect</m3e-button>
+              <Btn variant="outlined" onclick={() => api.syncDisconnect("trakt")}>Disconnect</Btn>
             {:else}
-              <m3e-button variant="tonal" disabled={!sync?.traktAvailable} onclick={() => api.traktLogin()}>
-                <m3e-icon slot="icon" name="login"></m3e-icon>Connect
-              </m3e-button>
+              <Btn icon="login" disabled={!sync?.traktAvailable} onclick={() => api.traktLogin()}>Connect</Btn>
             {/if}
           </div>
         </div>
@@ -724,8 +728,8 @@
 
     {#if page === "appearance"}
     <section>
-      <m3e-heading variant="title" size="large" level={2}>Appearance</m3e-heading>
-      <m3e-card variant="filled">
+      {@render h2("Appearance")}
+      <m3e-card use:pointer variant="filled">
         <div slot="content" class="rows">
           <div class="row interface" data-setting="interface">
             <div class="text"><strong>Interface</strong><span>How Velmora looks. Everything works the same in both.</span></div>
@@ -744,11 +748,18 @@
                   title={name}
                   onclick={() => settings.setAccent(color)}
                 >
-                  <!-- Circle when idle; morphs to a cookie shape when chosen. -->
-                  <span class="on-shape" style:--m3e-shape-container-color={color}>
-                    <m3e-shape name={isAccent(color) ? "12-sided-cookie" : "circle"}></m3e-shape>
-                    {#if isAccent(color)}<m3e-icon name="check"></m3e-icon>{/if}
-                  </span>
+                  {#if ui.reimagined}
+                    <!-- An orb of the colour; the chosen one glows inside a ring. -->
+                    <span class="orb" style:--c={color}>
+                      {#if isAccent(color)}<span class="rx-icon">check</span>{/if}
+                    </span>
+                  {:else}
+                    <!-- Circle when idle; morphs to a cookie shape when chosen. -->
+                    <span class="on-shape" style:--m3e-shape-container-color={color}>
+                      <m3e-shape name={isAccent(color) ? "12-sided-cookie" : "circle"}></m3e-shape>
+                      {#if isAccent(color)}<m3e-icon name="check"></m3e-icon>{/if}
+                    </span>
+                  {/if}
                 </button>
               {/each}
             </div>
@@ -769,11 +780,7 @@
                 {/if}
               </span>
             </div>
-            <m3e-segmented-button aria-label="Motion">
-              {#each MOTION_PREFS as [m, name] (m)}
-                <m3e-button-segment checked={motion.pref === m} onclick={() => motion.set(m)}>{name}</m3e-button-segment>
-              {/each}
-            </m3e-segmented-button>
+            <Choice label="Motion" options={MOTION_PREFS} value={motion.pref} onchange={(m) => motion.set(m)} />
           </div>
         </div>
       </m3e-card>
@@ -782,8 +789,8 @@
 
     {#if page === "license"}
     <section>
-      <m3e-heading variant="title" size="large" level={2}>License</m3e-heading>
-      <m3e-card variant="filled">
+      {@render h2("License")}
+      <m3e-card use:pointer variant="filled">
         <div slot="content" class="rows" data-setting="license"><MaxLicense /></div>
       </m3e-card>
     </section>
@@ -791,17 +798,15 @@
 
     {#if page === "about"}
     <section>
-      <m3e-heading variant="title" size="large" level={2}>About</m3e-heading>
-      <m3e-card variant="filled">
+      {@render h2("About")}
+      <m3e-card use:pointer variant="filled">
         <div slot="content" class="rows">
           <div class="row" data-setting="version">
             <div class="text">
               <strong>Velmora {info?.version ?? ""}</strong>
               <span>Updates install by themselves when Velmora starts.</span>
             </div>
-            <m3e-button variant="tonal" onclick={() => location.reload()}>
-              <m3e-icon slot="icon" name="update"></m3e-icon>Check now
-            </m3e-button>
+            <Btn icon="update" onclick={() => location.reload()}>Check now</Btn>
           </div>
           <m3e-divider></m3e-divider>
           <div class="row">
@@ -1025,9 +1030,6 @@
     font-size: 13px;
     color: var(--md-sys-color-on-surface-variant);
   }
-  .field {
-    width: 220px;
-  }
   .slider {
     width: 220px;
   }
@@ -1071,7 +1073,7 @@
     align-items: center;
     gap: 4px;
   }
-  .provider-actions m3e-switch {
+  .provider-actions > :global(:last-child) {
     margin-left: 8px;
   }
   .row.interface {
@@ -1107,5 +1109,298 @@
   }
   .ghost {
     height: 320px;
+  }
+  /* ── Reimagined ── */
+  .page.rx {
+    gap: 26px;
+    max-width: 1180px;
+    font-family: var(--rx-font);
+  }
+  .rx .find {
+    width: min(380px, 100%);
+    height: 48px;
+    padding: 0 10px 0 16px;
+    border-radius: 16px;
+    color: var(--rx-muted);
+    background: var(--rx-glass);
+    box-shadow:
+      0 0 0 1px var(--rx-line) inset,
+      0 12px 30px -20px rgb(0 0 0 / 90%);
+    backdrop-filter: var(--rx-blur);
+    transition: box-shadow 200ms ease;
+  }
+  .rx .find:focus-within {
+    outline: none;
+    box-shadow:
+      0 0 0 1px color-mix(in oklab, var(--rx-accent) 60%, transparent) inset,
+      0 0 0 4px var(--rx-accent-soft);
+  }
+  .rx .find input {
+    font: 500 14.5px/1 var(--rx-font);
+    color: var(--rx-ink);
+  }
+  .rx .find input::placeholder {
+    color: var(--rx-faint);
+  }
+  .rx .find-x:hover {
+    background: var(--rx-fill-2);
+  }
+  kbd {
+    padding: 5px 8px;
+    border-radius: 8px;
+    font: 500 11px/1 var(--rx-mono);
+    color: var(--rx-faint);
+    background: var(--rx-fill);
+    box-shadow: 0 0 0 1px var(--rx-line) inset;
+  }
+  .rx .layout {
+    grid-template-columns: 236px minmax(0, 1fr);
+    gap: 30px;
+  }
+
+  /* The page rail: a glass panel, each page an icon tile, and the chosen
+     one lit by a glass pill that slides between them. */
+  .rail.rx {
+    top: 16px;
+    padding: 10px;
+    border-radius: 22px;
+    background: var(--rx-glass);
+    box-shadow:
+      0 0 0 1px var(--rx-line) inset,
+      0 24px 50px -30px rgb(0 0 0 / 90%);
+    backdrop-filter: var(--rx-blur);
+  }
+  .rail.rx :global(.slide-indicator) {
+    background: linear-gradient(90deg, var(--rx-accent-soft), rgb(255 255 255 / 5%)) !important;
+    box-shadow:
+      0 0 0 1px color-mix(in oklab, var(--rx-accent) 35%, transparent) inset,
+      0 8px 24px -12px var(--rx-accent-glow);
+  }
+  .rail.rx .rail-group {
+    padding: 16px 12px 6px;
+    font: 500 10.5px/1 var(--rx-mono);
+    letter-spacing: 0.14em;
+    color: var(--rx-faint);
+  }
+  .rail.rx .rail-group:first-child {
+    padding-top: 6px;
+  }
+  .rail.rx .rail-item {
+    height: 42px;
+    padding: 0 8px;
+    gap: 11px;
+    border-radius: 14px;
+    font: 520 14px/1 var(--rx-font);
+    color: var(--rx-muted);
+    transition:
+      background 160ms ease,
+      color 160ms ease;
+  }
+  .rail.rx .rail-item:hover {
+    color: var(--rx-ink);
+    background: var(--rx-fill);
+  }
+  .rail.rx .rail-item.on {
+    color: #fff;
+  }
+  .rail.rx .rail-item.on:hover {
+    background: transparent;
+  }
+  .rx-tile {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+    background: var(--rx-fill);
+    box-shadow: 0 0 0 1px var(--rx-line) inset;
+    transition:
+      background 220ms ease,
+      box-shadow 220ms ease,
+      color 220ms ease;
+    --rx-icon-size: 17px;
+  }
+  .rail-item.on .rx-tile {
+    color: #fff;
+    background: var(--rx-accent);
+    box-shadow: 0 0 16px -2px var(--rx-accent-glow);
+    --rx-icon-fill: 1;
+  }
+
+  /* Page titles: an icon tile, the name, and where the page sits. */
+  .rx-h2 {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 4px 0 6px;
+  }
+  .rx-h2 h2 {
+    margin: 0;
+    font: 680 30px/1.1 var(--rx-font);
+    letter-spacing: -0.035em;
+    background: linear-gradient(180deg, #fff 30%, rgb(255 255 255 / 55%));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .rx-h2-icon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    color: #fff;
+    background:
+      radial-gradient(80% 80% at 30% 20%, rgb(255 255 255 / 30%), transparent 60%),
+      linear-gradient(140deg, var(--rx-accent), var(--rx-accent-3));
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 18%) inset,
+      0 10px 30px -8px var(--rx-accent-glow);
+    --rx-icon-size: 23px;
+    --rx-icon-fill: 1;
+  }
+  .rx-h2-n {
+    margin-left: auto;
+    font: 500 12px/1 var(--rx-mono);
+    letter-spacing: 0.08em;
+    color: var(--rx-faint);
+  }
+  .rx section :global(m3e-heading[level="3"]) {
+    margin-top: 10px;
+    font: 500 11.5px/1 var(--rx-mono);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--rx-faint);
+  }
+
+  /* Cards: glass, with a soft light under the pointer. */
+  .rx :global(m3e-card) {
+    --m3e-card-container-color: transparent;
+    --m3e-filled-card-container-color: transparent;
+    --m3e-card-shape: 22px;
+    --m3e-card-hover-state-layer-opacity: 0;
+    --m3e-divider-color: var(--rx-line);
+    border-radius: 22px;
+    background:
+      radial-gradient(520px circle at var(--mx, -999px) var(--my, -999px), color-mix(in oklab, var(--rx-accent) 9%, transparent), transparent 60%),
+      var(--rx-glass);
+    box-shadow:
+      0 0 0 1px var(--rx-line) inset,
+      0 24px 50px -32px rgb(0 0 0 / 90%);
+    backdrop-filter: var(--rx-blur);
+  }
+  .rx .row {
+    gap: 28px;
+    padding: 16px 10px;
+    border-radius: 14px;
+  }
+  .rx .text strong {
+    font: 600 15px/1.3 var(--rx-font);
+    letter-spacing: -0.01em;
+    color: var(--rx-ink);
+  }
+  .rx .text span,
+  .rx .group-head span,
+  .rx .group-hint {
+    font: 400 13px/1.5 var(--rx-font);
+    color: var(--rx-muted);
+  }
+  .rx .result:hover {
+    background: var(--rx-fill);
+  }
+  .rx .result :global(m3e-icon) {
+    color: var(--rx-accent-2);
+  }
+  .rx .none {
+    color: var(--rx-muted);
+  }
+  .rx :global([data-setting].flash) {
+    animation-name: rx-flash;
+  }
+  @keyframes rx-flash {
+    0%,
+    30% {
+      background: var(--rx-accent-soft);
+      box-shadow: 0 0 0 1px color-mix(in oklab, var(--rx-accent) 50%, transparent) inset;
+    }
+    100% {
+      background: transparent;
+    }
+  }
+  .rx-wait {
+    display: grid;
+    place-items: center;
+    height: 320px;
+  }
+  .rx .providers {
+    --m3e-expansion-panel-container-color: var(--rx-glass);
+    --m3e-expansion-panel-shape: 18px;
+    --m3e-expansion-panel-open-shape: 18px;
+    --m3e-divider-color: var(--rx-line);
+  }
+  .rx .rank {
+    font: 600 12px/1 var(--rx-mono);
+    color: #fff;
+    background: var(--rx-fill-2);
+    box-shadow: 0 0 0 1px var(--rx-line-2) inset;
+  }
+  .rx .slider {
+    --m3e-slider-active-track-color: var(--rx-accent);
+    --m3e-slider-inactive-track-color: var(--rx-fill-3);
+    --m3e-slider-handle-color: #fff;
+  }
+
+  /* Accent swatches: orbs of colour; the chosen one glows in a ring. */
+  .rx .swatches {
+    gap: 12px;
+  }
+  .orb {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    color: #fff;
+    background:
+      radial-gradient(70% 70% at 32% 26%, rgb(255 255 255 / 55%), transparent 55%),
+      var(--c);
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 18%) inset,
+      0 6px 16px -6px var(--c);
+    transition:
+      box-shadow 300ms ease,
+      scale 400ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    --rx-icon-size: 18px;
+  }
+  .rx .swatch:hover {
+    transform: none;
+  }
+  .rx .swatch:hover .orb {
+    scale: 1.12;
+  }
+  .rx .swatch[aria-checked="true"] .orb {
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 30%) inset,
+      0 0 0 3px #0a0a0f,
+      0 0 0 5px var(--c),
+      0 0 26px 2px var(--c);
+  }
+  .rx .swatch:focus-visible {
+    outline-color: var(--rx-accent-2);
+  }
+  @media (max-width: 1180px) {
+    .rx .layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .rail.rx {
+      padding: 6px;
+      border-radius: 18px;
+    }
+    .rail.rx .rail-item {
+      background: transparent;
+      padding: 0 12px 0 7px;
+    }
   }
 </style>

@@ -86,11 +86,20 @@ Split in three so each part gets the full treatment.
   bubbles and a glass composer with a beam while busy.
 - Browser preview: sample channels and matches.
 
-### 3.3: Settings, account and the edges
+### 3.3: Settings, account and the edges (done)
 
-- Settings, Social and account.
-- Dialogs and menus.
-- Onboarding, the splash and the sign-in gate.
+- Settings: a glass page rail with a sliding lit pill, page titles with an
+  icon tile, glass cards lit under the pointer, and accent colours as orbs.
+- Switches, choices, drop-downs and buttons that follow the interface
+  (`Toggle`, `Choice`, `Pick`, `Btn`), used across Settings, the account,
+  privacy, license and music panels. Reimagined's drop-down is a glass list,
+  never the browser's menu.
+- Material's dialogs, menus, snackbars and text fields go glass.
+- Onboarding: the steps down the left on a line of light, each step in a
+  glass panel over an aurora.
+- The sign-in gate: a glass card with a beam, the avatars orbiting.
+- The splash: aurora, a glowing progress ring and the dot-matrix loader.
+- Browser preview: `?show=onboarding` and `?show=gate`.
 
 ## Phase 4: Wrapped
 

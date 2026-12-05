@@ -8,6 +8,10 @@
   import { relaunch } from "@tauri-apps/plugin-process";
   import * as api from "../lib/api";
   import { markConfigReady } from "../lib/state.svelte";
+  import { ui } from "../lib/ui.svelte";
+  import Aurora from "../reimagined/kit/Aurora.svelte";
+  import Particles from "../reimagined/kit/Particles.svelte";
+  import DotMatrix from "../reimagined/kit/DotMatrix.svelte";
 
   let { ondone }: { ondone: () => void } = $props();
 
@@ -150,10 +154,17 @@
   });
 </script>
 
-<div class="splash" class:docked class:leaving data-tauri-drag-region>
+<div class="splash" class:docked class:leaving class:rx={ui.reimagined} data-tauri-drag-region>
   <div class="ambient" aria-hidden="true">
-    <m3e-shape class="blob a" name={shapeA}></m3e-shape>
-    <m3e-shape class="blob b" name={shapeB}></m3e-shape>
+    {#if ui.reimagined}
+      <div class="rx-sky" class:on={shown}>
+        <Aurora amplitude={1} speed={0.7} />
+        <Particles quantity={70} />
+      </div>
+    {:else}
+      <m3e-shape class="blob a" name={shapeA}></m3e-shape>
+      <m3e-shape class="blob b" name={shapeB}></m3e-shape>
+    {/if}
   </div>
 
   <div class="brand">
@@ -167,7 +178,11 @@
       <div class="text">
         {#key copy.title}
           <div class="line" in:fly={{ y: 18, duration: 520, easing: cubicOut }} out:fade={{ duration: 160 }}>
-            <m3e-heading variant="display" size="small" level={1}>{copy.title}</m3e-heading>
+            {#if ui.reimagined}
+              <h1 class="rx-title">{copy.title}</h1>
+            {:else}
+              <m3e-heading variant="display" size="small" level={1}>{copy.title}</m3e-heading>
+            {/if}
           </div>
         {/key}
         <!-- Animate when the step changes, not on every progress tick (the MB count updates in place). -->
@@ -177,7 +192,24 @@
       </div>
 
       <div class="indicator">
-        {#if step.kind === "downloading" || step.kind === "components"}
+        {#if ui.reimagined}
+          {@const pct = "percent" in step && !step.connecting ? step.percent : null}
+          {#if step.kind === "ready"}
+            <div class="ring visible" in:fade={{ duration: 250 }}>
+              <span class="rx-done"><span class="rx-icon">check</span></span>
+            </div>
+          {:else if pct !== null}
+            <div class="ring visible">
+              <svg class="rx-meter" viewBox="0 0 112 112" aria-hidden="true">
+                <circle cx="56" cy="56" r="48" class="track" />
+                <circle cx="56" cy="56" r="48" class="fill" pathLength="100" style:stroke-dashoffset={100 - pct} />
+              </svg>
+              <span class="rx-pct">{Math.round(pct)}<small>%</small></span>
+            </div>
+          {:else}
+            <div class="ring visible"><DotMatrix pattern="spiral" n={7} size={76} /></div>
+          {/if}
+        {:else if step.kind === "downloading" || step.kind === "components"}
           <div class="ring" class:visible={step.connecting}>
             <m3e-circular-progress-indicator variant="wavy" indeterminate></m3e-circular-progress-indicator>
           </div>
@@ -383,5 +415,80 @@
     bottom: 32px;
     transform: translateX(-50%);
     opacity: 0.85;
+  }
+  /* ── Reimagined ── */
+  .rx {
+    background: var(--rx-bg);
+    font-family: var(--rx-font);
+  }
+  .rx-sky {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 1600ms ease;
+  }
+  .rx-sky.on {
+    opacity: 1;
+  }
+  .rx-sky > :global(canvas) {
+    position: absolute;
+    inset: 0;
+  }
+  .rx.leaving .rx-sky {
+    opacity: 0;
+  }
+  .rx-title {
+    margin: 0;
+    font: 700 46px/1.05 var(--rx-font);
+    letter-spacing: -0.045em;
+    color: #fff;
+    mask-image: linear-gradient(180deg, #000 40%, rgb(0 0 0 / 55%));
+  }
+  .rx .detail {
+    font: 400 13px/1.5 var(--rx-mono);
+    color: var(--rx-muted);
+  }
+  .rx-meter {
+    position: absolute;
+    inset: 0;
+    rotate: -90deg;
+    overflow: visible;
+  }
+  .rx-meter circle {
+    fill: none;
+    stroke-width: 5;
+  }
+  .rx-meter .track {
+    stroke: var(--rx-line-2);
+  }
+  .rx-meter .fill {
+    stroke: var(--rx-accent-2);
+    stroke-linecap: round;
+    stroke-dasharray: 100;
+    filter: drop-shadow(0 0 8px var(--rx-accent-glow));
+    transition: stroke-dashoffset 300ms ease;
+  }
+  .rx-pct {
+    font: 600 24px/1 var(--rx-mono);
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+    color: #fff;
+  }
+  .rx-pct small {
+    font-size: 13px;
+    color: var(--rx-muted);
+  }
+  .rx-done {
+    display: grid;
+    place-items: center;
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    color: #fff;
+    background: linear-gradient(140deg, var(--rx-accent), var(--rx-accent-3));
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 22%) inset,
+      0 0 50px -6px var(--rx-accent-glow);
+    --rx-icon-size: 44px;
   }
 </style>

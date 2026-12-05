@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Btn from "./Btn.svelte";
   import { M3eSnackbar } from "@m3e/web/snackbar";
   import { personalize, type ActivityKind } from "../lib/ani/personalize.svelte";
   import { kindLabel } from "../lib/state.svelte";
@@ -104,10 +105,9 @@
     </section>
   </div>
   <div slot="actions" class="actions">
-    <m3e-button variant="text" disabled={!personalize.events.length && !personalize.notes.length} onclick={clearAll}>
-      Clear everything
-    </m3e-button>
-    <m3e-button variant="filled" onclick={() => dialog.hide()}>Done</m3e-button>
+    <Btn variant="text" disabled={!personalize.events.length && !personalize.notes.length} onclick={clearAll}>
+      Clear everything</Btn>
+    <Btn variant="filled" onclick={() => dialog.hide()}>Done</Btn>
   </div>
 </m3e-dialog>
 

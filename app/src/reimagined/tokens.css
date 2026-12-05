@@ -293,3 +293,62 @@
       calc(-1 * var(--rx-dmx-g)) calc(0 * var(--rx-dmx-g)) 0 0 var(--rx-dmx-c);
   }
 }
+
+/* ── Material pieces that remain under Reimagined: dialogs, menus, snackbars,
+   text fields and lists, made glass to match. ── */
+:root[data-ui="reimagined"] m3e-dialog {
+  --m3e-dialog-container-color: rgb(16 16 23 / 94%);
+  --m3e-dialog-header-container-color: transparent;
+  --m3e-dialog-shape: 26px;
+  --m3e-dialog-scrim-color: #000;
+  --m3e-dialog-scrim-opacity: 0.62;
+  --m3e-dialog-header-font-size: 22px;
+  --m3e-dialog-header-font-weight: 680;
+  --m3e-dialog-header-tracking: -0.02em;
+  --m3e-dialog-content-color: var(--rx-muted);
+  --m3e-dialog-color: var(--rx-ink);
+}
+:root[data-ui="reimagined"] m3e-menu {
+  --m3e-menu-container-color: rgb(16 16 23 / 88%);
+  --m3e-menu-container-shape: 16px;
+  --m3e-menu-container-padding-block: 6px;
+  --m3e-menu-container-padding-inline: 6px;
+  --m3e-menu-item-container-hover-color: var(--rx-fill-2);
+  --m3e-menu-item-container-focus-color: var(--rx-fill-2);
+  --m3e-menu-item-color: var(--rx-ink);
+  --m3e-menu-item-first-child-shape: 10px;
+  --m3e-menu-item-last-child-shape: 10px;
+  --m3e-menu-active-container-shape: 10px;
+  --m3e-menu-item-label-text-font-weight: 500;
+  border-radius: 16px;
+  box-shadow:
+    0 0 0 1px var(--rx-line-2) inset,
+    0 24px 60px -18px rgb(0 0 0 / 90%),
+    0 0 40px -20px var(--rx-accent-glow);
+  backdrop-filter: blur(24px) saturate(1.4);
+}
+:root[data-ui="reimagined"] m3e-snackbar {
+  --m3e-snackbar-container-color: rgb(20 20 28 / 92%);
+  --m3e-snackbar-container-shape: 16px;
+  --m3e-snackbar-supporting-text-color: var(--rx-ink);
+  --m3e-snackbar-action-text-color: var(--rx-accent-2);
+  --m3e-snackbar-close-icon-color: var(--rx-muted);
+}
+:root[data-ui="reimagined"] m3e-form-field {
+  --m3e-form-field-container-shape: 13px;
+  --m3e-form-field-container-color: var(--rx-fill);
+  --m3e-form-field-hover-container-color: var(--rx-fill-2);
+  --m3e-form-field-outline-color: var(--rx-line-2);
+  --m3e-form-field-focused-outline-color: var(--rx-accent);
+  --m3e-form-field-focused-color: var(--rx-accent-2);
+  --m3e-form-field-color: var(--rx-ink);
+  --m3e-form-field-subscript-color: var(--rx-faint);
+  --m3e-form-field-invalid-color: var(--rx-danger);
+}
+:root[data-ui="reimagined"] m3e-option {
+  --m3e-option-container-hover-color: var(--rx-fill-2);
+  --m3e-option-container-focus-color: var(--rx-fill-2);
+}
+:root[data-ui="reimagined"] m3e-divider {
+  --m3e-divider-color: var(--rx-line);
+}

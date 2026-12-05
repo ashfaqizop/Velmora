@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Btn from "./Btn.svelte";
   import { open } from "@tauri-apps/plugin-dialog";
   import { M3eSnackbar } from "@m3e/web/snackbar";
   import * as api from "../lib/api";
@@ -41,11 +42,9 @@
   <span class="on-shape icon"><m3e-icon name="folder"></m3e-icon></span>
   <span class="path" title={folder}>{folder || "…"}</span>
   {#if folder && fallback && folder !== fallback}
-    <m3e-button variant="text" size="small" disabled={busy} onclick={() => apply(null)}>Use default</m3e-button>
+    <Btn variant="text" size="small" disabled={busy} onclick={() => apply(null)}>Use default</Btn>
   {/if}
-  <m3e-button variant="tonal" size="small" disabled={busy} onclick={change}>
-    <m3e-icon slot="icon" name="drive_folder_upload"></m3e-icon>Change
-  </m3e-button>
+  <Btn variant="tonal" icon="drive_folder_upload" size="small" disabled={busy} onclick={change}>Change</Btn>
 </div>
 
 <style>

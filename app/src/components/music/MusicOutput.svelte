@@ -1,5 +1,7 @@
 <script lang="ts">
   // Settings → Music → Sound: where music plays, and exclusive mode.
+  import Btn from "../Btn.svelte";
+  import Toggle from "../Toggle.svelte";
   import { onMount } from "svelte";
   import { M3eSnackbar } from "@m3e/web/snackbar";
   import { musicPlayer, type AudioDevice } from "../../lib/music/player.svelte";
@@ -67,14 +69,14 @@
         Music takes the device to itself and skips the Windows mixer. Other apps go silent while it plays. Movies and shows always share the device.
       </span>
     </div>
-    <m3e-switch checked={musicPlayer.prefs.exclusive} onchange={(e: Event) => musicPlayer.setPrefs({ exclusive: checked(e) })}></m3e-switch>
+    <Toggle checked={musicPlayer.prefs.exclusive} onchange={(v) => musicPlayer.setPrefs({ exclusive: v })} />
   </label>
   {#if musicPlayer.prefs.exclusive}
     <div class="row note">
       <div class="text">
         <span>For bit-perfect output, nothing may change the sound: EQ, normalization, Sound options, speed or a volume under 100%.</span>
       </div>
-      <m3e-button variant="tonal" onclick={bitPerfect}><m3e-icon slot="icon" name="graphic_eq"></m3e-icon>Make it bit-perfect</m3e-button>
+      <Btn variant="tonal" icon="graphic_eq" onclick={bitPerfect}>Make it bit-perfect</Btn>
     </div>
   {/if}
   {/if}

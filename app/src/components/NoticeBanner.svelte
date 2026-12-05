@@ -1,6 +1,7 @@
 <script lang="ts">
   // An announcement from the admin site, at the top of the page. Maintenance
   // messages can't be closed; the others can, once per version.
+  import Btn from "./Btn.svelte";
   import { onMount } from "svelte";
   import { fly } from "svelte/transition";
   import * as api from "../lib/api";
@@ -22,7 +23,7 @@
         {#if n.body}<span>{n.body}</span>{/if}
       </div>
       {#if n.link_url}
-        <m3e-button variant="tonal" size="small" onclick={() => api.openExternal(n.link_url)}>{n.link_label || "Learn more"}</m3e-button>
+        <Btn variant="tonal" size="small" onclick={() => api.openExternal(n.link_url)}>{n.link_label || "Learn more"}</Btn>
       {/if}
       {#if n.kind !== "maintenance"}
         <m3e-icon-button aria-label="Close" onclick={() => notices.dismiss(n)}><m3e-icon name="close"></m3e-icon></m3e-icon-button>

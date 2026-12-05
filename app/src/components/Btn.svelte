@@ -13,6 +13,8 @@
     filled = false,
     disabled = false,
     size,
+    danger = false,
+    class: cls = "",
     onclick,
   }: {
     children?: Snippet;
@@ -22,7 +24,10 @@
     /** A filled icon in Material. */
     filled?: boolean;
     disabled?: boolean;
-    size?: "small";
+    size?: "small" | "medium";
+    /** Destructive (red) in Reimagined. */
+    danger?: boolean;
+    class?: string;
     onclick?: (e: MouseEvent) => void;
   } = $props();
 
@@ -30,9 +35,9 @@
 </script>
 
 {#if ui.reimagined}
-  <Button variant={RX[variant]} {icon} {disabled} size={size === "small" ? "sm" : "md"} {onclick}>{@render children?.()}</Button>
+  <Button variant={danger ? "danger" : RX[variant]} class={cls} {icon} {disabled} size={size === "small" ? "sm" : "md"} {onclick}>{@render children?.()}</Button>
 {:else}
-  <m3e-button {variant} {disabled} size={size ?? undefined} {onclick}>
+  <m3e-button class="{cls} {danger ? 'danger' : ''}" {variant} {disabled} size={size ?? undefined} {onclick}>
     {#if icon}<m3e-icon slot="icon" name={icon} {filled}></m3e-icon>{/if}{@render children?.()}
   </m3e-button>
 {/if}

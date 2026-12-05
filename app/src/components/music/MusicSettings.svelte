@@ -1,6 +1,7 @@
 <script lang="ts">
   // Settings → Music: the YouTube Music account and the yt-dlp copy that
   // plays the songs.
+  import Btn from "../Btn.svelte";
   import { onMount } from "svelte";
   import { M3eSnackbar } from "@m3e/web/snackbar";
   import * as api from "../../lib/api";
@@ -54,7 +55,7 @@
         <strong>{musicSession.account?.name ?? "Signed in"}</strong>
         <span>{musicSession.account?.handle ?? "YouTube Music"} · Only Music uses this account.</span>
       </div>
-      <m3e-button variant="text" onclick={signOut}>{confirmOut ? "Click again to sign out" : "Sign out"}</m3e-button>
+      <Btn variant="text" onclick={signOut}>{confirmOut ? "Click again to sign out" : "Sign out"}</Btn>
     {:else}
       <div class="text">
         <strong>YouTube Music</strong>
@@ -64,9 +65,7 @@
             : "Sign in with Google to use Music. You sign in on Google's own page."}
         </span>
       </div>
-      <m3e-button variant="tonal" disabled={musicSession.signingIn} onclick={() => musicSession.signIn()}>
-        <m3e-icon slot="icon" name="login"></m3e-icon>Sign in
-      </m3e-button>
+      <Btn variant="tonal" icon="login" disabled={musicSession.signingIn} onclick={() => musicSession.signIn()}>Sign in</Btn>
     {/if}
   </div>
   <m3e-divider></m3e-divider>
@@ -78,9 +77,7 @@
         {:else}Downloads on the first song you play (about 18 MB).{/if}
       </span>
     </div>
-    <m3e-button variant="tonal" disabled={updating} onclick={update}>
-      <m3e-icon slot="icon" name="update"></m3e-icon>{updating ? "Updating…" : ytdlp?.installed ? "Update now" : "Install now"}
-    </m3e-button>
+    <Btn variant="tonal" icon="update" disabled={updating} onclick={update}>{updating ? "Updating…" : ytdlp?.installed ? "Update now" : "Install now"}</Btn>
   </div>
 </div>
 

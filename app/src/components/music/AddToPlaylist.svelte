@@ -1,5 +1,6 @@
 <script lang="ts">
   // Add songs to one of your YouTube Music playlists, or to a new one.
+  import Btn from "../Btn.svelte";
   import { M3eSnackbar } from "@m3e/web/snackbar";
   import * as api from "../../lib/api";
   import Art from "./Art.svelte";
@@ -63,7 +64,7 @@
         <label slot="label" for="new-playlist">New playlist</label>
         <input id="new-playlist" bind:value={creating} onkeydown={(e) => e.key === "Enter" && create()} />
       </m3e-form-field>
-      <m3e-button variant="filled" disabled={!creating.trim() || busy} onclick={create}>Create</m3e-button>
+      <Btn variant="filled" disabled={!creating.trim() || busy} onclick={create}>Create</Btn>
     </div>
     <div class="list">
       {#each musicUi.playlists as p (p.id)}
@@ -93,7 +94,7 @@
     align-items: flex-start;
     gap: 10px;
   }
-  .new m3e-button {
+  .new > :global(:not(.field)) {
     margin-top: 8px;
   }
   .field {

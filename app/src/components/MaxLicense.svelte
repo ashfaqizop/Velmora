@@ -1,6 +1,7 @@
 <script lang="ts">
   // Settings → License. Public is the full app with a few quiet ads; a Max
   // key turns them off on this PC. The checks run in Rust (license.rs).
+  import Btn from "./Btn.svelte";
   import { M3eSnackbar } from "@m3e/web/snackbar";
   import * as api from "../lib/api";
   import { license } from "../lib/license.svelte";
@@ -116,11 +117,10 @@
         <span>No ads on this PC. Key {s.id}{until ? `, checked until ${until}` : ""}.</span>
       </div>
       {#if !changing}
-        <m3e-button variant="text" disabled={busy} onclick={() => (changing = true)}>Change key</m3e-button>
+        <Btn variant="text" disabled={busy} onclick={() => (changing = true)}>Change key</Btn>
       {/if}
-      <m3e-button variant="text" disabled={busy} onclick={remove}>
-        {confirmRemove ? "Click again to remove" : "Remove from this PC"}
-      </m3e-button>
+      <Btn variant="text" disabled={busy} onclick={remove}>
+        {confirmRemove ? "Click again to remove" : "Remove from this PC"}</Btn>
     </div>
     {#if changing}{@render entry()}{/if}
     {@render accountLine()}
@@ -136,11 +136,10 @@
         <span>{p.text}</span>
       </div>
       {#if s.state === "expired" || s.state === "pending"}
-        <m3e-button variant="tonal" disabled={busy} onclick={retry}>Try again</m3e-button>
+        <Btn variant="tonal" disabled={busy} onclick={retry}>Try again</Btn>
       {/if}
-      <m3e-button variant="text" disabled={busy} onclick={remove}>
-        {confirmRemove ? "Click again to remove" : "Remove key"}
-      </m3e-button>
+      <Btn variant="text" disabled={busy} onclick={remove}>
+        {confirmRemove ? "Click again to remove" : "Remove key"}</Btn>
     </div>
   {:else}
     <div class="state">
@@ -165,23 +164,23 @@
         <m3e-icon name="person"></m3e-icon>
         Sign in to keep Max with your account, so it follows you to a new PC.
       </span>
-      <m3e-button variant="text" disabled={account.status === "signing-in"} onclick={() => account.signIn()}>Sign in</m3e-button>
+      <Btn variant="text" disabled={account.status === "signing-in"} onclick={() => account.signIn()}>Sign in</Btn>
     {:else if license.max}
       <span class="note">
         <m3e-icon name="link"></m3e-icon>
         {license.linked ? "Linked to your Velmora account. Sign in on a new PC and Max comes with you." : "Not linked to your account yet."}
       </span>
       {#if license.linked}
-        <m3e-button variant="text" disabled={busy} onclick={unlink}>Unlink</m3e-button>
+        <Btn variant="text" disabled={busy} onclick={unlink}>Unlink</Btn>
       {:else}
-        <m3e-button variant="tonal" disabled={busy || license.syncing} onclick={linkNow}>Link to my account</m3e-button>
+        <Btn variant="tonal" disabled={busy || license.syncing} onclick={linkNow}>Link to my account</Btn>
       {/if}
     {:else}
       <span class="note">
         <m3e-icon name="link"></m3e-icon>
         Already have Max on your account? Bring it to this PC. If it's on another PC, it moves here.
       </span>
-      <m3e-button variant="tonal" disabled={busy || license.syncing} onclick={restoreNow}>Restore from my account</m3e-button>
+      <Btn variant="tonal" disabled={busy || license.syncing} onclick={restoreNow}>Restore from my account</Btn>
     {/if}
   </div>
   {#if license.accountProblem}<p class="problem" role="alert">{license.accountProblem}</p>{/if}
@@ -205,11 +204,10 @@
         </span>
         <span slot="error">{error}</span>
       </m3e-form-field>
-      <m3e-button variant="filled" disabled={busy || !draft.trim()} onclick={activate}>
-        {busy ? "Activating…" : "Activate"}
-      </m3e-button>
+      <Btn variant="filled" disabled={busy || !draft.trim()} onclick={activate}>
+        {busy ? "Activating…" : "Activate"}</Btn>
       {#if changing}
-        <m3e-button variant="text" onclick={() => ((changing = false), (error = null), (draft = ""))}>Cancel</m3e-button>
+        <Btn variant="text" onclick={() => ((changing = false), (error = null), (draft = ""))}>Cancel</Btn>
       {/if}
     </div>
 {/snippet}
@@ -281,7 +279,7 @@
     align-items: flex-start;
     gap: 12px;
   }
-  .entry m3e-button {
+  .entry > :global(:not(.field)) {
     margin-top: 8px;
   }
   .field {

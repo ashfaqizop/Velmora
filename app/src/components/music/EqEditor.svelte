@@ -4,6 +4,8 @@
   // narrower or wider, double-click to flatten it. Arrow keys work on a
   // focused point. The curve is computed from the same RBJ biquads mpv's
   // filters use, so what you see is what you hear.
+  import Btn from "../Btn.svelte";
+  import Toggle from "../Toggle.svelte";
   import { M3eSnackbar } from "@m3e/web/snackbar";
   import { EQ_PRESETS, EQ_RANGE, eqPreamp, musicPlayer, type EqBand } from "../../lib/music/player.svelte";
 
@@ -219,10 +221,7 @@
       />
     </label>
     <label class="auto">
-      <m3e-switch
-        checked={eq.autoPreamp}
-        onchange={(e: Event) => musicPlayer.setPreamp(eq.preamp, (e.currentTarget as HTMLElement & { checked: boolean }).checked)}
-      ></m3e-switch>
+      <Toggle checked={eq.autoPreamp} onchange={(v) => musicPlayer.setPreamp(eq.preamp, v)} />
       <span>Prevent clipping</span>
     </label>
     <span class="grow"></span>
@@ -230,14 +229,12 @@
       <form class="name" onsubmit={(e) => (e.preventDefault(), save())}>
         <!-- svelte-ignore a11y_autofocus -->
         <input bind:value={name} placeholder="Name" maxlength="40" autofocus aria-label="Curve name" />
-        <m3e-button variant="filled" size="small" disabled={!name.trim()} onclick={save}>Save</m3e-button>
-        <m3e-button variant="text" size="small" onclick={() => (naming = false)}>Cancel</m3e-button>
+        <Btn variant="filled" size="small" disabled={!name.trim()} onclick={save}>Save</Btn>
+        <Btn variant="text" size="small" onclick={() => (naming = false)}>Cancel</Btn>
       </form>
     {:else}
-      <m3e-button variant="tonal" onclick={() => (naming = true)}>
-        <m3e-icon slot="icon" name="bookmark_add"></m3e-icon>Save curve
-      </m3e-button>
-      <m3e-button variant="text" disabled={eq.key === "flat"} onclick={() => musicPlayer.setEq("flat")}>Reset</m3e-button>
+      <Btn variant="tonal" icon="bookmark_add" onclick={() => (naming = true)}>Save curve</Btn>
+      <Btn variant="text" disabled={eq.key === "flat"} onclick={() => musicPlayer.setEq("flat")}>Reset</Btn>
     {/if}
   </div>
 </div>

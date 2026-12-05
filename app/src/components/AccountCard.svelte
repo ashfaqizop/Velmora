@@ -1,5 +1,7 @@
 <script lang="ts">
   // Settings > Velmora account: sign in, your profile, and your data.
+  import Btn from "./Btn.svelte";
+  import Toggle from "./Toggle.svelte";
   import { M3eSnackbar } from "@m3e/web/snackbar";
   import Avatar from "./Avatar.svelte";
   import NameStatus from "./NameStatus.svelte";
@@ -186,11 +188,9 @@
       {#if account.offline}<span class="small">You're offline. Velmora will reconnect your account on its own.</span>{/if}
     </div>
     {#if !editing}
-      <m3e-button variant="tonal" onclick={edit}><m3e-icon slot="icon" name="edit"></m3e-icon>Edit profile</m3e-button>
-      <m3e-button variant="text" onclick={() => openExternal(`https://social.getvelmora.dpdns.org/@${p.username}`).catch(() => {})}>
-        <m3e-icon slot="icon" name="open_in_new"></m3e-icon>View profile
-      </m3e-button>
-      <m3e-button variant="text" onclick={() => account.signOut()}>Sign out</m3e-button>
+      <Btn variant="tonal" icon="edit" onclick={edit}>Edit profile</Btn>
+      <Btn variant="text" icon="open_in_new" onclick={() => openExternal(`https://social.getvelmora.dpdns.org/@${p.username}`).catch(() => {})}>View profile</Btn>
+      <Btn variant="text" onclick={() => account.signOut()}>Sign out</Btn>
     {/if}
   </div>
 
@@ -250,9 +250,7 @@
           </div>
         {/each}
         {#if links.length < MAX_LINKS}
-          <m3e-button variant="text" onclick={() => links.push({ kind: "instagram", url: "" })}>
-            <m3e-icon slot="icon" name="add_link"></m3e-icon>Add a link
-          </m3e-button>
+          <Btn variant="text" icon="add_link" onclick={() => links.push({ kind: "instagram", url: "" })}>Add a link</Btn>
         {/if}
       </fieldset>
 
@@ -274,8 +272,8 @@
 
       {#if error}<p class="error" role="alert">{error}</p>{/if}
       <div class="buttons">
-        <m3e-button variant="text" disabled={busy} onclick={() => (editing = false)}>Cancel</m3e-button>
-        <m3e-button variant="filled" disabled={!canSave} onclick={save}>{busy ? "Saving…" : "Save"}</m3e-button>
+        <Btn variant="text" disabled={busy} onclick={() => (editing = false)}>Cancel</Btn>
+        <Btn variant="filled" disabled={!canSave} onclick={save}>{busy ? "Saving…" : "Save"}</Btn>
       </div>
     </div>
   {/if}
@@ -288,10 +286,8 @@
       <span>Keeps My List, watch progress and settings the same on every PC you sign in on. The download folder stays per PC.</span>
       <span class="small" class:error-text={sync.status === "error"}>{syncLine}</span>
     </div>
-    <m3e-button variant="text" disabled={!sync.enabled || sync.status === "syncing" || account.offline} onclick={() => sync.run(true)}>
-      <m3e-icon slot="icon" name="sync"></m3e-icon>Sync now
-    </m3e-button>
-    <m3e-switch checked={sync.enabled} aria-label="Sync my data" onchange={(e: Event) => sync.setEnabled((e.currentTarget as HTMLElement & { checked: boolean }).checked)}></m3e-switch>
+    <Btn variant="text" icon="sync" disabled={!sync.enabled || sync.status === "syncing" || account.offline} onclick={() => sync.run(true)}>Sync now</Btn>
+    <Toggle checked={sync.enabled} label="Sync my data" onchange={(v) => sync.setEnabled(v)} />
   </div>
 
   <m3e-divider></m3e-divider>
@@ -301,10 +297,9 @@
       <strong>Your data</strong>
       <span>Copy everything Velmora holds about you, or delete the account and all of it. Deleting can't be undone.</span>
     </div>
-    <m3e-button variant="outlined" onclick={copyData}>Copy my data</m3e-button>
-    <m3e-button variant="text" class="danger" disabled={busy} onclick={remove}>
-      {confirmDelete ? "Click again to delete" : "Delete my account"}
-    </m3e-button>
+    <Btn variant="outlined" onclick={copyData}>Copy my data</Btn>
+    <Btn variant="text" danger disabled={busy} onclick={remove}>
+      {confirmDelete ? "Click again to delete" : "Delete my account"}</Btn>
   </div>
 {:else}
   <div class="state">
@@ -316,9 +311,7 @@
         next updates.
       </span>
     </div>
-    <m3e-button variant="filled" disabled={account.status === "signing-in"} onclick={() => account.signIn()}>
-      <m3e-icon slot="icon" name="login"></m3e-icon>Sign in or sign up
-    </m3e-button>
+    <Btn variant="filled" icon="login" disabled={account.status === "signing-in"} onclick={() => account.signIn()}>Sign in or sign up</Btn>
   </div>
   {#if account.error}<p class="error" role="alert">{account.error}</p>{/if}
 {/if}
@@ -469,7 +462,7 @@
     font-size: 14px;
     color: var(--md-sys-color-error);
   }
-  .danger {
+  :global(m3e-button.danger) {
     --m3e-button-label-text-color: var(--md-sys-color-error);
   }
   m3e-divider {

@@ -1,6 +1,8 @@
 <script lang="ts">
   // Settings > Privacy: sharing what you watch on Velmora Social, and the
   // anonymous usage statistics (and exactly what they are).
+  import Btn from "./Btn.svelte";
+  import Toggle from "./Toggle.svelte";
   import { M3eSnackbar } from "@m3e/web/snackbar";
   import { analytics } from "../lib/analytics.svelte";
   import { account } from "../lib/account.svelte";
@@ -41,12 +43,7 @@
           titles are never shared. Turning this off hides what was shared and stops new posts.
         </span>
       </div>
-      <m3e-switch
-        checked={account.profile?.share_activity !== false}
-        disabled={sharingBusy || account.offline}
-        aria-label="Share what I watch on Velmora Social"
-        onchange={(e: Event) => setSharing(checked(e))}
-      ></m3e-switch>
+      <Toggle checked={account.profile?.share_activity !== false} disabled={sharingBusy || account.offline} label="Share what I watch on Velmora Social" onchange={(v) => setSharing(v)} />
     </label>
 
     <m3e-divider></m3e-divider>
@@ -60,7 +57,7 @@
         quality. It's what makes the "Popular on Velmora" row and the stats page possible. On by default; turn it off here any time.
       </span>
     </div>
-    <m3e-switch checked={analytics.enabled} aria-label="Share anonymous usage statistics" onchange={(e: Event) => toggle(checked(e))}></m3e-switch>
+    <Toggle checked={analytics.enabled} label="Share anonymous usage statistics" onchange={(v) => toggle(v)} />
   </label>
 
   <m3e-divider></m3e-divider>
@@ -74,7 +71,7 @@
         not found, with no ID and no account. Nothing is downloaded.
       </span>
     </div>
-    <m3e-switch checked={theatre.probing} aria-label="Help check Theatre screenings" onchange={(e: Event) => theatre.setProbing(checked(e))}></m3e-switch>
+    <Toggle checked={theatre.probing} label="Help check Theatre screenings" onchange={(v) => theatre.setProbing(v)} />
   </label>
 
   <m3e-divider></m3e-divider>
@@ -102,12 +99,10 @@
 
   <div class="peek">
     {#if preview === null}
-      <m3e-button variant="tonal" disabled={!analytics.enabled} onclick={() => (preview = analytics.preview())}>
-        <m3e-icon slot="icon" name="visibility"></m3e-icon>Show what would be sent
-      </m3e-button>
+      <Btn variant="tonal" icon="visibility" disabled={!analytics.enabled} onclick={() => (preview = analytics.preview())}>Show what would be sent</Btn>
     {:else}
       <pre>{preview}</pre>
-      <m3e-button variant="text" onclick={() => (preview = null)}>Hide</m3e-button>
+      <Btn variant="text" onclick={() => (preview = null)}>Hide</Btn>
     {/if}
   </div>
 </div>

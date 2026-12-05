@@ -1,6 +1,7 @@
 <script lang="ts">
   // Settings → Music → Storage and history: what Music keeps on this PC, and
   // buttons to clear it. Downloads are separate and stay.
+  import Btn from "../Btn.svelte";
   import { onMount } from "svelte";
   import { M3eSnackbar } from "@m3e/web/snackbar";
   import * as api from "../../lib/api";
@@ -57,9 +58,7 @@
         {#if info}{info.cachePages} page{info.cachePages === 1 ? "" : "s"}, {size(info.cacheBytes)}.{/if}
       </span>
     </div>
-    <m3e-button variant="tonal" disabled={busy !== null || !info?.cachePages} onclick={() => clear("cache")}>
-      <m3e-icon slot="icon" name="delete_sweep"></m3e-icon>{busy === "cache" ? "Clearing…" : "Clear"}
-    </m3e-button>
+    <Btn variant="tonal" icon="delete_sweep" disabled={busy !== null || !info?.cachePages} onclick={() => clear("cache")}>{busy === "cache" ? "Clearing…" : "Clear"}</Btn>
   </div>
   <m3e-divider></m3e-divider>
   <div class="row" data-setting="music-saved">
@@ -70,9 +69,7 @@
         {#if saved}{saved.songs} song{saved.songs === 1 ? "" : "s"}, {size(saved.bytes)}.{/if}
       </span>
     </div>
-    <m3e-button variant="tonal" disabled={busy !== null || !saved?.songs} onclick={() => clear("songs")}>
-      <m3e-icon slot="icon" name="delete_sweep"></m3e-icon>{busy === "songs" ? "Clearing…" : "Clear"}
-    </m3e-button>
+    <Btn variant="tonal" icon="delete_sweep" disabled={busy !== null || !saved?.songs} onclick={() => clear("songs")}>{busy === "songs" ? "Clearing…" : "Clear"}</Btn>
   </div>
   <m3e-divider></m3e-divider>
   <div class="row" data-setting="music-history">
@@ -83,9 +80,7 @@
         {#if info}{info.searches} search{info.searches === 1 ? "" : "es"}, {info.plays} play{info.plays === 1 ? "" : "s"}.{/if}
       </span>
     </div>
-    <m3e-button variant="tonal" disabled={busy !== null || !(info?.searches || info?.plays)} onclick={() => clear("history")}>
-      <m3e-icon slot="icon" name="history_toggle_off"></m3e-icon>{busy === "history" ? "Clearing…" : "Clear"}
-    </m3e-button>
+    <Btn variant="tonal" icon="history_toggle_off" disabled={busy !== null || !(info?.searches || info?.plays)} onclick={() => clear("history")}>{busy === "history" ? "Clearing…" : "Clear"}</Btn>
   </div>
   <m3e-divider></m3e-divider>
   <div class="row">

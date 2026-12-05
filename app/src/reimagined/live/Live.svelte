@@ -11,6 +11,7 @@
   import type { Facet, TvChannel } from "../../lib/types";
   import Heading from "../content/Heading.svelte";
   import Button from "../kit/Button.svelte";
+  import Select from "../kit/Select.svelte";
   import DotMatrix from "../kit/DotMatrix.svelte";
   import NumberTicker from "../kit/NumberTicker.svelte";
   import BlurFade from "../kit/BlurFade.svelte";
@@ -95,14 +96,15 @@
       <input type="search" placeholder="Search channels" autocomplete="off" spellcheck="false" bind:value={text} />
       {#if loading && !favoritesOnly}<DotMatrix pattern="radar" size={14} glow={false} />{/if}
     </label>
-    <label class="country">
-      <span class="rx-icon">public</span>
-      <select bind:value={country} aria-label="Country">
-        <option value="">All countries</option>
-        {#each countries as c (c.id)}<option value={c.id}>{c.name} ({c.count})</option>{/each}
-      </select>
-      <span class="rx-icon caret">expand_more</span>
-    </label>
+    <div class="country">
+      <Select
+        label="Country"
+        icon="public"
+        value={country}
+        options={[["", "All countries"], ...countries.map((c) => [c.id, `${c.name} (${c.count})`] as [string, string])]}
+        onchange={(v) => (country = v)}
+      />
+    </div>
   </div>
 
   <div class="chips" role="group" aria-label="Categories">
@@ -177,8 +179,7 @@
     flex-wrap: wrap;
     gap: 10px;
   }
-  .search,
-  .country {
+  .search {
     position: relative;
     display: flex;
     align-items: center;
@@ -195,8 +196,7 @@
     transition: box-shadow 200ms ease;
     --rx-icon-size: 20px;
   }
-  .search:focus-within,
-  .country:focus-within {
+  .search:focus-within {
     box-shadow:
       0 0 0 1px color-mix(in oklab, var(--rx-accent) 60%, transparent) inset,
       0 0 0 4px var(--rx-accent-soft);
@@ -206,9 +206,21 @@
   }
   .country {
     flex: 0 1 280px;
+    min-width: 0;
   }
-  input,
-  select {
+  .country :global(.field) {
+    width: 100%;
+    height: 48px;
+    padding: 0 12px 0 16px;
+    border-radius: 16px;
+    background: var(--rx-glass);
+    box-shadow:
+      0 0 0 1px var(--rx-line) inset,
+      0 12px 30px -20px rgb(0 0 0 / 90%);
+    backdrop-filter: var(--rx-blur);
+    --rx-icon-size: 20px;
+  }
+  input {
     all: unset;
     flex: 1;
     min-width: 0;
@@ -217,16 +229,6 @@
   }
   input::placeholder {
     color: var(--rx-faint);
-  }
-  select {
-    cursor: pointer;
-  }
-  select option {
-    background: #121219;
-    color: var(--rx-ink);
-  }
-  .caret {
-    pointer-events: none;
   }
   .chips {
     display: flex;
