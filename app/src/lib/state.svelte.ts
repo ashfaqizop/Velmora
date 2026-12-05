@@ -46,6 +46,8 @@ export type Route =
   | { name: "music-feed"; browseId: string; params?: string | null; title: string }
   /** A list Ani showed, opened in full from "See all". */
   | { name: "list"; title: string; items: TitleSummary[] }
+  /** Wrapped (music) and That's a Wrap (watching), full screen. */
+  | { name: "wrapped"; side?: "music" | "watch" }
   | {
       name: "player";
       title: TitleSummary;

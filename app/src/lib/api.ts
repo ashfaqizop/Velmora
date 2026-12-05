@@ -383,3 +383,31 @@ export const musicPrecache = (videoId: string, quality: "low" | "normal" | "high
   invoke<string | null>("music_precache", { videoId, quality, capMb });
 export const musicPrecacheSize = () => invoke<{ songs: number; bytes: number }>("music_precache_size");
 export const musicPrecacheClear = () => invoke<void>("music_precache_clear");
+
+// Wrapped's log (wrapped.rs): watch sittings and song plays, synced to the account.
+export type WrappedKind = "watch" | "music";
+export interface WrappedEvent<D = Record<string, unknown>> {
+  id: string;
+  kind: WrappedKind;
+  /** Start and end, ms since the epoch. */
+  at: number;
+  end: number;
+  /** Seconds actually watched or heard. */
+  secs: number;
+  data: D;
+}
+export const wrappedLog = (events: WrappedEvent[]) => invoke<void>("wrapped_log", { events });
+export const wrappedMerge = (events: WrappedEvent[]) => invoke<void>("wrapped_merge", { events });
+/** Every event of `kind` that ended in [from, to). */
+export const wrappedEvents = <D = Record<string, unknown>>(kind: WrappedKind, from: number, to: number) =>
+  invoke<WrappedEvent<D>[]>("wrapped_events", { kind, from, to });
+export const wrappedFirst = (kind: WrappedKind) => invoke<number | null>("wrapped_first", { kind });
+export const wrappedDirty = (limit: number) => invoke<(WrappedEvent & { rev: number })[]>("wrapped_dirty", { limit });
+export const wrappedSettle = (sent: [string, number][]) => invoke<void>("wrapped_settle", { sent });
+/** Drop events of `kind` (or both) that ended before `before` (or all of them). */
+export const wrappedClear = (kind: WrappedKind | null, before: number | null) => invoke<void>("wrapped_clear", { kind, before });
+export const wrappedMetaGet = (key: string) => invoke<string | null>("wrapped_meta_get", { key });
+export const wrappedMetaSet = (key: string, value: string) => invoke<void>("wrapped_meta_set", { key, value });
+export const wrappedStoryPut = (id: string, data: unknown) => invoke<void>("wrapped_story_put", { id, data });
+export const wrappedStoryGet = <T>(id: string) => invoke<T | null>("wrapped_story_get", { id });
+export const wrappedStoryList = () => invoke<{ id: string; created: number }[]>("wrapped_story_list");

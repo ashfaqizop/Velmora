@@ -516,7 +516,7 @@
   function saveProgress() {
     if (live || phase !== "playing" || duration <= 0) return;
     library.saveProgress(title, target, time, duration);
-    watchLog.tick(title, target, time, duration, detail, !!file);
+    watchLog.tick(title, target, time, duration, detail, !!file, !!theatre);
     if (!counted && time >= 60 && source) {
       counted = true;
       analytics.watched(title, source, playerEngine.builtin || playerEngine.mpvDown ? "builtin" : "mpv");

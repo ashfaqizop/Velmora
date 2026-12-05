@@ -197,6 +197,7 @@
           <hr />
           <button role="menuitem" onclick={() => choose(() => nav.go({ name: "mylist" }))}><span class="rx-icon">bookmarks</span>My List</button>
           <button role="menuitem" onclick={() => choose(() => nav.go({ name: "downloads" }))}><span class="rx-icon">download</span>Downloads</button>
+          <button role="menuitem" onclick={() => choose(() => nav.go({ name: "wrapped" }))}><span class="rx-icon">auto_awesome</span>Wrapped</button>
           <button role="menuitem" onclick={() => choose(() => nav.go({ name: "settings" }))}><span class="rx-icon">settings</span>Settings</button>
           <hr />
           <button role="menuitem" onclick={() => choose(onabout)}><span class="rx-icon">info</span>About Velmora</button>

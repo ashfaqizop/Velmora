@@ -19,6 +19,7 @@ mod stream;
 mod sync;
 mod webplay;
 mod webvideo;
+mod wrapped;
 
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -146,6 +147,11 @@ pub fn run() {
             // YouTube Music: restore the saved session (Music needs sign-in; nothing else does).
             let music_store = music::setup(app.handle(), &state, &paths.app_local_data_dir()?);
             app.manage(musicdb::MusicDb::open(&paths.app_local_data_dir()?.join("music")));
+            // After Music's database: Wrapped copies its play history in once.
+            app.manage(wrapped::WrappedDb::open(
+                &paths.app_local_data_dir()?.join("wrapped"),
+                &paths.app_local_data_dir()?.join("music"),
+            ));
             app.manage(musiccache::MusicCache::new(paths.app_local_data_dir()?.join("music").join("cache")));
             app.manage(musicdl::MusicExports::new());
             app.manage(state);
@@ -294,6 +300,18 @@ pub fn run() {
             musicdb::music_search_add,
             musicdb::music_search_remove,
             musicdb::music_play_log,
+            wrapped::wrapped_log,
+            wrapped::wrapped_merge,
+            wrapped::wrapped_events,
+            wrapped::wrapped_first,
+            wrapped::wrapped_dirty,
+            wrapped::wrapped_settle,
+            wrapped::wrapped_clear,
+            wrapped::wrapped_meta_get,
+            wrapped::wrapped_meta_set,
+            wrapped::wrapped_story_put,
+            wrapped::wrapped_story_get,
+            wrapped::wrapped_story_list,
             musicdb::music_personal,
             musicdb::music_queue_save,
             musicdb::music_queue_load,

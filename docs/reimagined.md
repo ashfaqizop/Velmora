@@ -113,7 +113,7 @@ Each comes in four periods: weekly, monthly, yearly and all time. Phase 4 also
 adds a music cache you can play offline, and makes movie downloads look like
 the rest of the app.
 
-### 4.1: Stats and sync
+### 4.1: Stats and sync (done)
 
 - Both logs feed one stats engine:
   - Music Wrapped reads Music's play log.
@@ -140,7 +140,7 @@ the rest of the app.
   nothing played shows "This week was quiet".
 - A Windows notification says when a new Wrapped is ready.
 
-### 4.2: The Wrapped space
+### 4.2: The Wrapped space (done)
 
 - Opening Wrapped fades the whole window into its own page, with no nav bar or
   Dock.

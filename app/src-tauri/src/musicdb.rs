@@ -217,10 +217,29 @@ pub async fn music_search_remove(db: State<'_, MusicDb>, query: Option<String>) 
 
 /// Log a song that was listened to. `item` is the MusicItem as the page has it.
 #[tauri::command]
-pub async fn music_play_log(db: State<'_, MusicDb>, item: Value, seconds: u32) -> Result<(), String> {
+pub async fn music_play_log(
+    db: State<'_, MusicDb>,
+    wrapped: State<'_, crate::wrapped::WrappedDb>,
+    item: Value,
+    seconds: u32,
+) -> Result<(), String> {
     let Some(id) = item.get("id").and_then(Value::as_str).map(str::to_string) else { return Ok(()) };
     if seconds == 0 || id.is_empty() {
         return Ok(());
+    }
+    // Wrapped keeps its own copy of every play, synced to the account.
+    let end = now() * 1000;
+    let start = end - i64::from(seconds.min(86_400)) * 1000;
+    let event = crate::wrapped::Event {
+        id: format!("m:{start}:{id}"),
+        kind: "music".into(),
+        at: start,
+        end,
+        secs: i64::from(seconds.min(86_400)),
+        data: crate::wrapped::slim_song(&item),
+    };
+    if let Err(e) = wrapped.log(vec![event]) {
+        tracing::warn!("couldn't add the play to Wrapped: {e}");
     }
     let text = serde_json::to_string(&item).map_err(|e| e.to_string())?;
     db.with(|c| {

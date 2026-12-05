@@ -15,6 +15,7 @@ import { motion } from "./motion.svelte";
 import { keyOf, library, settings } from "./state.svelte";
 import { chunk, cleanSettings, dirtyEntries, pickPrefs, pruneTombstones, settle, type Meta, type MetaMap, type SyncedSettings } from "./syncmerge";
 import type { HistoryEntry, Preferences, TitleSummary } from "./types";
+import { wrappedSync } from "./wrapped/sync";
 
 const STORE = "velmora.sync";
 const ON = "velmora.sync.on";
@@ -142,6 +143,8 @@ class Sync {
       await this.pullSettings(uid);
       this.adoptLocal();
       await this.pushAll();
+      // Wrapped's log rides along; its trouble never fails the rest.
+      await wrappedSync.run(uid).catch((e) => console.warn("sync: Wrapped log", e));
       pruneTombstones(this.store.list);
       pruneTombstones(this.store.progress);
       this.lastSync = Date.now();
