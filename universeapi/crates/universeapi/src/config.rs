@@ -172,7 +172,8 @@ impl Default for Registry {
             ],
         );
         m(FourKHdHub, &["https://4khdhub.one"]);
-        m(MovieLinkBd, &["https://movielinkbd.one", "https://zgspwt.movielinkbd.de"]);
+        // The hub names the content host, which moves every few hours.
+        m(MovieLinkBd, &["https://movielinkbd.one"]);
         m(Dramachi, &["https://api.nodeobjects.com"]);
         m(AnimeSama, &["https://anime-sama.pw"]);
         m(FrenchStream, &["https://french-stream.net"]);

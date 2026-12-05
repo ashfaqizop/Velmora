@@ -87,11 +87,14 @@ re!(
     TITLE_CUT,
     r"(?i)\s*(\(\s*(?:19|20)\d{2}|\[|\||\bS\d{1,2}\b|\bseason\s*\d|-\s*full\s*hd\b|\bhindi\b|\bdual\b|\b(?:480|720|1080|2160)p\b)"
 );
+re!(EP_RANGE, r"(?i)\bEp(?:isodes?)?\.?\s*0*(\d{1,4})(?:\s*-\s*0*(\d{1,4}))?");
 re!(ORIGIN, r#"data-mlbd-suggest-origin="(https://[^"]+)""#);
 re!(LEAF_KEY, r#"var K="([0-9a-f]+)""#);
 re!(HLS_HEIGHT, r"RESOLUTION=\d+x(\d+)");
 
 const HOST_KEY: &str = "mlbd:host";
+/// The content host moves every few hours, and the old one redirects to the new.
+const HOST_TTL: Duration = Duration::from_secs(2 * 60 * 60);
 const NAME: &str = "MovieLinkBD";
 
 /// Hosts on a mirror page that are the site's own, its ads or its assets.
@@ -133,7 +136,7 @@ impl MovieLinkBd {
             match self.ctx.http.get_text(&format!("{m}/"), &[]).await {
                 Ok(html) => {
                     if let Some(h) = content_host(&html) {
-                        self.ctx.cache.put(HOST_KEY, &h, ttl::MIRROR).await;
+                        self.ctx.cache.put(HOST_KEY, &h, HOST_TTL).await;
                         return Ok(h);
                     }
                     if fallback.is_none() && html.contains("movie-card") {
@@ -152,6 +155,17 @@ impl MovieLinkBd {
 
     /// A page on the content host (a path, or a full URL as given).
     async fn page(&self, path: &str) -> Result<String> {
+        match self.fetch(path).await {
+            // The host rotated and the old one stopped answering: ask the hub and try once more.
+            Err(Error::Network { .. } | Error::Http { .. }) => {
+                self.ctx.cache.invalidate(HOST_KEY).await;
+                self.fetch(path).await
+            }
+            r => r,
+        }
+    }
+
+    async fn fetch(&self, path: &str) -> Result<String> {
         let host = self.host().await?;
         let url = if path.starts_with("http") {
             path.to_string()
@@ -159,12 +173,18 @@ impl MovieLinkBd {
             format!("{host}/{}", path.trim_start_matches('/'))
         };
         let referer = format!("{host}/");
-        let r = self.ctx.http.get_text(&url, &[("Referer", referer.as_str())]).await;
-        if let Err(Error::Network { .. } | Error::Http { status: 500..=599, .. }) = &r {
-            // The host may have rotated; ask the hub again next time.
-            self.ctx.cache.invalidate(HOST_KEY).await;
+        let resp = self.ctx.http.get(&url, &[("Referer", referer.as_str())]).await?;
+        let status = resp.status();
+        if status.is_redirection() {
+            return Err(Error::Http { status: status.as_u16(), url });
         }
-        r
+        // Followed a redirect to the new host: remember it.
+        let landed = crate::util::origin_of(resp.url().as_str());
+        let landed = landed.trim_end_matches('/');
+        if !landed.is_empty() && landed != host && landed.contains("movielinkbd.") {
+            self.ctx.cache.put(HOST_KEY, &landed.to_string(), HOST_TTL).await;
+        }
+        resp.text().await.map_err(|e| Error::Network { url, source: e })
     }
 
     /// Slugs for the titles a query's suggest shard knows, keyed by title.
@@ -182,20 +202,33 @@ impl MovieLinkBd {
     /// Series pages hold one season each. When the page found for a show is
     /// another season's, find the wanted season's page from a search.
     async fn season_detail(&self, d: &TitleDetail, target: Target) -> Option<TitleDetail> {
-        let want = match target {
-            Target::Episode { season, .. } | Target::Season { season } => season,
+        let (want, episode) = match target {
+            Target::Episode { season, episode } => (season, Some(episode)),
+            Target::Season { season } => (season, None),
             Target::Movie => return None,
         };
         let files: Vec<&HostedLink> = d.links.iter().filter(|l| !l.is_stream_page).collect();
-        if !d.summary.kind.is_episodic() || files.is_empty() || files.iter().any(|l| l.season == Some(want)) {
+        let here =
+            files.iter().any(|l| l.season == Some(want) && (episode.is_none() || l.episode == episode || l.is_pack));
+        if !d.summary.kind.is_episodic() || files.is_empty() || here {
             return None;
         }
+        // Long seasons come in pages of a few episodes each ("Ep 129-134"):
+        // find the one that holds the episode, or any page of the season.
         let name = norm_title(&d.summary.name);
         let badge = format!("S{want:02}");
         let hits = self.search(&d.summary.name).await.ok()?;
-        let hit = hits.iter().find(|h| {
-            h.origin.id != d.summary.origin.id && norm_title(&h.name) == name && h.badges.contains(&badge)
-        })?;
+        let same: Vec<&TitleSummary> = hits
+            .iter()
+            .filter(|h| h.origin.id != d.summary.origin.id && norm_title(&h.name) == name && h.badges.contains(&badge))
+            .collect();
+        let hit = match episode {
+            Some(ep) => same
+                .iter()
+                .find(|h| covers(&h.badges, ep))
+                .or_else(|| same.iter().find(|h| ep_range(&h.badges).is_none())),
+            None => same.first(),
+        }?;
         self.detail(&hit.origin.id).await.ok()
     }
 
@@ -379,6 +412,28 @@ pub fn clean_title(raw: &str) -> String {
     }
 }
 
+/// "Bachelor Point (2026) S05 [Ep 135-140 Completed]" → "Ep 135–140".
+fn range_badge(raw: &str) -> Option<String> {
+    let c = EP_RANGE.captures(raw)?;
+    let from: u32 = c[1].parse().ok()?;
+    match c.get(2).and_then(|m| m.as_str().parse::<u32>().ok()) {
+        Some(to) if to > from => Some(format!("Ep {from}–{to}")),
+        _ => Some(format!("Ep {from}")),
+    }
+}
+
+/// The episode range a page's "Ep …" badge names.
+fn ep_range(badges: &[String]) -> Option<(u32, u32)> {
+    let b = badges.iter().find_map(|b| b.strip_prefix("Ep "))?;
+    let mut it = b.split('–').filter_map(|n| n.trim().parse::<u32>().ok());
+    let from = it.next()?;
+    Some((from, it.next().unwrap_or(from)))
+}
+
+fn covers(badges: &[String], ep: u32) -> bool {
+    ep_range(badges).is_some_and(|(a, b)| (a..=b).contains(&ep))
+}
+
 fn year_of(raw: &str) -> Option<u16> {
     YEAR.captures(raw).and_then(|c| c[1].parse().ok())
 }
@@ -455,6 +510,9 @@ pub fn parse_search(html: &str, slugs: &BTreeMap<String, String>) -> Vec<TitleSu
         }
         if let Some(sn) = season {
             s.badges.push(format!("S{sn:02}"));
+            if let Some(b) = range_badge(&raw) {
+                s.badges.push(b);
+            }
         }
         if is_dual(&card.select(&LANGUAGE).next().map(text_of).unwrap_or_default()) {
             s.badges.push("Dual Audio".into());
@@ -532,6 +590,9 @@ pub fn parse_detail(html: &str, id: &str, host: &str) -> Result<TitleDetail> {
     }
     if let Some(sn) = season.filter(|_| kind.is_episodic()) {
         s.badges.push(format!("S{sn:02}"));
+        if let Some(b) = range_badge(&raw) {
+            s.badges.push(b);
+        }
     }
 
     let mut d = TitleDetail::from_summary(s);
@@ -1025,6 +1086,10 @@ mod tests {
         assert_eq!(season_of("The Boys (2026) S05 [Ep 01-08]"), Some(5));
         assert_eq!(episode_range("S05 • Episode 1"), (Some(5), Some(1), None));
         assert_eq!(episode_range("Episode 01-02 Added"), (None, Some(1), Some(2)));
+        let b = range_badge("Bachelor Point (2026) S05 [Ep 135-140 Completed]").unwrap();
+        assert_eq!(b, "Ep 135–140");
+        assert!(covers(&[b.clone()], 137) && !covers(&[b], 134));
+        assert_eq!(range_badge("Dune (2021)"), None);
     }
 
     #[test]
