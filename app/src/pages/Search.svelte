@@ -13,6 +13,13 @@
   import * as api from "../lib/api";
   import type { Narrowed, TitleSummary } from "../lib/types";
   import { keyOf } from "../lib/state.svelte";
+  import { ui } from "../lib/ui.svelte";
+  import DotMatrix from "../reimagined/kit/DotMatrix.svelte";
+  import NumberTicker from "../reimagined/kit/NumberTicker.svelte";
+  import BorderBeam from "../reimagined/kit/BorderBeam.svelte";
+  import GradientText from "../reimagined/kit/GradientText.svelte";
+  import RxButton from "../reimagined/kit/Button.svelte";
+  import Ripple from "../reimagined/kit/Ripple.svelte";
 
   let { query }: { query: string } = $props();
 
@@ -115,10 +122,31 @@
   });
 </script>
 
-<div class="page">
-  <m3e-heading variant="headline" size="large" level={1}>Results for “{query}”</m3e-heading>
+<div class="page" class:rx={ui.reimagined}>
+  {#if ui.reimagined}
+    <header class="rx-head">
+      <span class="rx-label">Results for</span>
+      <h1><GradientText>{query}</GradientText></h1>
+    </header>
+  {:else}
+    <m3e-heading variant="headline" size="large" level={1}>Results for “{query}”</m3e-heading>
+  {/if}
 
-  {#if showStatus}
+  {#if showStatus && ui.reimagined}
+    <div class="status-wrap" out:fold>
+      <div class="rx-status" class:busy={running} in:fly={{ y: -8, duration: 300 }} aria-live="polite">
+        <span class="rx-status-icon">
+          {#if running}<DotMatrix pattern="radar" shape="circle" n={7} size={30} />{:else}<span class="rx-icon rx-done" in:scale={{ start: 0.4, duration: 350, easing: cubicOut }}>check_circle</span>{/if}
+        </span>
+        <span class="rx-status-text">
+          <strong>{running ? "Searching every source" : "Search finished"}</strong>
+          <span><NumberTicker value={answered} duration={500} /> {answered === 1 ? "source" : "sources"} answered · <NumberTicker value={results.length} duration={500} /> {results.length === 1 ? "result" : "results"}</span>
+        </span>
+        <span class="credit"><PoweredBy height={11} /></span>
+        {#if running}<BorderBeam size={120} duration={3} />{/if}
+      </div>
+    </div>
+  {:else if showStatus}
     <div class="status-wrap" out:fold>
       <m3e-card variant="filled" class="status" in:fly={{ y: -8, duration: 300 }}>
         <div slot="content" class="status-row" aria-live="polite">
@@ -151,7 +179,16 @@
         <Poster title={t} />
       {/each}
     </div>
-    {#if exactOnly}
+    {#if exactOnly && ui.reimagined}
+      <div class="rx-more" in:fly={{ y: 8, duration: 300 }}>
+        <span class="rx-icon">travel_explore</span>
+        <span class="more-text">
+          <strong>Can't find the movie?</strong>
+          <span>{results.length - narrowed.exact.length} more {results.length - narrowed.exact.length === 1 ? "result" : "results"} from the sources.</span>
+        </span>
+        <RxButton variant="shimmer" trailing="arrow_forward" onclick={() => (extensive = true)}>Show every result</RxButton>
+      </div>
+    {:else if exactOnly}
       <m3e-card variant="filled" class="more" in:fly={{ y: 8, duration: 300 }}>
         <div slot="content" class="more-row">
           <m3e-icon name="travel_explore"></m3e-icon>
@@ -178,6 +215,14 @@
       {#each Array(12) as _, i (i)}
         <m3e-skeleton animation="wave" shape="rounded" class="ghost"></m3e-skeleton>
       {/each}
+    </div>
+  {:else if !running && ui.reimagined}
+    <div class="rx-empty">
+      <Ripple rings={6} base={110} step={64} />
+      <DotMatrix pattern={allFailed ? "blink" : "scan"} size={44} />
+      <h2>{allFailed ? "The sources didn't answer" : "No matches"}</h2>
+      <p>{allFailed ? "Check your connection, then try again." : "Try the original title, or fewer words."}</p>
+      {#if allFailed}<RxButton variant="primary" icon="refresh" onclick={() => attempt++}>Try again</RxButton>{/if}
     </div>
   {:else if allFailed}
     <div class="empty">
@@ -212,6 +257,120 @@
 </div>
 
 <style>
+  /* ── Reimagined ── */
+  .rx-head {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .rx-label {
+    font: 500 12px/1 var(--rx-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--rx-faint);
+  }
+  .rx-head h1 {
+    margin: 0;
+    font: 700 clamp(34px, 4vw, 54px)/1.05 var(--rx-font);
+    letter-spacing: -0.045em;
+    overflow-wrap: anywhere;
+  }
+  .rx-status {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 18px 12px 14px;
+    border-radius: 16px;
+    background: var(--rx-fill);
+    box-shadow: 0 0 0 1px var(--rx-line) inset;
+  }
+  .rx-status.busy {
+    background: linear-gradient(90deg, color-mix(in oklab, var(--rx-accent) 10%, transparent), var(--rx-fill) 60%);
+  }
+  .rx-status-icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: rgb(0 0 0 / 30%);
+    box-shadow: 0 0 0 1px var(--rx-line) inset;
+  }
+  .rx-done {
+    color: #4ade80;
+    --rx-icon-size: 26px;
+    --rx-icon-fill: 1;
+  }
+  .rx-status-text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .rx-status-text strong {
+    font-weight: 620;
+    letter-spacing: -0.01em;
+  }
+  .rx-status-text span {
+    font: 400 12px/1.2 var(--rx-mono);
+    color: var(--rx-faint);
+  }
+  .rx-more {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding: 14px 16px;
+    border-radius: 18px;
+    background:
+      radial-gradient(80% 140% at 0% 50%, color-mix(in oklab, var(--rx-accent) 14%, transparent), transparent 70%),
+      var(--rx-fill);
+    box-shadow: 0 0 0 1px var(--rx-line) inset;
+  }
+  .rx-more > .rx-icon {
+    color: var(--rx-accent-2);
+    --rx-icon-size: 28px;
+  }
+  .rx .more-text span {
+    color: var(--rx-muted);
+  }
+  .rx .grid {
+    grid-template-columns: repeat(auto-fill, minmax(164px, 1fr));
+    gap: 28px 20px;
+  }
+  .rx .grid.exact {
+    grid-template-columns: repeat(auto-fill, minmax(164px, 210px));
+  }
+  .rx-empty {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 72px 24px;
+    border-radius: 26px;
+    overflow: hidden;
+    text-align: center;
+    background: var(--rx-fill);
+    box-shadow: 0 0 0 1px var(--rx-line) inset;
+  }
+  .rx-empty h2 {
+    margin: 8px 0 0;
+    font: 650 24px/1.2 var(--rx-font);
+    letter-spacing: -0.03em;
+  }
+  .rx-empty p {
+    margin: 0 0 6px;
+    color: var(--rx-muted);
+  }
+  .rx .songs-row h2 {
+    font: 650 22px/1.2 var(--rx-font);
+    letter-spacing: -0.03em;
+  }
+
   .songs-row {
     margin-top: 28px;
   }

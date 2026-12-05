@@ -185,6 +185,10 @@
     }
   }
 
+  .primary,
+  .shimmer {
+    --rx-icon-fill: 1;
+  }
   /* shimmer: Magic UI's spark running round the edge */
   .shimmer {
     background: #060609;

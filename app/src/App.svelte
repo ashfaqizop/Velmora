@@ -98,6 +98,20 @@
     });
   });
 
+  /** Browser preview: ?go=movies|downloads|settings|title opens that page. */
+  async function previewGo() {
+    const go = new URLSearchParams(location.search).get("go");
+    if (go === "movies") nav.go({ name: "browse", kind: "movie" });
+    else if (go === "downloads") nav.go({ name: "downloads" });
+    else if (go === "settings") nav.go({ name: "settings", page: "appearance" });
+    else if (go === "title" || go === "search") {
+      for (let i = 0; i < 40 && feed.loading; i++) await new Promise((r) => setTimeout(r, 250));
+      const t = feed.rails[0]?.items[0];
+      if (go === "search") nav.go({ name: "search", query: t?.name ?? "dune" });
+      else if (t) nav.go({ name: "title", title: t });
+    }
+  }
+
   // Back and forward like a browser: the mouse's side buttons, Alt+← and Alt+→.
   // The video player has its own keys, and Escape there already goes back.
   function navKeys(e: KeyboardEvent) {
@@ -126,6 +140,7 @@
 
   function splashDone() {
     splash = false;
+    if (PREVIEW) previewGo();
     onboarding = localStorage.getItem("velmora.onboarded") !== "1";
     downloads.refresh();
   }

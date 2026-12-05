@@ -16,6 +16,8 @@
 
 <script lang="ts">
   import { watchLog } from "../lib/wrapped/watchlog";
+  import { ui } from "../lib/ui.svelte";
+  import DotMatrix from "../reimagined/kit/DotMatrix.svelte";
   import AdSlot from "../components/AdSlot.svelte";
   import ProviderLogo from "../components/ProviderLogo.svelte";
   import { ads } from "../lib/ads.svelte";
@@ -789,6 +791,7 @@
 
 <div
   class="player"
+  class:rx={ui.reimagined}
   style:right="{theatre?.insetRight ?? 0}px"
   class:hide-cursor={!controls && phase === "playing"}
   role="application"
@@ -836,7 +839,12 @@
 
   {#if phase === "sources" || phase === "opening" || (phase === "playing" && buffering)}
     <div class="center" transition:fade={{ duration: 250 }}>
-      <m3e-loading-indicator variant="contained"></m3e-loading-indicator>
+      {#if ui.reimagined}
+        <span class="rx-loader"><DotMatrix pattern={phase === "playing" ? "ripple" : "radar"} shape="circle" n={7} size={64} /></span>
+        {#if phase !== "playing"}<span class="rx-now">{title.name}</span>{/if}
+      {:else}
+        <m3e-loading-indicator variant="contained"></m3e-loading-indicator>
+      {/if}
       <span class="status">
         {#if phase === "playing"}Buffering{bufferPct != null ? ` ${bufferPct}%` : ""}{:else}{status}{/if}
       </span>
@@ -1364,5 +1372,103 @@
   .errors {
     font-size: 13px;
     color: var(--md-sys-color-on-surface-variant);
+  }
+  /* ── Reimagined: the same controls in glass ─────────────────────────── */
+  .player.rx {
+    font-family: var(--rx-font);
+  }
+  .rx .backdrop::after {
+    background:
+      radial-gradient(60% 60% at 50% 50%, rgb(4 4 6 / 55%), rgb(4 4 6 / 92%)),
+      linear-gradient(0deg, rgb(4 4 6 / 80%), transparent);
+    backdrop-filter: blur(18px) saturate(140%);
+  }
+  .rx .top {
+    margin: 12px 12px 0;
+    padding: 10px 14px;
+    border-radius: 20px;
+    background: rgb(10 10 14 / 50%);
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 9%) inset,
+      0 20px 40px -20px rgb(0 0 0 / 80%);
+    backdrop-filter: blur(22px) saturate(160%);
+  }
+  .rx .name {
+    font-family: var(--rx-font);
+    font-weight: 650;
+    letter-spacing: -0.025em;
+  }
+  .rx .sub {
+    font-family: var(--rx-mono);
+    font-size: 12px;
+  }
+  .rx .rx-loader {
+    display: grid;
+    place-items: center;
+    width: 112px;
+    height: 112px;
+    border-radius: 32px;
+    background: rgb(10 10 14 / 55%);
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 10%) inset,
+      0 0 80px -20px var(--rx-accent-glow);
+    backdrop-filter: blur(20px);
+  }
+  .rx-now {
+    margin-top: 4px;
+    font: 700 clamp(28px, 3.4vw, 44px)/1.05 var(--rx-font);
+    letter-spacing: -0.045em;
+    color: #fff;
+    text-shadow: 0 10px 40px rgb(0 0 0 / 70%);
+  }
+  .rx .status {
+    font-family: var(--rx-font);
+    color: rgb(255 255 255 / 80%);
+  }
+  .rx .hint {
+    font-family: var(--rx-mono);
+    font-size: 12px;
+  }
+  .rx .bottom {
+    inset: auto 16px 16px;
+    padding: 12px 16px 10px;
+    border-radius: 24px;
+    background: rgb(10 10 14 / 55%);
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 9%) inset,
+      0 1px 0 rgb(255 255 255 / 6%) inset,
+      0 30px 60px -24px rgb(0 0 0 / 90%);
+    backdrop-filter: blur(24px) saturate(170%);
+  }
+  .rx .time {
+    font-family: var(--rx-mono);
+    font-size: 12px;
+  }
+  .rx .seek {
+    --m3e-slider-active-track-color: var(--rx-accent-2);
+    filter: drop-shadow(0 0 6px var(--rx-accent-glow));
+  }
+  .rx .up-next {
+    --m3e-elevated-card-container-color: rgb(14 14 20 / 80%);
+    --m3e-card-container-color: rgb(14 14 20 / 80%);
+    border-radius: 20px;
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 10%) inset,
+      0 30px 60px -20px rgb(0 0 0 / 90%);
+    backdrop-filter: blur(22px);
+  }
+  .rx .sheet {
+    top: 12px;
+    right: 12px;
+    bottom: 12px;
+    border-radius: 24px;
+    background: rgb(12 12 17 / 78%);
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 10%) inset,
+      -20px 0 60px -10px rgb(0 0 0 / 70%);
+    backdrop-filter: blur(26px) saturate(160%);
+  }
+  .rx .res {
+    font-family: var(--rx-mono);
   }
 </style>

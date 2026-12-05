@@ -37,6 +37,9 @@
   import RxDock from "../reimagined/shell/Dock.svelte";
   import RxTopBar from "../reimagined/shell/TopBar.svelte";
   import RxWelcome from "../reimagined/shell/Welcome.svelte";
+  import RxHome from "../reimagined/content/Home.svelte";
+  import RxDownloads from "../reimagined/content/Downloads.svelte";
+  import RxTitle from "../reimagined/content/Title.svelte";
 
   let { revealed = false }: { revealed?: boolean } = $props();
 
@@ -146,7 +149,7 @@
         {:else if nav.route.name === "music-feed"}
           <FeedView browseId={nav.route.browseId} params={nav.route.params} title={nav.route.title} />
         {:else if nav.route.name === "home"}
-          <Home />
+          {#if ui.reimagined}<RxHome />{:else}<Home />{/if}
         {:else if nav.route.name === "browse"}
           <Grid {...BROWSE[nav.route.kind]} items={feed.ofKind(nav.route.kind)} loading={feed.loading} />
         {:else if nav.route.name === "collection"}
@@ -161,7 +164,7 @@
             {/snippet}
           </Grid>
         {:else if nav.route.name === "downloads"}
-          <Downloads />
+          {#if ui.reimagined}<RxDownloads />{:else}<Downloads />{/if}
         {:else if nav.route.name === "settings"}
           <Settings />
         {:else if nav.route.name === "ani"}
@@ -179,7 +182,7 @@
         {:else if nav.route.name === "search"}
           <Search query={nav.route.query} />
         {:else if nav.route.name === "title"}
-          <Title title={nav.route.title} />
+          {#if ui.reimagined}<RxTitle title={nav.route.title} />{:else}<Title title={nav.route.title} />{/if}
         {/if}
       </div>
     {/key}

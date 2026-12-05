@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { ui } from "../lib/ui.svelte";
+  import RxRail from "../reimagined/content/Rail.svelte";
   import { fade } from "svelte/transition";
   import { reveal } from "../lib/reveal";
   import { spring } from "../lib/motion.svelte";
@@ -13,6 +15,9 @@
   }: { title: string; icon: string; onseeall?: () => void; loading?: boolean; children?: Snippet } = $props();
 </script>
 
+{#if ui.reimagined}
+<RxRail {title} {icon} {onseeall} {loading} {children} />
+{:else}
 <section class="rail" use:reveal>
   <header>
     <m3e-icon name={icon} class="icon"></m3e-icon>
@@ -37,6 +42,7 @@
     </m3e-slide-group>
   {/if}
 </section>
+{/if}
 
 <style>
   .rail {

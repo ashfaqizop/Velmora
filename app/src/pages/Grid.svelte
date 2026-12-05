@@ -8,6 +8,8 @@
   import AdSlot from "../components/AdSlot.svelte";
   import type { TitleSummary } from "../lib/types";
   import { keyOf } from "../lib/state.svelte";
+  import { ui } from "../lib/ui.svelte";
+  import PageHeader from "../reimagined/content/PageHeader.svelte";
 
   let {
     title,
@@ -26,11 +28,15 @@
   );
 </script>
 
-<div class="page">
-  <header>
-    <m3e-heading variant="headline" size="large" level={1}>{title}</m3e-heading>
-    {#if subtitle}<p>{subtitle}</p>{/if}
-  </header>
+<div class="page" class:rx={ui.reimagined}>
+  {#if ui.reimagined}
+    <PageHeader {title} {subtitle} count={loading ? undefined : items.length} art={items.map((i) => i.poster ?? "").filter(Boolean)} />
+  {:else}
+    <header>
+      <m3e-heading variant="headline" size="large" level={1}>{title}</m3e-heading>
+      {#if subtitle}<p>{subtitle}</p>{/if}
+    </header>
+  {/if}
 
   {#if loading}
     <div class="grid">
@@ -73,6 +79,16 @@
   }
   .ghost {
     aspect-ratio: 2 / 3;
+  }
+  .rx .grid {
+    grid-template-columns: repeat(auto-fill, minmax(164px, 1fr));
+    gap: 28px 20px;
+  }
+  .rx .ghost {
+    border-radius: 16px;
+  }
+  .rx .empty {
+    color: var(--rx-muted);
   }
   .cell {
     display: flex;

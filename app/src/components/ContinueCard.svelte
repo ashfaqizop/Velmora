@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { ui } from "../lib/ui.svelte";
+  import RxContinue from "../reimagined/content/ContinueCard.svelte";
   import type { HistoryEntry } from "../lib/types";
   import { formatLeft, nav, settings } from "../lib/state.svelte";
   import type { Target } from "../lib/types";
@@ -18,6 +20,9 @@
   );
 </script>
 
+{#if ui.reimagined}
+<RxContinue {entry} />
+{:else}
 <m3e-card actionable variant="filled" class="cw" onclick={() => nav.go({ name: "player", title: t, target, mode: settings.audioMode })}>
   <div class="art" style:background-image={art ? `url("${art}")` : undefined}>
     <span class="play"><m3e-icon name="play_arrow" filled></m3e-icon></span>
@@ -28,6 +33,7 @@
     <span class="meta">{sub}</span>
   </div>
 </m3e-card>
+{/if}
 
 <style>
   /* Rounded on the host too: it's the element that clips the artwork. */

@@ -2,6 +2,8 @@
   import { fadeImage } from "../lib/reveal";
   import type { TitleSummary } from "../lib/types";
   import { keyOf, library, meta, nav } from "../lib/state.svelte";
+  import { ui } from "../lib/ui.svelte";
+  import RxPoster from "../reimagined/content/Poster.svelte";
 
   // `width` fixes the card size in rails; grids leave it unset and stretch.
   let { title, width }: { title: TitleSummary; width?: number } = $props();
@@ -22,6 +24,9 @@
   const open = () => nav.go({ name: "title", title }, { from: art, key });
 </script>
 
+{#if ui.reimagined}
+<RxPoster {title} {width} />
+{:else}
 <m3e-card actionable variant="filled" class="poster" style:width={width ? `${width}px` : undefined} onclick={open} title={title.name}>
   <div class="art" bind:this={art} data-vt-key={key}>
     {#if title.poster && !failed}
@@ -46,6 +51,7 @@
     <span class="meta">{meta(title)}</span>
   </div>
 </m3e-card>
+{/if}
 
 <style>
   .poster {

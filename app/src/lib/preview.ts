@@ -68,6 +68,7 @@ if (PREVIEW) {
     convertFileSrc: (p: string) => p,
     async invoke(cmd: string) {
       if (cmd in quiet) return quiet[cmd];
+      if (cmd === "home") return previewHome();
       if (cmd.startsWith("plugin:window|") || cmd.startsWith("plugin:webview|")) return null;
       throw new Error(`Browser preview: "${cmd}" needs the desktop app`);
     },
@@ -82,4 +83,35 @@ if (PREVIEW) {
     // Fine.
   }
   console.info("Velmora browser preview: desktop features are switched off.");
+}
+
+/**
+ * Home's rails for the preview, made from Theatre's real screenings (they
+ * come from the Velmora server, which the browser can reach), so the pages
+ * show real artwork. Ratings and overviews aren't in that data.
+ */
+async function previewHome() {
+  const { theatre } = await import("./theatre.svelte");
+  for (let i = 0; i < 40 && !theatre.current.length; i++) await new Promise((r) => setTimeout(r, 250));
+  const seen = new Set<string>();
+  const titles = theatre.current
+    .filter((s) => (s.poster || s.backdrop) && !seen.has(s.k) && seen.add(s.k))
+    .map((s) => ({
+      origin: { provider: "tmdb", id: s.k.split(":").pop() ?? s.k },
+      name: s.name,
+      kind: "movie" as const,
+      year: s.year ?? undefined,
+      poster: s.poster ?? undefined,
+      backdrop: s.backdrop ?? undefined,
+      ids: {},
+    }));
+  if (!titles.length) throw new Error("Browser preview: no sample titles yet");
+  const spin = (n: number) => [...titles.slice(n % titles.length), ...titles.slice(0, n % titles.length)];
+  return [
+    { id: "trending_movies", title: "Trending movies", items: spin(0) },
+    { id: "trending_series", title: "Trending series", items: spin(3).map((t) => ({ ...t, kind: "series" as const })) },
+    { id: "trending_anime", title: "Trending anime", items: spin(6).map((t) => ({ ...t, kind: "anime" as const })) },
+    { id: "hdhub_latest", title: "Latest releases", items: spin(2) },
+    { id: "kdrama", title: "K-drama", items: spin(5).map((t) => ({ ...t, kind: "asian_drama" as const })) },
+  ];
 }

@@ -45,14 +45,21 @@ Wrapped comes last because its cards are designed in Reimagined's style.
 - Recording starts: a local watch log, plus Music plays kept for 400 days. A
   Yearly Wrapped needs a year of data, so this ships first, unseen.
 
-## Phase 2: the main pages
+## Phase 2: the main pages (done)
 
-- Home: a spotlight hero, rails with magic cards, and a marquee of trending titles.
-- Movies, Series, Anime, My List, and collection grids.
-- Search.
-- The title page: hero, seasons and episodes, where to watch, and downloads.
-- The player's overlay controls.
-- Downloads.
+The pages live in `app/src/reimagined/content/`. The shared components
+(Poster, Rail, ContinueCard) switch to their Reimagined versions by
+themselves, so every page that uses them changes too.
+
+- Home: a hero with Ken Burns artwork and story thumbnails, collection chips,
+  Continue Watching, a Top 10 row with outlined rank numbers, and the rails.
+- Movies, Series, Anime, My List, and collection grids: a page header made
+  from the page's own artwork, and glass posters that tilt.
+- Search: a gradient query heading and a glass status bar with live counts.
+- The title page: a banner, a tilting poster, seasons and episodes, where to
+  watch, people, gallery and details.
+- The player: glass bars and sheets, and a dot-matrix loader while it opens.
+- Downloads: stats, glowing progress bars and a file grid.
 
 ## Phase 3: everything else
 
