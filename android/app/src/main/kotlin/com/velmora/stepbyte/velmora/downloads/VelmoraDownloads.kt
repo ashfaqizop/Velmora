@@ -144,8 +144,14 @@ object VelmoraDownloads {
     // Nothing is running yet in this process.
     records = records.map { if (it.phase == DownloadPhase.Running || it.phase == DownloadPhase.Queued) it.copy(phase = DownloadPhase.Queued) else it }
     _metered.value = PlayerPrefs.metered(app)
+    DownloadMeta.init(app)
     publish()
     watchNetwork()
+    // Older downloads get their title pages saved once, on Wi-Fi, a few at a time.
+    scope.launch {
+      delay(8_000)
+      runCatching { DownloadMeta.backfill(app, records) }
+    }
     if (records.any { it.phase !in listOf(DownloadPhase.Done, DownloadPhase.Failed, DownloadPhase.Paused) }) kick()
   }
 
@@ -195,7 +201,21 @@ object VelmoraDownloads {
     save()
     publish()
     kick()
+    rememberPage(title, target)
     return null
+  }
+
+  /** Keep the title's page (details, poster, backdrop) so Downloads has it offline. */
+  private fun rememberPage(title: Title, target: Target) {
+    scope.launch {
+      runCatching {
+        val label = DownloadMeta.labelFor(title.value, target is Target.Episode)
+        if (DownloadMeta.has(label) && !DownloadMeta.isMissing(label)) return@launch
+        val key = VelmoraLibrary.key(title)
+        val info = DetailCache.get(key)?.info ?: runCatching { Universe.get(app).detail(title) }.getOrNull()?.also { DetailCache.put(key, it) }?.info
+        DownloadMeta.save(label, title.json, info?.let { DownloadMeta.encodeDetail(it) }, target)
+      }
+    }
   }
 
   /** Every episode of a season that isn't on the phone yet. Returns how many were added. */
@@ -231,6 +251,12 @@ object VelmoraDownloads {
     records = records.filterNot { it.id == id }
     save()
     publish()
+    // The last file of a title takes its saved page with it.
+    toTitle(r.title)?.value?.let { sum ->
+      val label = DownloadMeta.labelFor(sum, r.season != null)
+      val shared = records.any { o -> toTitle(o.title)?.value?.let { DownloadMeta.labelFor(it, o.season != null) } == label }
+      if (!shared) DownloadMeta.forget(label)
+    }
     scope.launch {
       val engine = runCatching { Universe.get(app) }.getOrNull() ?: return@launch
       if (eid != null) runCatching { engine.downloadCancel(eid) }

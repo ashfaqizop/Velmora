@@ -95,7 +95,11 @@ private val ACTIVE = listOf(DownloadPhase.Finding, DownloadPhase.WaitingWifi, Do
 @Composable
 fun DownloadsScreen(navController: NavController) {
   val context = LocalContext.current
-  LaunchedEffect(Unit) { VelmoraDownloads.init(context) }
+  LaunchedEffect(Unit) {
+    VelmoraDownloads.init(context)
+    DownloadMeta.init(context)
+  }
+  val saved by DownloadMeta.saved.collectAsState()
   val items by VelmoraDownloads.items.collectAsState()
   val metered by VelmoraDownloads.metered.collectAsState()
   val active = items.filter { it.record.phase in ACTIVE }
@@ -104,6 +108,12 @@ fun DownloadsScreen(navController: NavController) {
   val groups = remember(done) { done.groupBy { VelmoraLibrary.key(it.title) }.values.toList() }
   var free by remember { mutableLongStateOf(-1L) }
   LaunchedEffect(done.size) { free = VelmoraDownloads.freeBytes() }
+  // Titles with a saved page go in the poster grid; the rest stay as plain rows.
+  val paged = groups.filter { pageOf(it, saved) != null }
+  val other = groups.filter { pageOf(it, saved) == null }
+  val hero = paged.firstOrNull { g -> pageOf(g, saved)?.backdrop != null } ?: paged.firstOrNull()
+  val columns = posterColumns()
+  var sheetKey by remember { mutableStateOf<String?>(null) }
   var confirm by remember { mutableStateOf<List<DownloadItem>?>(null) }
   val used = done.sumOf { it.record.size }
 
@@ -128,7 +138,12 @@ fun DownloadsScreen(navController: NavController) {
     }
     if (groups.isNotEmpty()) {
       item(key = "done-h") { Heading("On this phone") }
-      items(groups, key = { "g" + VelmoraLibrary.key(it.first().title) }) { g ->
+      if (hero != null) {
+        item(key = "hero") { TitleHero(hero, pageOf(hero, saved)!!, onOpen = { sheetKey = VelmoraLibrary.key(hero.first().title) }) }
+      }
+      posterGrid(paged, saved, columns) { sheetKey = VelmoraLibrary.key(it.first().title) }
+      if (other.isNotEmpty() && paged.isNotEmpty()) item(key = "other-h") { Heading("Other files") }
+      items(other, key = { "g" + VelmoraLibrary.key(it.first().title) }) { g ->
         if (g.size == 1 && g.first().record.season == null) {
           MovieRow(g.first(), onDelete = { confirm = g }, onOpen = { navController.openTitle(g.first().title) }, modifier = Modifier.animateItem())
         } else {
@@ -148,6 +163,24 @@ fun DownloadsScreen(navController: NavController) {
       }
     }
     item(key = "settings") { SettingsCard() }
+  }
+
+  sheetKey?.let { k ->
+    val g = groups.firstOrNull { VelmoraLibrary.key(it.first().title) == k }
+    if (g == null) {
+      sheetKey = null
+    } else {
+      OfflineTitleSheet(
+        group = g,
+        page = pageOf(g, saved),
+        onDismiss = { sheetKey = null },
+        onDelete = { confirm = it },
+        onOpenPage = {
+          sheetKey = null
+          navController.openTitle(g.first().title)
+        },
+      )
+    }
   }
 
   confirm?.let { list ->
@@ -201,7 +234,7 @@ private fun WifiNote() {
   }
 }
 
-private fun episodeLine(d: DownloadItem): String? {
+internal fun episodeLine(d: DownloadItem): String? {
   val r = d.record
   if (r.season == null || r.episode == null) return null
   return "S${r.season} · E${r.episode}" + (r.episodeName?.takeIf { it.isNotBlank() }?.let { " · $it" } ?: "")
@@ -305,7 +338,7 @@ private fun MovieRow(d: DownloadItem, onDelete: () -> Unit, onOpen: () -> Unit, 
 
 /** "Watched 40%", from the saved spot. */
 @Composable
-private fun Progressed(d: DownloadItem) {
+internal fun Progressed(d: DownloadItem) {
   val progress by VelmoraLibrary.progress.collectAsState()
   val p = progress.firstOrNull { VelmoraLibrary.key(it.title) == VelmoraLibrary.key(d.title) && it.season == d.record.season && it.episode == d.record.episode } ?: return
   if (p.fraction <= 0.01f) return
