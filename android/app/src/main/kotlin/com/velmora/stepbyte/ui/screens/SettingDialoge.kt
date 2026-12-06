@@ -54,6 +54,7 @@ fun SettingDialoge(
   onDismissRequest: () -> Unit,
   onNavigate: (String) -> Unit,
   homeViewModel: HomeViewModel,
+  onSwitchToVelmora: (() -> Unit)? = null,
 ) {
   val uriHandler = LocalUriHandler.current
   val (audioQuality) = rememberEnumPreference(AudioQualityKey, defaultValue = AudioQuality.OPUS)
@@ -228,6 +229,26 @@ fun SettingDialoge(
             )
           },
       )
+
+      // The way back to movies, matching Velmora's panel which offers Music.
+      if (onSwitchToVelmora != null) {
+        Material3SettingsGroup(
+          title = "App",
+          compact = true,
+          items =
+            listOf(
+              Material3SettingsItem(
+                title = { Text("Switch to Velmora") },
+                description = { Text("Movies, series, anime, Live TV and Theatre") },
+                icon = painterResource(R.drawable.movie),
+                onClick = {
+                  onDismissRequest()
+                  onSwitchToVelmora()
+                },
+              ),
+            ),
+        )
+      }
 
       if (isLoggedIn) {
         Material3SettingsGroup(

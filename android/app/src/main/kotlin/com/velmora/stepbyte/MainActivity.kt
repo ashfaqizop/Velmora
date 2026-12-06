@@ -1982,6 +1982,7 @@ class MainActivity : ComponentActivity() {
                 navController.navigate(route)
               },
               homeViewModel = homeViewModel,
+              onSwitchToVelmora = { switchWithReveal(AppMode.VELMORA, screenCenter) },
             )
           }
 
