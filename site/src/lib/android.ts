@@ -24,6 +24,8 @@ export const STEPS = [
 ];
 
 export const ROADMAP = [
+  { icon: "celebration", when: "0.8.0", title: "Wrapped and That's a Wrap", text: "Your weekly, monthly, yearly and all-time recap of what you heard and watched, counted across your phone and PC, with the same nine designs as desktop and cards to share." },
+  { icon: "download_done", when: "0.8.0", title: "Downloads with their pages", text: "Downloads show their posters and open a title page that works offline." },
   { icon: "palette", when: "Update 1", title: "Look and layout", text: "One design language across every screen, colors taken from each poster, and tablet layouts made on purpose." },
   { icon: "animation", when: "Update 2", title: "Transitions and motion", text: "Posters that grow into title pages, a mini player that opens into the full one, springs everywhere. Nothing jumps." },
   { icon: "auto_awesome", when: "Update 3", title: "Polish", text: "The details testers find: smoothness, startup time, accessibility and wording." },

@@ -186,7 +186,8 @@ impl VelmoraEngine {
         logcat::init();
 
         let preferences = match config.preferences_json.as_deref().map(str::trim) {
-            Some(json) if !json.is_empty() => from_json::<Preferences>("preferences", json)?,
+            // Providers added since these were saved (MovieLinkBD) join the order.
+            Some(json) if !json.is_empty() => from_json::<Preferences>("preferences", json)?.with_new_providers(),
             _ => Preferences::default(),
         };
         let mut registry = Registry::default();

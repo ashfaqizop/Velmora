@@ -369,3 +369,28 @@ The website reads the APKs from the release (`site/src/lib/release.ts`).
 In-app updater (background download, install prompt), one `app-v` tag builds
 both apps into one Release, the website offers the APK, a last speed check on
 all three devices, release.
+
+## Update 0.8.0: desktop's Phase 4 on Android
+
+Android shipped in 0.6.7. Desktop then got Reimagined, MovieLinkBD and Phase 4
+(Wrapped). 0.8.0 brings the parts that make sense on a phone. Decided
+2026-12-06:
+
+- Reimagined is not ported. Android keeps Echo's look, and phases 10 to 12
+  stay for a later update.
+- Echo already caches songs and keeps them offline, so desktop's music cache
+  isn't needed.
+- Version 0.8.0 for both apps; desktop only gets the version bump.
+
+| Part | What | State |
+|---|---|---|
+| A1 | MovieLinkBD and any other new providers join saved preferences | done |
+| A2 | The Wrapped log: song plays and watch sittings into `wrapped.db`, synced with the account through `wrapped_push`, Echo's play history imported once | in progress |
+| A3 | Stats, the story and the 9 designs in Kotlin, with unit tests in CI | in progress |
+| A4 | Heatwave, Gradient ASCII and Silk on OpenGL ES 3.0 (Android 8 and up) | in progress |
+| A5 | The Wrapped screen, the tap-through story (tap, auto-advance, hold to pause), PNG export in three sizes to Pictures or the share sheet, "ready" notifications, opened from the avatar panel and a Home card | next |
+| A6 | Downloads with their title pages: poster grid, a hero, an offline title page, older downloads matched on Wi-Fi | in progress |
+
+The shared shapes live in `velmora/wrapped/WrappedModel.kt`, mirroring
+desktop's `wrapped.rs`, `watchlog.ts` and `story.ts`, so a phone and a PC tell
+the same story from the same account.
