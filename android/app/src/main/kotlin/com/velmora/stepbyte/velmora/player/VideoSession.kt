@@ -660,6 +660,9 @@ object VideoSession {
             s.title?.let { t ->
               val src = s.current?.value
               com.velmora.stepbyte.velmora.privacy.WatchReports.tick(t, s.target, src?.provider, src?.tags?.resolution, p.currentPosition, p.duration)
+              val ep = s.target as? Target.Episode
+              val dur = if (p.duration == C.TIME_UNSET || p.duration < 0) 0.0 else p.duration / 1000.0
+              com.velmora.stepbyte.velmora.wrapped.WatchLog.tick(t, ep?.season, ep?.episode, p.currentPosition / 1000.0, dur, s.local, s.theatre != null)
             }
           }
           if (p.isPlaying && n % 15 == 0) saveSpot()
@@ -706,6 +709,7 @@ object VideoSession {
       return
     }
     saveSpot()
+    com.velmora.stepbyte.velmora.wrapped.WatchLog.flush(false)
     val next = nextEpisode()
     if (next != null && PlayerPrefs.autoNext(app)) {
       _ui.update { it.copy(next = next) }
@@ -755,6 +759,7 @@ object VideoSession {
   /** Done watching: save, free the stream and the player. */
   fun close() {
     saveSpot()
+    com.velmora.stepbyte.velmora.wrapped.WatchLog.flush(true)
     job?.cancel()
     ticker?.cancel()
     closeStream()

@@ -419,6 +419,8 @@ class MainActivity : ComponentActivity() {
     super.onCreate(savedInstanceState)
     VelmoraAccount.init(this)
     com.velmora.stepbyte.velmora.library.VelmoraLibrary.init(this)
+    com.velmora.stepbyte.velmora.wrapped.WrappedLog.init(this)
+    com.velmora.stepbyte.velmora.wrapped.WrappedSync.start()
     com.velmora.stepbyte.velmora.downloads.VelmoraDownloads.init(this)
     com.velmora.stepbyte.velmora.theatre.Theatre.start(this)
     com.velmora.stepbyte.velmora.notices.Notices.init(this)

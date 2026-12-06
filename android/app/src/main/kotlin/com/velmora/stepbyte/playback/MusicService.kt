@@ -776,6 +776,9 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
   override fun onCreate() {
     super.onCreate()
     isRunning = true
+    // Old plays go into Wrapped's log once.
+    com.velmora.stepbyte.velmora.wrapped.WrappedLog.init(this)
+    scope.launch(Dispatchers.IO) { com.velmora.stepbyte.velmora.wrapped.MusicLog.importHistory(database) }
 
     // Workaround for ForegroundServiceStartNotAllowedException
     setListener(
@@ -5078,6 +5081,16 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
 
       val meta = mediaItem.metadata
       val title = meta?.title ?: mediaItem.mediaMetadata.title?.toString().orEmpty()
+      // The same counted play goes into Wrapped's log.
+      com.velmora.stepbyte.velmora.wrapped.MusicLog.played(
+        videoId = mediaItem.mediaId,
+        title = title,
+        artists = meta?.artists ?: emptyList(),
+        album = meta?.album,
+        thumb = meta?.thumbnailUrl ?: mediaItem.mediaMetadata.artworkUri?.toString(),
+        durationSec = meta?.duration,
+        listenedMs = playbackStats.totalPlayTimeMs,
+      )
       val artist =
         meta?.artists?.joinToString(", ") { it.name }
           ?: mediaItem.mediaMetadata.artist?.toString().orEmpty()
