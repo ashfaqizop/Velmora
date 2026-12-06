@@ -93,6 +93,15 @@ jobs:
         run: |
           if [ -n "$KEYSTORE" ]; then echo "$KEYSTORE" | base64 -d > keystore.jks; fi
 
+      # Wrapped's stats, story and presets are plain Kotlin, so their tests run fast.
+      - name: Wrapped unit tests
+        env:
+          LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
+          LASTFM_SECRET: ${{ secrets.LASTFM_SECRET }}
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:testUniversalGmsDebugUnitTest --tests 'com.velmora.stepbyte.velmora.wrapped.*' --stacktrace --no-configuration-cache
+
       - name: Build
         env:
           STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
