@@ -152,7 +152,7 @@ fun DownloadSheet(title: Title, target: Target, seasons: List<Season>, onDismiss
     onDismiss()
   }
 
-  ModalBottomSheet(onDismissRequest = onDismiss, sheetState = state) {
+  com.velmora.stepbyte.velmora.screens.VelmoraSheet(onDismissRequest = onDismiss, sheetState = state) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp).padding(bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
       Text("Download", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
       Text(

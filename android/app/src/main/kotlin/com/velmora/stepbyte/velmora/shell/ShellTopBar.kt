@@ -1,6 +1,8 @@
 package com.velmora.stepbyte.velmora.shell
 
 import android.view.HapticFeedbackConstants
+import com.velmora.stepbyte.velmora.screens.glassInk
+import com.velmora.stepbyte.velmora.screens.glassIf
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -131,16 +133,17 @@ fun ShellActions(
   onDownloads: () -> Unit,
   onSwitch: () -> Unit,
 ) {
-  IconButton(onClick = onAvatar) {
+  IconButton(onClick = onAvatar, modifier = Modifier.glassIf(CircleShape, lens = true)) {
     ShellAvatar(
       accountImageUrl = if (mode == AppMode.VELMORA) null else accountImageUrl,
       profile = if (mode == AppMode.VELMORA) velmoraProfile else null,
     )
   }
-  IconButton(onClick = onDownloads) {
+  IconButton(onClick = onDownloads, modifier = Modifier.glassIf(CircleShape, lens = true)) {
     Icon(
       painterResource(R.drawable.download),
       contentDescription = if (mode == AppMode.MUSIC) "Downloaded music" else "Downloads",
+      tint = glassInk(androidx.compose.material3.LocalContentColor.current),
     )
   }
   ModeSwitchButton(mode = mode, onClick = onSwitch)
@@ -177,7 +180,7 @@ private fun ShellAvatar(accountImageUrl: String?, profile: com.velmora.stepbyte.
         painterResource(R.drawable.person),
         contentDescription = "Account",
         modifier = Modifier.size(19.dp),
-        tint = MaterialTheme.colorScheme.onSurface,
+        tint = glassInk(MaterialTheme.colorScheme.onSurface),
       )
     }
   }

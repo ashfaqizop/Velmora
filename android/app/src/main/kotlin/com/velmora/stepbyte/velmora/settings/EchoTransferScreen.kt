@@ -1,6 +1,12 @@
 package com.velmora.stepbyte.velmora.settings
 
 import android.content.Context
+import com.velmora.stepbyte.ui.component.glassOn
+import com.velmora.stepbyte.velmora.screens.glassFill
+import com.velmora.stepbyte.velmora.screens.glassInk
+import com.velmora.stepbyte.velmora.screens.glassIf
+import com.velmora.stepbyte.velmora.screens.mutedInk
+import com.velmora.stepbyte.velmora.screens.VelmoraGlassScreen
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -128,7 +134,8 @@ fun EchoTransferScreen(navController: NavController, viewModel: BackupRestoreVie
       }
     }
 
-  Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface).verticalScroll(rememberScrollState())) {
+  VelmoraGlassScreen(art = null, modifier = Modifier.fillMaxSize()) {
+  Column(Modifier.fillMaxSize().then(if (glassOn()) Modifier else Modifier.background(MaterialTheme.colorScheme.surface)).verticalScroll(rememberScrollState())) {
     PageHead("Transfer from Echo Music", "Bring your music library over", navController)
     Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
       Hero()
@@ -139,7 +146,7 @@ fun EchoTransferScreen(navController: NavController, viewModel: BackupRestoreVie
           Step.Moving -> Busy("Moving your library… Velmora restarts in a moment.")
           is Step.Problem ->
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-              Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.errorContainer, modifier = Modifier.fillMaxWidth()) {
+              Surface(shape = RoundedCornerShape(24.dp), color = glassFill(MaterialTheme.colorScheme.errorContainer), contentColor = glassInk(MaterialTheme.colorScheme.onErrorContainer), modifier = (Modifier.fillMaxWidth()).glassIf(RoundedCornerShape(24.dp))) {
                 Row(Modifier.padding(20.dp), verticalAlignment = Alignment.Top) {
                   Icon(Icons.Rounded.ErrorOutline, contentDescription = null, tint = MaterialTheme.colorScheme.onErrorContainer)
                   Spacer(Modifier.width(12.dp))
@@ -161,14 +168,14 @@ fun EchoTransferScreen(navController: NavController, viewModel: BackupRestoreVie
                 Stat(Icons.Rounded.History, p.plays, "plays", Modifier.weight(1f))
               }
               if (s.preview.hasSettings) {
-                Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
+                Surface(shape = RoundedCornerShape(20.dp), color = glassFill(MaterialTheme.colorScheme.surfaceContainer), contentColor = glassInk(MaterialTheme.colorScheme.onSurface), modifier = (Modifier.fillMaxWidth()).glassIf(RoundedCornerShape(20.dp))) {
                   Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.Tune, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Icon(Icons.Rounded.Tune, contentDescription = null, tint = mutedInk())
                     Spacer(Modifier.width(12.dp))
                     Text(
                       "Your Music settings come too. Velmora's own settings, your account and downloads stay as they are.",
                       style = MaterialTheme.typography.bodyMedium,
-                      color = MaterialTheme.colorScheme.onSurfaceVariant,
+                      color = mutedInk(),
                     )
                   }
                 }
@@ -176,7 +183,7 @@ fun EchoTransferScreen(navController: NavController, viewModel: BackupRestoreVie
               Text(
                 "This replaces the music library on this phone with the one in the backup.",
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = mutedInk(),
                 modifier = Modifier.padding(horizontal = 8.dp),
               )
               Button(onClick = { confirm = true }, modifier = Modifier.fillMaxWidth().height(56.dp), colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = Brand.Blue)) {
@@ -192,10 +199,15 @@ fun EchoTransferScreen(navController: NavController, viewModel: BackupRestoreVie
     Spacer(Modifier.windowInsetsPadding(LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Bottom)))
     Spacer(Modifier.height(32.dp))
   }
+  }
 
   if (confirm) {
     AlertDialog(
       onDismissRequest = { confirm = false },
+      modifier = Modifier.glassIf(RoundedCornerShape(28.dp)),
+      containerColor = glassFill(androidx.compose.material3.AlertDialogDefaults.containerColor),
+      titleContentColor = glassInk(androidx.compose.material3.AlertDialogDefaults.titleContentColor),
+      textContentColor = glassInk(androidx.compose.material3.AlertDialogDefaults.textContentColor),
       title = { Text("Replace your music library?") },
       text = { Text("Songs, playlists and history on this phone are swapped for the ones from Echo Music. Velmora then restarts.") },
       confirmButton = {
@@ -268,7 +280,7 @@ private fun Hero() {
 @Composable
 private fun Steps(echo: String?, onOpenEcho: () -> Unit, onPick: () -> Unit) {
   Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-    Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = RoundedCornerShape(28.dp), color = glassFill(MaterialTheme.colorScheme.surfaceContainer), contentColor = glassInk(MaterialTheme.colorScheme.onSurface), modifier = (Modifier.fillMaxWidth()).glassIf(RoundedCornerShape(28.dp))) {
       Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         StepRow(1, "Make a backup in Echo Music", "Settings › Backup and restore › Local backup. Save the file anywhere, Downloads is fine.")
         if (echo != null) {
@@ -299,7 +311,7 @@ private fun StepRow(n: Int, title: String, text: String) {
     Spacer(Modifier.width(14.dp))
     Column {
       Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-      Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+      Text(text, style = MaterialTheme.typography.bodyMedium, color = mutedInk())
     }
   }
 }
@@ -316,12 +328,12 @@ private fun Busy(text: String) {
 
 @Composable
 private fun Stat(icon: ImageVector, value: Int?, label: String, modifier: Modifier) {
-  Surface(shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = modifier) {
+  Surface(shape = RoundedCornerShape(22.dp), color = glassFill(MaterialTheme.colorScheme.surfaceContainerHigh), contentColor = glassInk(MaterialTheme.colorScheme.onSurface), modifier = (modifier).glassIf(RoundedCornerShape(22.dp))) {
     Column(Modifier.padding(horizontal = 14.dp, vertical = 14.dp)) {
       Icon(icon, contentDescription = null, tint = Brand.Blue, modifier = Modifier.size(20.dp))
       Spacer(Modifier.height(8.dp))
       Text(value?.let { NumberFormat.getIntegerInstance().format(it) } ?: "–", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
-      Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+      Text(label, style = MaterialTheme.typography.labelMedium, color = mutedInk())
     }
   }
 }

@@ -1,6 +1,9 @@
 package com.velmora.stepbyte.velmora.shell
 
 import androidx.compose.material.icons.Icons
+import com.velmora.stepbyte.velmora.screens.glassFill
+import com.velmora.stepbyte.velmora.screens.glassIf
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.rounded.Bookmarks
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.foundation.layout.Arrangement
@@ -51,11 +54,12 @@ fun VelmoraQuickPanel(
     onDismissRequest = onDismissRequest,
     sheetState = sheetState,
     dragHandle = { BottomSheetDefaults.DragHandle() },
-    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+    containerColor = glassFill(MaterialTheme.colorScheme.surfaceContainer),
   ) {
     Column(
       modifier =
         Modifier.fillMaxWidth()
+          .glassIf(androidx.compose.foundation.shape.RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
           .verticalScroll(rememberScrollState())
           .padding(bottom = 32.dp, start = 16.dp, end = 16.dp),
       verticalArrangement = Arrangement.spacedBy(12.dp),

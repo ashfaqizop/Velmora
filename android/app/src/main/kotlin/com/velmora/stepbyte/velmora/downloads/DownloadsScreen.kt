@@ -1,6 +1,11 @@
 package com.velmora.stepbyte.velmora.downloads
 
 import androidx.compose.animation.AnimatedVisibility
+import com.velmora.stepbyte.velmora.screens.glassFill
+import com.velmora.stepbyte.velmora.screens.glassInk
+import com.velmora.stepbyte.velmora.screens.glassIf
+import com.velmora.stepbyte.velmora.screens.mutedInk
+import com.velmora.stepbyte.velmora.screens.VelmoraGlassScreen
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -117,14 +122,15 @@ fun DownloadsScreen(navController: NavController) {
   var confirm by remember { mutableStateOf<List<DownloadItem>?>(null) }
   val used = done.sumOf { it.record.size }
 
+  VelmoraGlassScreen(art = hero?.let { pageOf(it, saved)?.backdrop }, modifier = Modifier.fillMaxSize()) {
   LazyColumn(Modifier.fillMaxSize(), contentPadding = LocalPlayerAwareWindowInsets.current.asPaddingValues()) {
     item(key = "head") {
       Column(Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {
         Text("Downloads", fontFamily = Brand.Serif, fontSize = 44.sp, lineHeight = 46.sp)
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 2.dp)) {
-          Icon(Icons.Rounded.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(14.dp))
+          Icon(Icons.Rounded.Lock, contentDescription = null, tint = mutedInk(), modifier = Modifier.size(14.dp))
           Spacer(Modifier.width(6.dp))
-          Text("Saved encrypted, so they play only in Velmora, offline too.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+          Text("Saved encrypted, so they play only in Velmora, offline too.", style = MaterialTheme.typography.bodySmall, color = mutedInk())
         }
         if (free >= 0) StorageBar(used, free)
       }
@@ -164,6 +170,7 @@ fun DownloadsScreen(navController: NavController) {
     }
     item(key = "settings") { SettingsCard() }
   }
+  }
 
   sheetKey?.let { k ->
     val g = groups.firstOrNull { VelmoraLibrary.key(it.first().title) == k }
@@ -188,6 +195,10 @@ fun DownloadsScreen(navController: NavController) {
     val name = list.first().titleValue.name + if (list.size == 1 && list.first().record.season != null) " · S${list.first().record.season} E${list.first().record.episode}" else ""
     AlertDialog(
       onDismissRequest = { confirm = null },
+      modifier = Modifier.glassIf(RoundedCornerShape(28.dp)),
+      containerColor = glassFill(AlertDialogDefaults.containerColor),
+      titleContentColor = glassInk(AlertDialogDefaults.titleContentColor),
+      textContentColor = glassInk(AlertDialogDefaults.textContentColor),
       title = { Text(if (list.size > 1) "Delete ${list.size} episodes?" else "Delete this download?") },
       text = { Text("$name. That frees ${VelmoraDownloads.human(size)}. You can download it again later.") },
       confirmButton = {
@@ -217,14 +228,14 @@ private fun StorageBar(used: Long, free: Long) {
     }
     Row(Modifier.fillMaxWidth().padding(top = 6.dp)) {
       Text("${VelmoraDownloads.human(used)} in Velmora", style = MaterialTheme.typography.labelMedium, modifier = Modifier.weight(1f))
-      Text("${VelmoraDownloads.human(free)} free", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+      Text("${VelmoraDownloads.human(free)} free", style = MaterialTheme.typography.labelMedium, color = mutedInk())
     }
   }
 }
 
 @Composable
 private fun WifiNote() {
-  Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.tertiaryContainer, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp).fillMaxWidth()) {
+  Surface(shape = RoundedCornerShape(18.dp), color = glassFill(MaterialTheme.colorScheme.tertiaryContainer), contentColor = glassInk(MaterialTheme.colorScheme.onTertiaryContainer), modifier = (Modifier.padding(horizontal = 16.dp, vertical = 4.dp).fillMaxWidth()).glassIf(RoundedCornerShape(18.dp))) {
     Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
       Icon(Icons.Rounded.Wifi, contentDescription = null, tint = MaterialTheme.colorScheme.onTertiaryContainer)
       Spacer(Modifier.width(10.dp))
@@ -255,7 +266,7 @@ private fun eta(d: DownloadItem): String? {
 @Composable
 private fun ActiveCard(d: DownloadItem, modifier: Modifier) {
   val r = d.record
-  Surface(shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.surfaceContainer, modifier = modifier.padding(horizontal = 16.dp, vertical = 5.dp).fillMaxWidth()) {
+  Surface(shape = RoundedCornerShape(22.dp), color = glassFill(MaterialTheme.colorScheme.surfaceContainer), contentColor = glassInk(MaterialTheme.colorScheme.onSurface), modifier = (modifier.padding(horizontal = 16.dp, vertical = 5.dp).fillMaxWidth()).glassIf(RoundedCornerShape(22.dp))) {
     Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
       AsyncImage(
         model = d.titleValue.poster,
@@ -266,7 +277,7 @@ private fun ActiveCard(d: DownloadItem, modifier: Modifier) {
       Spacer(Modifier.width(14.dp))
       Column(Modifier.weight(1f)) {
         Text(d.titleValue.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        episodeLine(d)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+        episodeLine(d)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = mutedInk(), maxLines = 1, overflow = TextOverflow.Ellipsis) }
         Spacer(Modifier.height(8.dp))
         when (r.phase) {
           DownloadPhase.Running ->
@@ -298,7 +309,7 @@ private fun ActiveCard(d: DownloadItem, modifier: Modifier) {
         Text(
           status,
           style = MaterialTheme.typography.labelMedium,
-          color = if (r.phase == DownloadPhase.Failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+          color = if (r.phase == DownloadPhase.Failed) MaterialTheme.colorScheme.error else mutedInk(),
           maxLines = 2,
           overflow = TextOverflow.Ellipsis,
         )
@@ -317,7 +328,7 @@ private fun ActiveCard(d: DownloadItem, modifier: Modifier) {
 @Composable
 private fun MovieRow(d: DownloadItem, onDelete: () -> Unit, onOpen: () -> Unit, modifier: Modifier) {
   val context = LocalContext.current
-  Surface(shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.surfaceContainer, modifier = modifier.padding(horizontal = 16.dp, vertical = 5.dp).fillMaxWidth()) {
+  Surface(shape = RoundedCornerShape(22.dp), color = glassFill(MaterialTheme.colorScheme.surfaceContainer), contentColor = glassInk(MaterialTheme.colorScheme.onSurface), modifier = (modifier.padding(horizontal = 16.dp, vertical = 5.dp).fillMaxWidth()).glassIf(RoundedCornerShape(22.dp))) {
     Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
       Box(Modifier.width(132.dp).aspectRatio(16f / 9f).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest).pressable { VideoSession.play(context, d.title, Target.Movie) }) {
         AsyncImage(model = d.titleValue.backdrop ?: d.titleValue.poster, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
@@ -328,7 +339,7 @@ private fun MovieRow(d: DownloadItem, onDelete: () -> Unit, onOpen: () -> Unit, 
       Spacer(Modifier.width(14.dp))
       Column(Modifier.weight(1f).clickable(onClick = onOpen)) {
         Text(d.titleValue.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        Text(listOfNotNull(d.titleValue.year?.toString(), VelmoraDownloads.human(d.record.size)).joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(listOfNotNull(d.titleValue.year?.toString(), VelmoraDownloads.human(d.record.size)).joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = mutedInk())
         Progressed(d)
       }
       IconButton(onClick = onDelete) { Icon(Icons.Rounded.Delete, contentDescription = "Delete") }
@@ -347,7 +358,7 @@ internal fun Progressed(d: DownloadItem) {
       Box(Modifier.fillMaxWidth(p.fraction).fillMaxHeight().clip(CircleShape).background(Brand.Blue))
     }
     Spacer(Modifier.width(6.dp))
-    Text(if (p.fraction >= 0.95f) "Watched" else "${(p.fraction * 100).toInt()}% watched", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Text(if (p.fraction >= 0.95f) "Watched" else "${(p.fraction * 100).toInt()}% watched", style = MaterialTheme.typography.labelSmall, color = mutedInk())
   }
 }
 
@@ -357,7 +368,7 @@ private fun ShowGroup(list: List<DownloadItem>, onDelete: (List<DownloadItem>) -
   val first = list.first()
   var open by rememberSaveable(VelmoraLibrary.key(first.title)) { mutableStateOf(list.size <= 3) }
   val episodes = list.sortedWith(compareBy({ it.record.season ?: 0 }, { it.record.episode ?: 0 }))
-  Surface(shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.surfaceContainer, modifier = modifier.padding(horizontal = 16.dp, vertical = 5.dp).fillMaxWidth()) {
+  Surface(shape = RoundedCornerShape(22.dp), color = glassFill(MaterialTheme.colorScheme.surfaceContainer), contentColor = glassInk(MaterialTheme.colorScheme.onSurface), modifier = (modifier.padding(horizontal = 16.dp, vertical = 5.dp).fillMaxWidth()).glassIf(RoundedCornerShape(22.dp))) {
     Column(Modifier.animateContentSize(spring(stiffness = Spring.StiffnessMediumLow))) {
       Row(Modifier.fillMaxWidth().clickable { open = !open }.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
         AsyncImage(
@@ -372,7 +383,7 @@ private fun ShowGroup(list: List<DownloadItem>, onDelete: (List<DownloadItem>) -
           Text(
             "${if (list.size == 1) "1 episode" else "${list.size} episodes"} · ${VelmoraDownloads.human(list.sumOf { it.record.size })}",
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = mutedInk(),
           )
         }
         Icon(if (open) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, contentDescription = if (open) "Hide episodes" else "Show episodes")
@@ -386,15 +397,15 @@ private fun ShowGroup(list: List<DownloadItem>, onDelete: (List<DownloadItem>) -
             ) {
               FilledIconButton(
                 onClick = { VideoSession.play(context, e.title, e.record.target) },
-                colors = IconButtonDefaults.filledIconButtonColors(containerColor = MaterialTheme.colorScheme.secondaryContainer, contentColor = MaterialTheme.colorScheme.onSecondaryContainer),
-                modifier = Modifier.size(36.dp),
+                colors = IconButtonDefaults.filledIconButtonColors(containerColor = glassFill(MaterialTheme.colorScheme.secondaryContainer), contentColor = glassInk(MaterialTheme.colorScheme.onSecondaryContainer)),
+                modifier = Modifier.size(36.dp).glassIf(CircleShape, lens = true),
               ) {
                 Icon(Icons.Rounded.PlayArrow, contentDescription = "Play", modifier = Modifier.size(20.dp))
               }
               Spacer(Modifier.width(12.dp))
               Column(Modifier.weight(1f)) {
                 Text(episodeLine(e) ?: e.titleValue.name, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(VelmoraDownloads.human(e.record.size), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(VelmoraDownloads.human(e.record.size), style = MaterialTheme.typography.labelSmall, color = mutedInk())
                 Progressed(e)
               }
               IconButton(onClick = { onDelete(listOf(e)) }) { Icon(Icons.Rounded.Delete, contentDescription = "Delete", modifier = Modifier.size(20.dp)) }
@@ -413,13 +424,13 @@ private fun ShowGroup(list: List<DownloadItem>, onDelete: (List<DownloadItem>) -
 private fun SettingsCard() {
   var wifi by remember { mutableStateOf(VelmoraDownloads.wifiOnly()) }
   var quality by remember { mutableStateOf(VelmoraDownloads.defaultQuality()) }
-  Surface(shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.padding(16.dp).fillMaxWidth()) {
+  Surface(shape = RoundedCornerShape(22.dp), color = glassFill(MaterialTheme.colorScheme.surfaceContainerLow), contentColor = glassInk(MaterialTheme.colorScheme.onSurface), modifier = (Modifier.padding(16.dp).fillMaxWidth()).glassIf(RoundedCornerShape(22.dp))) {
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
       Text("Download settings", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
       Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
           Text("Wi-Fi only", style = MaterialTheme.typography.bodyLarge)
-          Text("On mobile data, downloads wait", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+          Text("On mobile data, downloads wait", style = MaterialTheme.typography.bodySmall, color = mutedInk())
         }
         Switch(checked = wifi, onCheckedChange = {
           wifi = it
@@ -435,7 +446,7 @@ private fun SettingsCard() {
           }, label = { Text(q.label) })
         }
       }
-      Text("Smaller is quicker and leaves room for more. 720p is about 1 GB an hour.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+      Text("Smaller is quicker and leaves room for more. 720p is about 1 GB an hour.", style = MaterialTheme.typography.bodySmall, color = mutedInk())
     }
   }
 }

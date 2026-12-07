@@ -111,6 +111,7 @@ import com.velmora.stepbyte.R
 import com.velmora.stepbyte.engine.Match
 import com.velmora.stepbyte.engine.SearchBatch
 import com.velmora.stepbyte.engine.Title
+import com.velmora.stepbyte.ui.component.glassOn
 import com.velmora.stepbyte.engine.TitleSummary
 import com.velmora.stepbyte.engine.Universe
 import com.velmora.stepbyte.engine.Wire
@@ -216,6 +217,7 @@ fun VelmoraHomeScreen(navController: NavController) {
   }
   val spotlight = remember(rails) { HomeFeed.spotlight() }
 
+  VelmoraGlassScreen(art = spotlight.firstOrNull()?.value?.let { it.backdrop ?: it.poster }, modifier = Modifier.fillMaxSize()) {
   LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = LocalPlayerAwareWindowInsets.current.asPaddingValues()) {
     item(key = "notices") {
       com.velmora.stepbyte.velmora.notices.HomeNotices(onPrivacy = { navController.navigate(com.velmora.stepbyte.velmora.settings.VelmoraSettingsRoutes.section("privacy")) })
@@ -238,6 +240,9 @@ fun VelmoraHomeScreen(navController: NavController) {
             AssistChip(
               onClick = { navController.navigate(VRoutes.MY_LIST) },
               label = { Text("My List") },
+              shape = if (glassOn()) CircleShape else MaterialTheme.shapes.small,
+              colors = velmoraAssistChipColors(),
+              modifier = Modifier.glassIf(CircleShape, lens = true),
               leadingIcon = { Icon(Icons.Rounded.Bookmarks, contentDescription = null, modifier = Modifier.size(AssistChipDefaults.IconSize)) },
             )
           }
@@ -246,6 +251,9 @@ fun VelmoraHomeScreen(navController: NavController) {
             AssistChip(
               onClick = { navController.navigate(VRoutes.collection(r.id)) },
               label = { Text(r.title) },
+              shape = if (glassOn()) CircleShape else MaterialTheme.shapes.small,
+              colors = velmoraAssistChipColors(),
+              modifier = Modifier.glassIf(CircleShape, lens = true),
               leadingIcon = { Box(Modifier.size(10.dp).clip(CircleShape).background(DOTS[i % DOTS.size])) },
             )
           }
@@ -309,6 +317,7 @@ fun VelmoraHomeScreen(navController: NavController) {
       }
     }
     item(key = "end") { Spacer(Modifier.height(16.dp)) }
+  }
   }
 }
 
@@ -444,7 +453,8 @@ fun MyListScreen(navController: NavController) {
 /** A page of posters with its own back bar. */
 @Composable
 private fun GridPage(title: String, items: List<Title>, navController: NavController, subtitle: String? = null, empty: @Composable () -> Unit) {
-  Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
+  VelmoraGlassScreen(art = items.firstOrNull()?.value?.let { it.backdrop ?: it.poster }, modifier = Modifier.fillMaxSize()) {
+  Column(Modifier.fillMaxSize().then(if (glassOn()) Modifier else Modifier.background(MaterialTheme.colorScheme.surface))) {
     Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
       IconButton(onClick = { navController.navigateUp() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back") }
     }
@@ -458,7 +468,7 @@ private fun GridPage(title: String, items: List<Title>, navController: NavContro
       item(span = { GridItemSpan(maxLineSpan) }) {
         Column(Modifier.padding(bottom = 12.dp)) {
           Text(title, fontFamily = Brand.Serif, fontSize = 42.sp, lineHeight = 44.sp)
-          subtitle?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+          subtitle?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = mutedInk()) }
         }
       }
       if (items.isEmpty()) {
@@ -468,6 +478,7 @@ private fun GridPage(title: String, items: List<Title>, navController: NavContro
         PosterCard(t, onClick = { navController.openTitle(t) }, modifier = Modifier.fillMaxWidth().animateItem())
       }
     }
+  }
   }
 }
 
@@ -544,6 +555,7 @@ fun VelmoraSearchScreen(navController: NavController) {
   val jump = modeFromQuery(query)?.takeIf { it != mode }
   val nothing = !searching && searched.isNotEmpty() && results.isEmpty() && error == null && query.trim() == searched
 
+  VelmoraGlassScreen(art = null, modifier = Modifier.fillMaxSize()) {
   LazyVerticalGrid(
     columns = GridCells.Adaptive(minSize = 108.dp),
     modifier = Modifier.fillMaxSize(),
@@ -555,7 +567,7 @@ fun VelmoraSearchScreen(navController: NavController) {
       TextField(
         value = query,
         onValueChange = { query = it },
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp).glassIf(RoundedCornerShape(28.dp)),
         singleLine = true,
         shape = RoundedCornerShape(28.dp),
         placeholder = { Text("Movies, series, anime…") },
@@ -567,7 +579,7 @@ fun VelmoraSearchScreen(navController: NavController) {
         },
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         keyboardActions = KeyboardActions(onSearch = { startSearch(query, keep = true) }),
-        colors = TextFieldDefaults.colors(focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent),
+        colors = velmoraFieldColors(TextFieldDefaults.colors(focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent)),
       )
     }
     if (jump != null) {
@@ -580,7 +592,7 @@ fun VelmoraSearchScreen(navController: NavController) {
           Text(
             if (answered == 0) "Asking every source…" else "$answered sources answered",
             style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = mutedInk(),
             modifier = Modifier.padding(top = 4.dp),
           )
         }
@@ -600,6 +612,9 @@ fun VelmoraSearchScreen(navController: NavController) {
                   selected = false,
                   onClick = { query = r },
                   label = { Text(r) },
+                  shape = if (glassOn()) CircleShape else MaterialTheme.shapes.small,
+                  colors = velmoraInputChipColors(),
+                  modifier = Modifier.glassIf(CircleShape, lens = true),
                   leadingIcon = { Icon(Icons.Rounded.History, contentDescription = null, modifier = Modifier.size(18.dp)) },
                   trailingIcon = {
                     Icon(
@@ -618,7 +633,7 @@ fun VelmoraSearchScreen(navController: NavController) {
         Text(
           "One search across every source. Type \"music\" to jump to Music.",
           style = MaterialTheme.typography.bodyMedium,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
+          color = mutedInk(),
           textAlign = TextAlign.Center,
           modifier = Modifier.fillMaxWidth().padding(24.dp),
         )
@@ -641,6 +656,7 @@ fun VelmoraSearchScreen(navController: NavController) {
         )
       }
     }
+  }
   }
 }
 
@@ -695,9 +711,9 @@ fun ComingScreen(@DrawableRes icon: Int, title: String, text: String, phase: Int
     Spacer(Modifier.height(20.dp))
     Text(title, fontFamily = Brand.Serif, fontSize = 40.sp, textAlign = TextAlign.Center)
     Spacer(Modifier.height(8.dp))
-    Text(text, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+    Text(text, style = MaterialTheme.typography.bodyLarge, color = mutedInk(), textAlign = TextAlign.Center)
     Spacer(Modifier.height(18.dp))
-    Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.secondaryContainer) {
+    Surface(shape = RoundedCornerShape(50), color = glassFill(MaterialTheme.colorScheme.secondaryContainer), modifier = Modifier.glassIf(RoundedCornerShape(50), lens = true)) {
       Text("Arrives in phase $phase of 13", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp))
     }
     Spacer(Modifier.height(12.dp))

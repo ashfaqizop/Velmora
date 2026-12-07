@@ -1,6 +1,10 @@
 package com.velmora.stepbyte.velmora.downloads
 
 import androidx.compose.foundation.background
+import com.velmora.stepbyte.velmora.screens.glassFill
+import com.velmora.stepbyte.velmora.screens.glassInk
+import com.velmora.stepbyte.velmora.screens.glassIf
+import com.velmora.stepbyte.velmora.screens.mutedInk
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -71,7 +75,7 @@ private fun groupLine(g: List<DownloadItem>): String {
 @Composable
 internal fun TitleHero(group: List<DownloadItem>, page: DownloadMeta.Saved, onOpen: () -> Unit, modifier: Modifier = Modifier) {
   val d = group.first()
-  Surface(shape = RoundedCornerShape(26.dp), color = MaterialTheme.colorScheme.surfaceContainer, modifier = modifier.padding(horizontal = 16.dp, vertical = 5.dp).fillMaxWidth().clickable(onClick = onOpen)) {
+  Surface(shape = RoundedCornerShape(26.dp), color = glassFill(MaterialTheme.colorScheme.surfaceContainer), contentColor = glassInk(MaterialTheme.colorScheme.onSurface), modifier = (modifier.padding(horizontal = 16.dp, vertical = 5.dp).fillMaxWidth().clickable(onClick = onOpen)).glassIf(RoundedCornerShape(26.dp))) {
     Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f)) {
       AsyncImage(model = page.backdrop ?: page.poster ?: d.titleValue.backdrop ?: d.titleValue.poster, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
       Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.35f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.8f))))
@@ -112,7 +116,7 @@ private fun PosterCard(group: List<DownloadItem>, page: DownloadMeta.Saved?, onC
       }
     }
     Text(d.titleValue.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
-    Text(groupLine(group), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Text(groupLine(group), style = MaterialTheme.typography.labelSmall, color = mutedInk())
   }
 }
 
@@ -131,7 +135,7 @@ internal fun OfflineTitleSheet(group: List<DownloadItem>, page: DownloadMeta.Sav
   val d = group.first()
   val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
   val episodes = group.sortedWith(compareBy({ it.record.season ?: 0 }, { it.record.episode ?: 0 }))
-  ModalBottomSheet(onDismissRequest = onDismiss, sheetState = state) {
+  com.velmora.stepbyte.velmora.screens.VelmoraSheet(onDismissRequest = onDismiss, sheetState = state) {
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 28.dp)) {
       Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp).aspectRatio(16f / 9f).clip(RoundedCornerShape(22.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest)) {
         AsyncImage(model = page?.backdrop ?: page?.poster ?: d.titleValue.backdrop ?: d.titleValue.poster, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
@@ -148,9 +152,9 @@ internal fun OfflineTitleSheet(group: List<DownloadItem>, page: DownloadMeta.Sav
         Column(Modifier.weight(1f)) {
           Text(d.titleValue.name, fontFamily = Brand.Serif, fontSize = 28.sp, lineHeight = 30.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
           val facts = listOfNotNull(d.titleValue.year?.toString(), d.titleValue.rating?.let { "%.1f".format(it) }, page?.detail?.runtimeMinutes?.let { "$it min" })
-          if (facts.isNotEmpty()) Text(facts.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
+          if (facts.isNotEmpty()) Text(facts.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = mutedInk(), modifier = Modifier.padding(top = 4.dp))
           val genres = page?.detail?.genres.orEmpty()
-          if (genres.isNotEmpty()) Text(genres.take(4).joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+          if (genres.isNotEmpty()) Text(genres.take(4).joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = mutedInk())
           Text(groupLine(group), style = MaterialTheme.typography.labelMedium, color = Brand.Blue, modifier = Modifier.padding(top = 4.dp))
         }
       }
@@ -162,7 +166,7 @@ internal fun OfflineTitleSheet(group: List<DownloadItem>, page: DownloadMeta.Sav
       episodes.forEach { e ->
         val s = e.record.season
         if (s != null && s != lastSeason) {
-          Text("Season $s", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 20.dp, top = 8.dp))
+          Text("Season $s", style = MaterialTheme.typography.labelLarge, color = mutedInk(), modifier = Modifier.padding(start = 20.dp, top = 8.dp))
         }
         lastSeason = s
         Row(
@@ -179,7 +183,7 @@ internal fun OfflineTitleSheet(group: List<DownloadItem>, page: DownloadMeta.Sav
           Spacer(Modifier.width(12.dp))
           Column(Modifier.weight(1f)) {
             Text(episodeLine(e) ?: e.titleValue.name, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(VelmoraDownloads.human(e.record.size), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(VelmoraDownloads.human(e.record.size), style = MaterialTheme.typography.labelSmall, color = mutedInk())
             Progressed(e)
           }
           IconButton(onClick = { onDelete(listOf(e)) }) { Icon(Icons.Rounded.Delete, contentDescription = "Delete", modifier = Modifier.size(20.dp)) }

@@ -30,20 +30,31 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material3.AssistChipDefaults
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ChipColors
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.InputChipDefaults
+import androidx.compose.material3.SelectableChipColors
+import androidx.compose.material3.TextFieldColors
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -64,11 +75,131 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import coil3.compose.AsyncImage
 import com.velmora.stepbyte.engine.Title
+import com.velmora.stepbyte.ui.component.glassContentColor
+import com.velmora.stepbyte.ui.component.glassOn
+import com.velmora.stepbyte.ui.component.glassPanel
+import com.velmora.stepbyte.ui.component.glass.GlassScreen
 import com.velmora.stepbyte.ui.component.shimmer.ShimmerHost
 import com.velmora.stepbyte.ui.component.shimmer.TextPlaceholder
 import com.velmora.stepbyte.velmora.library.Progress
 import com.velmora.stepbyte.velmora.library.VelmoraLibrary
 import com.velmora.stepbyte.velmora.shell.Brand
+
+// ── Glass helpers ──────────────────────────────────────────────────────
+
+/**
+ * Wraps a Velmora screen. With a glass look on it draws the blurred art backdrop and makes plain
+ * text read on glass; otherwise it is just the content, exactly as before.
+ */
+@Composable
+fun VelmoraGlassScreen(art: Any?, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+  if (!glassOn()) {
+    content()
+    return
+  }
+  GlassScreen(art = art, modifier = modifier) {
+    CompositionLocalProvider(LocalContentColor provides glassContentColor()) { content() }
+  }
+}
+
+/** A card surface: glass when a glass look is on, else today's Material colour. */
+@Composable
+fun Modifier.velmoraCard(shape: CornerBasedShape = RoundedCornerShape(20.dp), color: Color = MaterialTheme.colorScheme.surfaceContainer): Modifier =
+  if (glassOn()) this.glassPanel(shape) else this.clip(shape).background(color)
+
+/** Glass behind the element when a glass look is on, nothing otherwise. */
+@Composable
+fun Modifier.glassIf(shape: CornerBasedShape = RoundedCornerShape(20.dp), lens: Boolean = false): Modifier =
+  if (glassOn()) this.glassPanel(shape, lens = lens) else this
+
+/** A fill that steps aside (transparent) when glass is drawing the surface instead. */
+@Composable
+fun glassFill(normal: Color): Color = if (glassOn()) Color.Transparent else normal
+
+/** Text and icon ink: reads on glass when glass is on, else the given Material colour. */
+@Composable
+fun glassInk(normal: Color): Color = if (glassOn()) glassContentColor() else normal
+
+/** The quiet ink used for secondary text (was onSurfaceVariant). */
+@Composable
+fun mutedInk(): Color = if (glassOn()) glassContentColor().copy(alpha = 0.72f) else MaterialTheme.colorScheme.onSurfaceVariant
+
+/** Assist chip colours: Material's own, or ink that reads on glass. */
+@Composable
+fun velmoraAssistChipColors(): ChipColors {
+  if (!glassOn()) return AssistChipDefaults.assistChipColors()
+  val ink = glassContentColor()
+  return AssistChipDefaults.assistChipColors(labelColor = ink, leadingIconContentColor = ink, trailingIconContentColor = ink)
+}
+
+/** Filter chip colours: Material's own, or ink that reads on glass (selected keeps its container). */
+@Composable
+fun velmoraFilterChipColors(): SelectableChipColors {
+  if (!glassOn()) return FilterChipDefaults.filterChipColors()
+  val ink = glassContentColor()
+  return FilterChipDefaults.filterChipColors(labelColor = ink, iconColor = ink)
+}
+
+/** Input chip colours, same idea. */
+@Composable
+fun velmoraInputChipColors(): SelectableChipColors {
+  if (!glassOn()) return InputChipDefaults.inputChipColors()
+  val ink = glassContentColor()
+  return InputChipDefaults.inputChipColors(labelColor = ink, leadingIconColor = ink, trailingIconColor = ink)
+}
+
+/** Text field colours for a field sitting on a glass panel: clear container, glass ink. */
+@Composable
+fun glassFieldColors(): TextFieldColors {
+  val ink = glassContentColor()
+  val soft = ink.copy(alpha = 0.6f)
+  return TextFieldDefaults.colors(
+    focusedContainerColor = Color.Transparent,
+    unfocusedContainerColor = Color.Transparent,
+    disabledContainerColor = Color.Transparent,
+    focusedIndicatorColor = Color.Transparent,
+    unfocusedIndicatorColor = Color.Transparent,
+    focusedTextColor = ink,
+    unfocusedTextColor = ink,
+    focusedPlaceholderColor = soft,
+    unfocusedPlaceholderColor = soft,
+    focusedLeadingIconColor = ink,
+    unfocusedLeadingIconColor = ink,
+    focusedTrailingIconColor = ink,
+    unfocusedTrailingIconColor = ink,
+    cursorColor = ink,
+  )
+}
+
+/** A search field's colours: [normal] today, glass ink on glass. */
+@Composable
+fun velmoraFieldColors(normal: TextFieldColors): TextFieldColors = if (glassOn()) glassFieldColors() else normal
+
+/**
+ * A bottom sheet that is today's Material sheet, or a glass panel when a glass look is on.
+ * Same call shape as ModalBottomSheet.
+ */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+fun VelmoraSheet(
+  onDismissRequest: () -> Unit,
+  sheetState: androidx.compose.material3.SheetState = androidx.compose.material3.rememberModalBottomSheetState(),
+  content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit,
+) {
+  val glass = glassOn()
+  androidx.compose.material3.ModalBottomSheet(
+    onDismissRequest = onDismissRequest,
+    sheetState = sheetState,
+    containerColor = glassFill(androidx.compose.material3.BottomSheetDefaults.ContainerColor),
+    contentColor = glassInk(MaterialTheme.colorScheme.onSurface),
+  ) {
+    if (glass) {
+      Column(Modifier.fillMaxWidth().glassPanel(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))) { content() }
+    } else {
+      content()
+    }
+  }
+}
 
 // ── Routes ─────────────────────────────────────────────────────────────
 
@@ -146,7 +277,7 @@ fun PosterCard(title: Title, onClick: () -> Unit, modifier: Modifier = Modifier.
           fontSize = 20.sp,
           lineHeight = 22.sp,
           textAlign = TextAlign.Center,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
+          color = mutedInk(),
           modifier = Modifier.align(Alignment.Center).padding(10.dp),
         )
       }
@@ -173,7 +304,7 @@ fun PosterCard(title: Title, onClick: () -> Unit, modifier: Modifier = Modifier.
       Text(
         listOfNotNull(v.year?.toString(), kindLabel(v.kind)).joinToString(" · "),
         style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        color = mutedInk(),
         maxLines = 1,
         modifier = Modifier.padding(horizontal = 2.dp).padding(bottom = 4.dp),
       )
@@ -229,7 +360,7 @@ fun ContinueCard(p: Progress, onClick: () -> Unit) {
       Text(
         "S${p.season} · E${p.episode}",
         style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        color = mutedInk(),
         modifier = Modifier.padding(start = 2.dp, bottom = 4.dp),
       )
     }
@@ -262,11 +393,11 @@ fun SectionHeader(title: String, icon: ImageVector? = null, label: String? = nul
       Spacer(Modifier.width(12.dp))
     }
     Column(Modifier.weight(1f)) {
-      label?.let { Text(it, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+      label?.let { Text(it, style = MaterialTheme.typography.labelMedium, color = mutedInk()) }
       Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
     if (onSeeAll != null) {
-      Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = "See all", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+      Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = "See all", tint = mutedInk())
     }
   }
 }
@@ -317,10 +448,15 @@ fun EmptyState(icon: ImageVector, title: String, text: String, action: String? =
       Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(40.dp))
     }
     Text(title, fontFamily = Brand.Serif, fontSize = 30.sp, textAlign = TextAlign.Center)
-    Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+    Text(text, style = MaterialTheme.typography.bodyMedium, color = mutedInk(), textAlign = TextAlign.Center)
     if (action != null) {
       Spacer(Modifier.height(4.dp))
-      FilledTonalButton(onClick = onAction) { Text(action) }
+      FilledTonalButton(
+        onClick = onAction,
+        shape = if (glassOn()) CircleShape else ButtonDefaults.shape,
+        colors = if (glassOn()) ButtonDefaults.filledTonalButtonColors(containerColor = Color.Transparent, contentColor = glassContentColor()) else ButtonDefaults.filledTonalButtonColors(),
+        modifier = Modifier.glassIf(CircleShape, lens = true),
+      ) { Text(action) }
     }
   }
 }
@@ -330,13 +466,14 @@ fun EmptyState(icon: ImageVector, title: String, text: String, action: String? =
 fun OfflineBanner(text: String, onRetry: (() -> Unit)? = null) {
   Surface(
     shape = RoundedCornerShape(20.dp),
-    color = MaterialTheme.colorScheme.surfaceContainerHigh,
-    modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp).fillMaxWidth(),
+    color = glassFill(MaterialTheme.colorScheme.surfaceContainerHigh),
+    contentColor = glassInk(MaterialTheme.colorScheme.onSurface),
+    modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp).fillMaxWidth().glassIf(RoundedCornerShape(20.dp)),
   ) {
     Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-      Icon(Icons.Rounded.CloudOff, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
+      Icon(Icons.Rounded.CloudOff, contentDescription = null, tint = mutedInk(), modifier = Modifier.size(20.dp))
       Spacer(Modifier.width(10.dp))
-      Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+      Text(text, style = MaterialTheme.typography.bodySmall, color = mutedInk(), modifier = Modifier.weight(1f))
       if (onRetry != null) {
         androidx.compose.material3.TextButton(onClick = onRetry) { Text("Retry") }
       }
@@ -347,6 +484,6 @@ fun OfflineBanner(text: String, onRetry: (() -> Unit)? = null) {
 /** A thin vertical divider for meta lines. */
 @Composable
 fun Dot() {
-  Box(Modifier.padding(horizontal = 6.dp).size(3.dp).clip(CircleShape).background(MaterialTheme.colorScheme.onSurfaceVariant))
+  Box(Modifier.padding(horizontal = 6.dp).size(3.dp).clip(CircleShape).background(mutedInk()))
 }
 

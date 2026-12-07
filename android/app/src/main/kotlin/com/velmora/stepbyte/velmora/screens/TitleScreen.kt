@@ -1,6 +1,9 @@
 package com.velmora.stepbyte.velmora.screens
 
 import android.content.Intent
+import com.velmora.stepbyte.ui.component.glassOn
+import com.velmora.stepbyte.ui.component.glassContentColor
+import com.velmora.stepbyte.ui.component.glassPanel
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
@@ -170,7 +173,8 @@ fun TitleScreen(title: Title, navController: NavController) {
     }
   }
 
-  Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
+  VelmoraGlassScreen(art = v.backdrop ?: v.poster, modifier = Modifier.fillMaxSize()) {
+  Box(Modifier.fillMaxSize().then(if (glassOn()) Modifier else Modifier.background(MaterialTheme.colorScheme.surface))) {
     LazyColumn(state = listState, contentPadding = bottomInsets().asPaddingValues(), modifier = Modifier.fillMaxSize()) {
       item(key = "hero") {
         Hero(
@@ -191,7 +195,7 @@ fun TitleScreen(title: Title, navController: NavController) {
             fontStyle = FontStyle.Italic,
             fontSize = 22.sp,
             lineHeight = 26.sp,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = mutedInk(),
             modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp),
           )
         }
@@ -258,6 +262,7 @@ fun TitleScreen(title: Title, navController: NavController) {
     // The bar over the hero: floating buttons at the top, a solid bar with the name once scrolled.
     TopBar(name = v.name, collapse = collapse, onBack = { navController.navigateUp() }, onShare = { share(context, shown) })
   }
+  }
 }
 
 private fun looksOffline(e: String): Boolean {
@@ -283,7 +288,7 @@ private fun share(context: android.content.Context, t: Title) {
 private fun Hero(title: Title, detail: TitleDetail?, scrollOffset: () -> Float) {
   val v = title.value
   val info = detail?.info
-  val surface = MaterialTheme.colorScheme.surface
+  val surface = if (glassOn()) Color.Transparent else MaterialTheme.colorScheme.surface
   Box(Modifier.fillMaxWidth().height(HERO_HEIGHT.dp)) {
     // Parallax: the art moves at half speed and dims as it leaves.
     AsyncImage(
@@ -342,7 +347,7 @@ private fun Hero(title: Title, detail: TitleDetail?, scrollOffset: () -> Float) 
           lineHeight = if (v.name.length > 28) 32.sp else 40.sp,
           maxLines = 3,
           overflow = TextOverflow.Ellipsis,
-          color = MaterialTheme.colorScheme.onSurface,
+          color = glassInk(MaterialTheme.colorScheme.onSurface),
         )
         Spacer(Modifier.height(6.dp))
         MetaLine(title, detail)
@@ -350,11 +355,15 @@ private fun Hero(title: Title, detail: TitleDetail?, scrollOffset: () -> Float) 
           Spacer(Modifier.height(8.dp))
           FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             info.genres.take(3).forEach { g ->
-              Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.secondaryContainer) {
+              Surface(
+                shape = RoundedCornerShape(50),
+                color = glassFill(MaterialTheme.colorScheme.secondaryContainer),
+                modifier = Modifier.glassIf(RoundedCornerShape(50), lens = true),
+              ) {
                 Text(
                   g,
                   style = MaterialTheme.typography.labelMedium,
-                  color = MaterialTheme.colorScheme.onSecondaryContainer,
+                  color = glassInk(MaterialTheme.colorScheme.onSecondaryContainer),
                   modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                 )
               }
@@ -385,7 +394,7 @@ private fun MetaLine(title: Title, detail: TitleDetail?) {
     }
     parts.forEachIndexed { i, p ->
       if (i > 0) Dot()
-      Text(p, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+      Text(p, style = MaterialTheme.typography.labelLarge, color = mutedInk(), maxLines = 1)
     }
   }
 }
@@ -431,8 +440,19 @@ private fun Actions(title: Title, detail: TitleDetail?, onTrailer: String?, onOp
         val added = VelmoraLibrary.toggle(title)
         android.widget.Toast.makeText(context, if (added) "Added to My List" else "Removed from My List", android.widget.Toast.LENGTH_SHORT).show()
       },
-      modifier = Modifier.size(56.dp),
+      modifier = Modifier.size(56.dp).glassIf(RoundedCornerShape(18.dp), lens = true),
       shape = RoundedCornerShape(18.dp),
+      colors =
+        if (glassOn()) {
+          IconButtonDefaults.filledTonalIconToggleButtonColors(
+            containerColor = Color.Transparent,
+            contentColor = glassContentColor(),
+            checkedContainerColor = Brand.Blue.copy(alpha = 0.45f),
+            checkedContentColor = glassContentColor(),
+          )
+        } else {
+          IconButtonDefaults.filledTonalIconToggleButtonColors()
+        },
     ) {
       // The bookmark pops when it fills.
       AnimatedContent(
@@ -451,7 +471,12 @@ private fun Actions(title: Title, detail: TitleDetail?, onTrailer: String?, onOp
     val target = remember(title, seasons, progress) { VideoSession.targetFor(title, seasons) }
     com.velmora.stepbyte.velmora.downloads.DownloadButton(title, target, seasons, onOpenDownloads = onOpenDownloads)
     if (onTrailer != null) {
-      OutlinedIconButton(onClick = { uriHandler.openUri(onTrailer) }, modifier = Modifier.size(56.dp), shape = RoundedCornerShape(18.dp)) {
+      OutlinedIconButton(
+        onClick = { uriHandler.openUri(onTrailer) },
+        modifier = Modifier.size(56.dp).glassIf(RoundedCornerShape(18.dp), lens = true),
+        shape = RoundedCornerShape(18.dp),
+        colors = if (glassOn()) IconButtonDefaults.outlinedIconButtonColors(contentColor = glassContentColor()) else IconButtonDefaults.outlinedIconButtonColors(),
+      ) {
         Icon(Icons.Rounded.SmartDisplay, contentDescription = "Trailer")
       }
     }
@@ -481,8 +506,9 @@ private fun SourcesAhead(title: Title, detail: TitleDetail?) {
   Surface(
     onClick = { VideoSession.play(context, title) },
     shape = RoundedCornerShape(16.dp),
-    color = MaterialTheme.colorScheme.surfaceContainer,
-    modifier = Modifier.padding(horizontal = 20.dp).padding(bottom = 6.dp).fillMaxWidth(),
+    color = glassFill(MaterialTheme.colorScheme.surfaceContainer),
+    contentColor = glassInk(MaterialTheme.colorScheme.onSurface),
+    modifier = Modifier.padding(horizontal = 20.dp).padding(bottom = 6.dp).fillMaxWidth().glassIf(RoundedCornerShape(16.dp)),
   ) {
     Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
       Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
@@ -492,7 +518,7 @@ private fun SourcesAhead(title: Title, detail: TitleDetail?) {
           Icon(
             if (sources.isEmpty()) Icons.Rounded.WifiOff else Icons.Rounded.PlayArrow,
             contentDescription = null,
-            tint = if (sources.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary,
+            tint = if (sources.isEmpty()) mutedInk() else MaterialTheme.colorScheme.primary,
           )
         }
       }
@@ -506,7 +532,7 @@ private fun SourcesAhead(title: Title, detail: TitleDetail?) {
           else -> listOfNotNull("${sources.size} sources ready", best?.let { if (it >= 2160) "up to 4K" else "up to ${it}p" }, what).joinToString(" · ")
         },
         style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        color = mutedInk(),
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
       )
@@ -527,11 +553,16 @@ private fun TheatreChip(title: Title, onOpen: () -> Unit) {
       com.velmora.stepbyte.velmora.theatre.ShowPhase.Lobby -> "In Theatre at ${com.velmora.stepbyte.velmora.theatre.localTime(s.startMs)} · the lobby is open"
       else -> "In Theatre at ${com.velmora.stepbyte.velmora.theatre.localTime(s.startMs)}" + if (s.fixed) " · book a seat" else ""
     }
-  Surface(onClick = onOpen, shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.tertiaryContainer, modifier = Modifier.padding(horizontal = 20.dp).padding(bottom = 6.dp).fillMaxWidth()) {
+  Surface(
+    onClick = onOpen,
+    shape = RoundedCornerShape(16.dp),
+    color = glassFill(MaterialTheme.colorScheme.tertiaryContainer),
+    modifier = Modifier.padding(horizontal = 20.dp).padding(bottom = 6.dp).fillMaxWidth().glassIf(RoundedCornerShape(16.dp)),
+  ) {
     Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-      Icon(androidx.compose.material.icons.Icons.Rounded.Theaters, contentDescription = null, tint = MaterialTheme.colorScheme.onTertiaryContainer)
+      Icon(androidx.compose.material.icons.Icons.Rounded.Theaters, contentDescription = null, tint = glassInk(MaterialTheme.colorScheme.onTertiaryContainer))
       Spacer(Modifier.width(12.dp))
-      Text(text, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onTertiaryContainer)
+      Text(text, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = glassInk(MaterialTheme.colorScheme.onTertiaryContainer))
     }
   }
 }
@@ -552,7 +583,7 @@ private fun Story(overview: String) {
     Text(
       overview,
       style = MaterialTheme.typography.bodyLarge,
-      color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.88f),
+      color = glassInk(MaterialTheme.colorScheme.onSurface).copy(alpha = 0.88f),
       maxLines = if (open) Int.MAX_VALUE else 4,
       overflow = TextOverflow.Ellipsis,
     )
@@ -584,7 +615,9 @@ private fun Episodes(title: Title, seasons: List<com.velmora.stepbyte.engine.Sea
             selected = s.number == season.number,
             onClick = { selected = s.number },
             label = { Text(s.name?.takeIf { it.isNotBlank() } ?: if (s.number == 0) "Specials" else "Season ${s.number}") },
-            shape = RoundedCornerShape(12.dp),
+            shape = if (glassOn()) CircleShape else RoundedCornerShape(12.dp),
+            colors = velmoraFilterChipColors(),
+            modifier = Modifier.glassIf(CircleShape, lens = true),
           )
         }
       }
@@ -601,7 +634,7 @@ private fun Episodes(title: Title, seasons: List<com.velmora.stepbyte.engine.Sea
           Text(
             "No episode list for this season yet.",
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = mutedInk(),
             modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
           )
         }
@@ -643,9 +676,9 @@ private fun EpisodeRow(ep: Episode, fallbackArt: String?, fraction: Float?, onCl
         maxLines = 2,
         overflow = TextOverflow.Ellipsis,
       )
-      ep.airDate?.let { Text(prettyDate(it), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+      ep.airDate?.let { Text(prettyDate(it), style = MaterialTheme.typography.labelMedium, color = mutedInk()) }
       ep.overview?.takeIf { it.isNotBlank() }?.let {
-        Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp))
+        Text(it, style = MaterialTheme.typography.bodySmall, color = mutedInk(), maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp))
       }
     }
     trailing()
@@ -678,7 +711,7 @@ private fun People(people: List<Person>) {
         }
         Text(p.name, style = MaterialTheme.typography.labelLarge, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         p.role?.takeIf { it.isNotBlank() }?.let {
-          Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+          Text(it, style = MaterialTheme.typography.labelSmall, color = mutedInk(), maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         }
       }
     }
@@ -706,21 +739,27 @@ private fun Details(title: Title, detail: TitleDetail) {
   if (rows.isEmpty() && x.keywords.isEmpty()) return
   Surface(
     shape = RoundedCornerShape(24.dp),
-    color = MaterialTheme.colorScheme.surfaceContainer,
-    modifier = Modifier.padding(horizontal = 16.dp, vertical = 18.dp).fillMaxWidth(),
+    color = glassFill(MaterialTheme.colorScheme.surfaceContainer),
+    contentColor = glassInk(MaterialTheme.colorScheme.onSurface),
+    modifier = Modifier.padding(horizontal = 16.dp, vertical = 18.dp).fillMaxWidth().glassIf(RoundedCornerShape(24.dp)),
   ) {
     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
       Text("Details", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
       rows.forEach { (k, value) ->
         Row {
-          Text(k, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(104.dp))
+          Text(k, style = MaterialTheme.typography.bodyMedium, color = mutedInk(), modifier = Modifier.width(104.dp))
           Text(value, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
         }
       }
       if (x.keywords.isNotEmpty()) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 4.dp)) {
           x.keywords.take(12).forEach { k ->
-            Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.surfaceContainerHighest) {
+            Surface(
+              shape = RoundedCornerShape(8.dp),
+              color = glassFill(MaterialTheme.colorScheme.surfaceContainerHighest),
+              contentColor = glassInk(MaterialTheme.colorScheme.onSurface),
+              modifier = Modifier.glassIf(RoundedCornerShape(8.dp)),
+            ) {
               Text(k, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
             }
           }
@@ -760,13 +799,19 @@ private fun TopBar(name: String, collapse: Float, onBack: () -> Unit, onShare: (
   val bar = MaterialTheme.colorScheme.surfaceContainer
   Box(
     Modifier.fillMaxWidth()
-      .background(bar.copy(alpha = collapse))
+      .then(
+        if (glassOn()) {
+          if (collapse > 0.5f) Modifier.glassPanel(RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp), edges = false) else Modifier
+        } else {
+          Modifier.background(bar.copy(alpha = collapse))
+        },
+      )
       .windowInsetsPadding(WindowInsets.statusBars)
       .height(64.dp)
       .padding(horizontal = 8.dp),
   ) {
     val chip = Color.Black.copy(alpha = 0.35f * (1f - collapse))
-    val tint = androidx.compose.ui.graphics.lerp(Color.White, MaterialTheme.colorScheme.onSurface, collapse)
+    val tint = androidx.compose.ui.graphics.lerp(Color.White, glassInk(MaterialTheme.colorScheme.onSurface), collapse)
     FilledIconButton(
       onClick = onBack,
       colors = IconButtonDefaults.filledIconButtonColors(containerColor = chip, contentColor = tint),
@@ -780,6 +825,7 @@ private fun TopBar(name: String, collapse: Float, onBack: () -> Unit, onShare: (
       fontFamily = Brand.Serif,
       maxLines = 1,
       overflow = TextOverflow.Ellipsis,
+      color = glassInk(MaterialTheme.colorScheme.onSurface),
       modifier =
         Modifier.align(Alignment.Center).padding(horizontal = 56.dp).graphicsLayer {
           alpha = ((collapse - 0.6f) / 0.4f).coerceIn(0f, 1f)

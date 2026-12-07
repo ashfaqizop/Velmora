@@ -1,6 +1,7 @@
 package com.velmora.stepbyte.velmora.player
 
 import androidx.annotation.OptIn
+import com.velmora.stepbyte.ui.component.glassOn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -87,7 +88,7 @@ private val SUB_SIZES = listOf(0.8f to "Small", 1f to "Normal", 1.25f to "Large"
 fun PlayerSheets(sheet: Sheet, ui: PlaybackUi, onSheet: (Sheet) -> Unit, onFlash: (String) -> Unit) {
   if (sheet == Sheet.None) return
   val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-  ModalBottomSheet(onDismissRequest = { onSheet(Sheet.None) }, sheetState = state, containerColor = Color(0xFF12151D), contentColor = Color.White) {
+  ModalBottomSheet(onDismissRequest = { onSheet(Sheet.None) }, sheetState = state, containerColor = if (glassOn()) Color(0xFF12151D).copy(alpha = 0.72f) else Color(0xFF12151D), contentColor = Color.White) {
     Column(Modifier.fillMaxWidth().heightIn(max = 520.dp).padding(bottom = 16.dp)) {
       when (sheet) {
         Sheet.Settings -> SettingsSheet(ui, onSheet)

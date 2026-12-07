@@ -54,7 +54,11 @@ import androidx.compose.material.icons.rounded.Tv
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.LocalContentColor
+import com.velmora.stepbyte.ui.component.glassContentColor
+import com.velmora.stepbyte.ui.component.glassOn
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LoadingIndicator
@@ -441,12 +445,20 @@ fun BrowseScreen(navController: NavController) {
   }
   val top = LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateTopPadding()
 
+  VelmoraGlassScreen(art = null, modifier = Modifier.fillMaxSize()) {
   Column(Modifier.fillMaxSize().padding(top = top)) {
-    PrimaryScrollableTabRow(selectedTabIndex = pager.currentPage, edgePadding = 12.dp, divider = {}, containerColor = Color.Transparent) {
+    PrimaryScrollableTabRow(
+      selectedTabIndex = pager.currentPage,
+      edgePadding = 12.dp,
+      divider = {},
+      containerColor = Color.Transparent,
+      modifier = if (glassOn()) Modifier.padding(horizontal = 12.dp, vertical = 4.dp).glassIf(RoundedCornerShape(24.dp)) else Modifier,
+    ) {
       tabs.forEachIndexed { i, tab ->
         Tab(
           selected = pager.currentPage == i,
           onClick = { scope.launch { pager.animateScrollToPage(i) } },
+          unselectedContentColor = glassInk(LocalContentColor.current),
           text = { Text(tab.label, fontWeight = if (pager.currentPage == i) FontWeight.Bold else FontWeight.Medium) },
           icon = { Icon(tab.icon, contentDescription = null, modifier = Modifier.size(20.dp)) },
         )
@@ -461,6 +473,7 @@ fun BrowseScreen(navController: NavController) {
         BrowseTab.Sports -> SportsPage(BrowseStore.sports, navController)
       }
     }
+  }
   }
 }
 
@@ -483,7 +496,14 @@ private fun <T> ChipRow(options: List<T>, selected: T?, label: (T) -> String, on
   LazyRow(contentPadding = PaddingValues(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
     if (allLabel != null) {
       item {
-        FilterChip(selected = selected == null, onClick = { onSelect(null) }, label = { Text(allLabel) }, shape = RoundedCornerShape(12.dp))
+        FilterChip(
+          selected = selected == null,
+          onClick = { onSelect(null) },
+          label = { Text(allLabel) },
+          shape = if (glassOn()) CircleShape else RoundedCornerShape(12.dp),
+          colors = velmoraFilterChipColors(),
+          modifier = Modifier.glassIf(CircleShape, lens = true),
+        )
       }
     }
     items(options) { o ->
@@ -491,8 +511,14 @@ private fun <T> ChipRow(options: List<T>, selected: T?, label: (T) -> String, on
         selected = o == selected,
         onClick = { onSelect(if (o == selected) null else o) },
         label = { Text(label(o)) },
-        shape = RoundedCornerShape(12.dp),
-        colors = FilterChipDefaults.filterChipColors(selectedContainerColor = MaterialTheme.colorScheme.primaryContainer),
+        shape = if (glassOn()) CircleShape else RoundedCornerShape(12.dp),
+        modifier = Modifier.glassIf(CircleShape, lens = true),
+        colors =
+          if (glassOn()) {
+            FilterChipDefaults.filterChipColors(labelColor = glassContentColor(), iconColor = glassContentColor(), selectedContainerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f))
+          } else {
+            FilterChipDefaults.filterChipColors(selectedContainerColor = MaterialTheme.colorScheme.primaryContainer)
+          },
       )
     }
   }
@@ -500,13 +526,14 @@ private fun <T> ChipRow(options: List<T>, selected: T?, label: (T) -> String, on
 
 @Composable
 private fun <T> OrderRow(options: List<T>, selected: T, label: (T) -> String, onSelect: (T) -> Unit) {
-  SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+  SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().glassIf(CircleShape)) {
     options.forEachIndexed { i, o ->
       SegmentedButton(
         selected = o == selected,
         onClick = { onSelect(o) },
         shape = SegmentedButtonDefaults.itemShape(index = i, count = options.size),
         icon = {},
+        colors = if (glassOn()) SegmentedButtonDefaults.colors(inactiveContainerColor = Color.Transparent, inactiveContentColor = glassContentColor()) else SegmentedButtonDefaults.colors(),
         label = { Text(label(o), maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelMedium) },
       )
     }
@@ -639,8 +666,8 @@ private fun TvPage(catalog: TvCatalog) {
         trailingIcon = {
           if (typed.isNotEmpty()) IconButton(onClick = { typed = "" }) { Icon(Icons.Rounded.Close, contentDescription = "Clear") }
         },
-        colors = TextFieldDefaults.colors(focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent),
-        modifier = Modifier.fillMaxWidth(),
+        colors = velmoraFieldColors(TextFieldDefaults.colors(focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent)),
+        modifier = Modifier.fillMaxWidth().glassIf(RoundedCornerShape(28.dp)),
       )
     }
     if (favorites.isNotEmpty() && typed.isBlank()) {
@@ -655,6 +682,9 @@ private fun TvPage(catalog: TvCatalog) {
           onClick = { pickCountry = true },
           label = { Text(catalog.country?.let { c -> flag(c) + " " + (catalog.countries.firstOrNull { it.id == c }?.name ?: c) } ?: "All countries") },
           leadingIcon = { Icon(Icons.Rounded.Public, contentDescription = null, modifier = Modifier.size(18.dp)) },
+          shape = if (glassOn()) CircleShape else MaterialTheme.shapes.small,
+          colors = velmoraAssistChipColors(),
+          modifier = Modifier.glassIf(CircleShape, lens = true),
         )
         if (catalog.country == null) {
           val mine = LiveTv.region(context)
@@ -672,7 +702,7 @@ private fun TvPage(catalog: TvCatalog) {
     }
     if (catalog.total > 0) {
       item(span = { GridItemSpan(maxLineSpan) }, key = "count") {
-        Text("%,d channels".format(catalog.total), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp))
+        Text("%,d channels".format(catalog.total), style = MaterialTheme.typography.labelLarge, color = mutedInk(), modifier = Modifier.padding(horizontal = 4.dp))
       }
     }
     items(catalog.items, key = { it.id }) { c -> ChannelCard(c, Modifier.animateItem()) }
@@ -721,7 +751,7 @@ private fun SavedRow(title: String, list: List<SavedChannel>) {
           horizontalAlignment = Alignment.CenterHorizontally,
         ) {
           Box(Modifier.size(64.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest), contentAlignment = Alignment.Center) {
-            Text(ch.name.take(2).uppercase(), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f))
+            Text(ch.name.take(2).uppercase(), style = MaterialTheme.typography.titleMedium, color = mutedInk().copy(alpha = 0.6f))
             AsyncImage(model = ch.logo, contentDescription = ch.name, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(10.dp))
           }
           Text(ch.name, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
@@ -735,8 +765,11 @@ private fun SavedRow(title: String, list: List<SavedChannel>) {
 @Composable
 private fun CountrySheet(countries: List<Facet>, current: String?, onDismiss: () -> Unit, onPick: (String?) -> Unit) {
   var q by remember { mutableStateOf("") }
-  androidx.compose.material3.ModalBottomSheet(onDismissRequest = onDismiss) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+  androidx.compose.material3.ModalBottomSheet(
+    onDismissRequest = onDismiss,
+    containerColor = glassFill(BottomSheetDefaults.ContainerColor),
+  ) {
+    Column(Modifier.fillMaxWidth().glassIf(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).padding(horizontal = 16.dp)) {
       Text("Country", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 8.dp))
       TextField(
         value = q,
@@ -745,7 +778,7 @@ private fun CountrySheet(countries: List<Facet>, current: String?, onDismiss: ()
         placeholder = { Text("Search countries") },
         leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
         shape = RoundedCornerShape(24.dp),
-        colors = TextFieldDefaults.colors(focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent),
+        colors = velmoraFieldColors(TextFieldDefaults.colors(focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent)),
         modifier = Modifier.fillMaxWidth(),
       )
       androidx.compose.foundation.lazy.LazyColumn(Modifier.fillMaxWidth().height(420.dp)) {
@@ -753,6 +786,7 @@ private fun CountrySheet(countries: List<Facet>, current: String?, onDismiss: ()
           androidx.compose.material3.ListItem(
             headlineContent = { Text("All countries") },
             trailingContent = { if (current == null) Icon(Icons.Rounded.Check, contentDescription = null) },
+            colors = androidx.compose.material3.ListItemDefaults.colors(containerColor = glassFill(androidx.compose.material3.ListItemDefaults.containerColor)),
             modifier = Modifier.clickable { onPick(null) },
           )
         }
@@ -761,6 +795,7 @@ private fun CountrySheet(countries: List<Facet>, current: String?, onDismiss: ()
             headlineContent = { Text(flag(c.id) + "  " + c.name) },
             supportingContent = { Text("%,d channels".format(c.count)) },
             trailingContent = { if (current == c.id) Icon(Icons.Rounded.Check, contentDescription = null) },
+            colors = androidx.compose.material3.ListItemDefaults.colors(containerColor = glassFill(androidx.compose.material3.ListItemDefaults.containerColor)),
             modifier = Modifier.clickable { onPick(c.id) },
           )
         }
@@ -776,8 +811,9 @@ private fun ChannelCard(c: TvChannel, modifier: Modifier = Modifier) {
   val fav = favorites.any { it.id == c.id }
   Surface(
     shape = RoundedCornerShape(20.dp),
-    color = MaterialTheme.colorScheme.surfaceContainer,
-    modifier = modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).pressable { VideoSession.playChannel(context, c) },
+    color = glassFill(MaterialTheme.colorScheme.surfaceContainer),
+    contentColor = glassInk(MaterialTheme.colorScheme.onSurface),
+    modifier = modifier.fillMaxWidth().glassIf(RoundedCornerShape(20.dp)).clip(RoundedCornerShape(20.dp)).pressable { VideoSession.playChannel(context, c) },
   ) {
     Column {
       Box(Modifier.fillMaxWidth().aspectRatio(16f / 10f).background(MaterialTheme.colorScheme.surfaceContainerHighest), contentAlignment = Alignment.Center) {
@@ -785,7 +821,7 @@ private fun ChannelCard(c: TvChannel, modifier: Modifier = Modifier) {
           c.name.take(2).uppercase(),
           style = MaterialTheme.typography.headlineSmall,
           fontWeight = FontWeight.Bold,
-          color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+          color = mutedInk().copy(alpha = 0.5f),
         )
         AsyncImage(model = c.logo, contentDescription = c.name, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(18.dp))
         Row(Modifier.align(Alignment.TopStart).padding(8.dp)) { LiveDot() }
@@ -793,7 +829,7 @@ private fun ChannelCard(c: TvChannel, modifier: Modifier = Modifier) {
           Icon(
             if (fav) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
             contentDescription = if (fav) "Remove from favourites" else "Add to favourites",
-            tint = if (fav) Color(0xFFFF6B8B) else MaterialTheme.colorScheme.onSurfaceVariant,
+            tint = if (fav) Color(0xFFFF6B8B) else mutedInk(),
           )
         }
         if (c.streams.isNotEmpty() && c.streams.all { it.geoBlocked }) {
@@ -807,7 +843,7 @@ private fun ChannelCard(c: TvChannel, modifier: Modifier = Modifier) {
         Text(
           listOfNotNull(c.country?.let { flag(it) + " " + it }, c.categories.firstOrNull()?.replaceFirstChar { it.uppercase() }).joinToString(" · "),
           style = MaterialTheme.typography.bodySmall,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
+          color = mutedInk(),
           maxLines = 1,
           overflow = TextOverflow.Ellipsis,
         )
@@ -903,8 +939,9 @@ private fun clock(kickoff: Long?): String =
 fun MatchCard(m: Match, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
   Surface(
     shape = RoundedCornerShape(22.dp),
-    color = MaterialTheme.colorScheme.surfaceContainer,
-    modifier = modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).then(if (onClick != null) Modifier.pressable(onClick) else Modifier),
+    color = glassFill(MaterialTheme.colorScheme.surfaceContainer),
+    contentColor = glassInk(MaterialTheme.colorScheme.onSurface),
+    modifier = modifier.fillMaxWidth().glassIf(RoundedCornerShape(22.dp)).clip(RoundedCornerShape(22.dp)).then(if (onClick != null) Modifier.pressable(onClick) else Modifier),
   ) {
     Column(Modifier.padding(14.dp)) {
       Row(verticalAlignment = Alignment.CenterVertically) {
@@ -913,7 +950,7 @@ fun MatchCard(m: Match, modifier: Modifier = Modifier, onClick: (() -> Unit)? = 
         Text(
           listOfNotNull(m.league.name, m.round).joinToString(" · "),
           style = MaterialTheme.typography.labelMedium,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
+          color = mutedInk(),
           maxLines = 1,
           overflow = TextOverflow.Ellipsis,
           modifier = Modifier.weight(1f),
@@ -932,14 +969,14 @@ fun MatchCard(m: Match, modifier: Modifier = Modifier, onClick: (() -> Unit)? = 
           val score =
             if (m.homeScore != null && m.awayScore != null && m.status != "upcoming") "${m.homeScore}  –  ${m.awayScore}" else clock(m.kickoff)
           Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(horizontal = 8.dp)) {
-            Text(score, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = if (m.live) Brand.Blue else MaterialTheme.colorScheme.onSurface)
-            m.phase?.takeIf { m.live }?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            Text(score, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = if (m.live) Brand.Blue else glassInk(MaterialTheme.colorScheme.onSurface))
+            m.phase?.takeIf { m.live }?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = mutedInk()) }
           }
           TeamSide(m.away!!.name, m.away!!.badge, Modifier.weight(1f), alignEnd = true)
         }
       } else {
         Text(m.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        Text(clock(m.kickoff), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(clock(m.kickoff), style = MaterialTheme.typography.bodySmall, color = mutedInk())
       }
     }
   }

@@ -1,6 +1,13 @@
 package com.velmora.stepbyte.velmora.settings
 
 import android.content.Context
+import com.velmora.stepbyte.ui.component.glassOn
+import androidx.compose.ui.graphics.Color
+import com.velmora.stepbyte.velmora.screens.glassFill
+import com.velmora.stepbyte.velmora.screens.glassInk
+import com.velmora.stepbyte.velmora.screens.glassIf
+import com.velmora.stepbyte.velmora.screens.mutedInk
+import com.velmora.stepbyte.velmora.screens.VelmoraGlassScreen
 import android.content.Intent
 import android.os.Build
 import android.provider.Settings
@@ -134,7 +141,8 @@ val VELMORA_SECTIONS =
 fun VelmoraSettingsScreen(section: String, navController: NavController) {
   val info = VELMORA_SECTIONS.firstOrNull { it.id == section }
   val snackbar = remember { SnackbarHostState() }
-  Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
+  VelmoraGlassScreen(art = null, modifier = Modifier.fillMaxSize()) {
+  Box(Modifier.fillMaxSize().then(if (glassOn()) Modifier else Modifier.background(MaterialTheme.colorScheme.surface))) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
       PageHead(info?.title ?: "Velmora", info?.description, navController)
       Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
@@ -152,6 +160,7 @@ fun VelmoraSettingsScreen(section: String, navController: NavController) {
     }
     SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(16.dp))
   }
+  }
 }
 
 /** Back, then the page name in Velmora's serif. */
@@ -163,7 +172,7 @@ internal fun PageHead(title: String, subtitle: String?, navController: NavContro
     }
     Column(Modifier.padding(start = 24.dp, end = 24.dp, bottom = 20.dp)) {
       Text(title, fontFamily = Brand.Serif, fontSize = 42.sp, lineHeight = 46.sp)
-      subtitle?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+      subtitle?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = mutedInk()) }
     }
   }
 }
@@ -185,13 +194,13 @@ private fun AccountPage(navController: NavController) {
 
   if (signedIn != null) {
     val p = signedIn.profile
-    Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = RoundedCornerShape(28.dp), color = glassFill(MaterialTheme.colorScheme.surfaceContainer), contentColor = glassInk(MaterialTheme.colorScheme.onSurface), modifier = (Modifier.fillMaxWidth()).glassIf(RoundedCornerShape(28.dp))) {
       Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
         AccountAvatar(p, size = 64.dp)
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
           Text(p.displayName, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-          Text("@" + p.username, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+          Text("@" + p.username, style = MaterialTheme.typography.bodyMedium, color = mutedInk())
           Spacer(Modifier.height(6.dp))
           Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             if (signedIn.max) Chip("Velmora Max", Brand.Amber)
@@ -246,7 +255,7 @@ private fun AccountPage(navController: NavController) {
         Text(
           "Sign in to sync My List and watch progress with desktop, book Theatre seats and use Velmora Social.",
           style = MaterialTheme.typography.bodyMedium,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
+          color = mutedInk(),
         )
         Spacer(Modifier.height(14.dp))
         androidx.compose.material3.Button(onClick = { VelmoraAccount.beginSignIn(context) }) {
@@ -261,6 +270,10 @@ private fun AccountPage(navController: NavController) {
   if (confirm) {
     AlertDialog(
       onDismissRequest = { confirm = false },
+      modifier = Modifier.glassIf(RoundedCornerShape(28.dp)),
+      containerColor = glassFill(androidx.compose.material3.AlertDialogDefaults.containerColor),
+      titleContentColor = glassInk(androidx.compose.material3.AlertDialogDefaults.titleContentColor),
+      textContentColor = glassInk(androidx.compose.material3.AlertDialogDefaults.textContentColor),
       title = { Text("Sign out of Velmora?") },
       text = { Text("Velmora Social signs out on this phone too. Your downloads stay.") },
       confirmButton = {
@@ -381,13 +394,13 @@ private fun WatchingPage() {
   // Subtitle size, with a live sample.
   Column {
     Text("Subtitles", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 16.dp, bottom = 8.dp))
-    Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = RoundedCornerShape(24.dp), color = glassFill(MaterialTheme.colorScheme.surfaceContainer), contentColor = glassInk(MaterialTheme.colorScheme.onSurface), modifier = (Modifier.fillMaxWidth()).glassIf(RoundedCornerShape(24.dp))) {
       Column(Modifier.padding(20.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-          Icon(Icons.Rounded.ClosedCaption, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+          Icon(Icons.Rounded.ClosedCaption, contentDescription = null, tint = mutedInk())
           Spacer(Modifier.width(12.dp))
           Text("Size", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-          Text("${(subScale * 100).toInt()}%", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+          Text("${(subScale * 100).toInt()}%", style = MaterialTheme.typography.labelLarge, color = mutedInk())
         }
         Box(
           Modifier.fillMaxWidth().padding(vertical = 12.dp).heightIn(min = 84.dp).background(Brand.Night, RoundedCornerShape(16.dp)),
@@ -428,7 +441,7 @@ private fun WatchingPage() {
     val countries = remember {
       Locale.getISOCountries().map { it to countryName(it) }.sortedBy { it.second }
     }
-    ModalBottomSheet(onDismissRequest = { pickRegion = false }, sheetState = sheet) {
+    com.velmora.stepbyte.velmora.screens.VelmoraSheet(onDismissRequest = { pickRegion = false }, sheetState = sheet) {
       Text("Your country", fontFamily = Brand.Serif, fontSize = 30.sp, modifier = Modifier.padding(start = 24.dp, bottom = 8.dp))
       LazyColumn(Modifier.fillMaxWidth().heightIn(max = 520.dp)) {
         items(countries, key = { it.first }) { (code, name) ->
@@ -723,13 +736,17 @@ private fun PrivacyPage(navController: NavController, snackbar: SnackbarHostStat
   preview?.let { text ->
     AlertDialog(
       onDismissRequest = { preview = null },
+      modifier = Modifier.glassIf(RoundedCornerShape(28.dp)),
+      containerColor = glassFill(androidx.compose.material3.AlertDialogDefaults.containerColor),
+      titleContentColor = glassInk(androidx.compose.material3.AlertDialogDefaults.titleContentColor),
+      textContentColor = glassInk(androidx.compose.material3.AlertDialogDefaults.textContentColor),
       title = { Text("What's sent") },
       text = {
         Column {
           Text(
             "Finished days go out once a day, then they're deleted here. Today's counts wait until tomorrow.",
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = mutedInk(),
           )
           Spacer(Modifier.height(10.dp))
           Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceContainerHighest) {

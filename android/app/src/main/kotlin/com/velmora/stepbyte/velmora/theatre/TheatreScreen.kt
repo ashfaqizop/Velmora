@@ -1,6 +1,13 @@
 package com.velmora.stepbyte.velmora.theatre
 
 import android.content.Context
+import com.velmora.stepbyte.velmora.screens.glassFill
+import com.velmora.stepbyte.velmora.screens.glassInk
+import com.velmora.stepbyte.velmora.screens.glassIf
+import com.velmora.stepbyte.velmora.screens.mutedInk
+import com.velmora.stepbyte.velmora.screens.VelmoraGlassScreen
+import com.velmora.stepbyte.ui.component.glassOn
+import com.velmora.stepbyte.ui.component.glassContentColor
 import android.widget.Toast
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -231,6 +238,7 @@ fun TheatreScreen(navController: NavController) {
     },
     modifier = Modifier.fillMaxSize(),
   ) {
+    VelmoraGlassScreen(art = featured?.let { it.backdrop ?: it.poster }, modifier = Modifier.fillMaxSize()) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = LocalPlayerAwareWindowInsets.current.asPaddingValues()) {
       item(key = "head") {
         Column(Modifier.padding(horizontal = 20.dp, vertical = 6.dp)) {
@@ -238,13 +246,13 @@ fun TheatreScreen(navController: NavController) {
           Text(
             "Films everyone watches at the same moment, with a live chat that's never saved.",
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = mutedInk(),
           )
         }
       }
       if (settings.banner.isNotBlank() || settings.paused) {
         item(key = "banner") {
-          Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.tertiaryContainer, modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp).fillMaxWidth()) {
+          Surface(shape = RoundedCornerShape(18.dp), color = glassFill(MaterialTheme.colorScheme.tertiaryContainer), contentColor = glassInk(MaterialTheme.colorScheme.onTertiaryContainer), modifier = (Modifier.padding(horizontal = 16.dp, vertical = 6.dp).fillMaxWidth()).glassIf(RoundedCornerShape(18.dp))) {
             Text(
               settings.banner.ifBlank { "Theatre is paused for a bit. Booking will be back soon." },
               style = MaterialTheme.typography.bodyMedium,
@@ -258,15 +266,20 @@ fun TheatreScreen(navController: NavController) {
         item(key = "featured") { Featured(s, now, onEnter = { enterScreening(context, scope, s) }) }
       }
       item(key = "tabs") {
-        SingleChoiceSegmentedButtonRow(Modifier.padding(horizontal = 16.dp, vertical = 10.dp).fillMaxWidth()) {
+        SingleChoiceSegmentedButtonRow(Modifier.padding(horizontal = 16.dp, vertical = 10.dp).fillMaxWidth().glassIf(CircleShape)) {
           listOf("Lineup", "My tickets" + if (mine.isNotEmpty()) " · ${mine.size}" else "").forEachIndexed { i, label ->
-            SegmentedButton(selected = tab == i, onClick = { tab = i }, shape = SegmentedButtonDefaults.itemShape(i, 2)) { Text(label) }
+            SegmentedButton(
+              selected = tab == i,
+              onClick = { tab = i },
+              shape = SegmentedButtonDefaults.itemShape(i, 2),
+              colors = if (glassOn()) SegmentedButtonDefaults.colors(inactiveContainerColor = Color.Transparent, inactiveContentColor = glassContentColor()) else SegmentedButtonDefaults.colors(),
+            ) { Text(label) }
           }
         }
       }
       if (!signedIn) {
         item(key = "signin") {
-          Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp).fillMaxWidth()) {
+          Surface(shape = RoundedCornerShape(18.dp), color = glassFill(MaterialTheme.colorScheme.surfaceContainer), contentColor = glassInk(MaterialTheme.colorScheme.onSurface), modifier = (Modifier.padding(horizontal = 16.dp, vertical = 4.dp).fillMaxWidth()).glassIf(RoundedCornerShape(18.dp))) {
             Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
               Icon(Icons.Rounded.Login, contentDescription = null)
               Spacer(Modifier.width(10.dp))
@@ -299,6 +312,7 @@ fun TheatreScreen(navController: NavController) {
         items(list, key = { "s-${it.id}-$tab" }) { s -> ScreeningCard(s, now, onEnter = { enterScreening(context, scope, s) }, modifier = Modifier.animateItem()) }
       }
       item(key = "end") { Spacer(Modifier.height(24.dp)) }
+    }
     }
   }
 }
@@ -337,7 +351,7 @@ private fun FriendsGoing(list: List<Friend>) {
     Text(
       if (list.size == 1) "${list.first().displayName.ifBlank { list.first().username }} is going" else "${list.size} people you follow are going",
       style = MaterialTheme.typography.labelMedium,
-      color = MaterialTheme.colorScheme.onSurfaceVariant,
+      color = mutedInk(),
       maxLines = 1,
       overflow = TextOverflow.Ellipsis,
     )
@@ -354,11 +368,15 @@ private fun SeatChip(s: Screening) {
       s.seatsLeft <= 10 -> "${s.seatsLeft} seats left" to true
       else -> "${s.seatsLeft} seats" to false
     }
-  Surface(shape = RoundedCornerShape(8.dp), color = if (strong) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surfaceContainerHighest) {
+  Surface(
+    shape = RoundedCornerShape(8.dp),
+    color = if (strong) MaterialTheme.colorScheme.errorContainer else glassFill(MaterialTheme.colorScheme.surfaceContainerHighest),
+    modifier = Modifier.glassIf(RoundedCornerShape(8.dp)),
+  ) {
     Row(Modifier.padding(horizontal = 7.dp, vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
-      Icon(Icons.Rounded.EventSeat, contentDescription = null, modifier = Modifier.size(13.dp), tint = if (strong) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSurfaceVariant)
+      Icon(Icons.Rounded.EventSeat, contentDescription = null, modifier = Modifier.size(13.dp), tint = if (strong) MaterialTheme.colorScheme.onErrorContainer else mutedInk())
       Spacer(Modifier.width(4.dp))
-      Text(text, style = MaterialTheme.typography.labelSmall, color = if (strong) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSurfaceVariant)
+      Text(text, style = MaterialTheme.typography.labelSmall, color = if (strong) MaterialTheme.colorScheme.onErrorContainer else mutedInk())
     }
   }
 }
@@ -399,9 +417,9 @@ private fun Action(s: Screening, now: Long, onEnter: () -> Unit, big: Boolean = 
       } else if (ticket == "waitlist") {
         OutlinedButton(onClick = {}, enabled = false, modifier = modifier) { Text("On the waitlist") }
       } else {
-        Text("Ticket holders only", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("Ticket holders only", style = MaterialTheme.typography.labelLarge, color = mutedInk())
       }
-    phase == ShowPhase.After || phase == ShowPhase.Over -> Text("Finished", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    phase == ShowPhase.After || phase == ShowPhase.Over -> Text("Finished", style = MaterialTheme.typography.labelLarge, color = mutedInk())
     ticket == "booked" ->
       FilledTonalButton(onClick = { confirmCancel = true }, modifier = modifier) {
         Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -425,6 +443,10 @@ private fun Action(s: Screening, now: Long, onEnter: () -> Unit, big: Boolean = 
   if (confirmCancel) {
     AlertDialog(
       onDismissRequest = { confirmCancel = false },
+      modifier = Modifier.glassIf(RoundedCornerShape(28.dp)),
+      containerColor = glassFill(androidx.compose.material3.AlertDialogDefaults.containerColor),
+      titleContentColor = glassInk(androidx.compose.material3.AlertDialogDefaults.titleContentColor),
+      textContentColor = glassInk(androidx.compose.material3.AlertDialogDefaults.textContentColor),
       title = { Text(if (ticket == "waitlist") "Leave the waitlist?" else "Cancel your ticket?") },
       text = { Text("${s.name} at ${localTime(s.startMs)}. ${if (s.fixed) "Your seat goes to someone on the waitlist." else ""}") },
       confirmButton = {
@@ -443,7 +465,7 @@ private fun Action(s: Screening, now: Long, onEnter: () -> Unit, big: Boolean = 
 private fun Featured(s: Screening, now: Long, onEnter: () -> Unit) {
   val friends by Theatre.friends.collectAsState()
   val phase = Theatre.phase(s, now)
-  Surface(shape = RoundedCornerShape(30.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp).fillMaxWidth()) {
+  Surface(shape = RoundedCornerShape(30.dp), color = glassFill(MaterialTheme.colorScheme.surfaceContainerHigh), contentColor = glassInk(MaterialTheme.colorScheme.onSurface), modifier = (Modifier.padding(horizontal = 16.dp, vertical = 8.dp).fillMaxWidth()).glassIf(RoundedCornerShape(30.dp))) {
     Column {
       Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f)) {
         AsyncImage(model = s.backdrop ?: s.poster, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
@@ -471,13 +493,13 @@ private fun Featured(s: Screening, now: Long, onEnter: () -> Unit) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
           SeatChip(s)
           if (s.runtime > 0) {
-            Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.surfaceContainerHighest) {
+            Surface(shape = RoundedCornerShape(8.dp), color = glassFill(MaterialTheme.colorScheme.surfaceContainerHighest), contentColor = glassInk(MaterialTheme.colorScheme.onSurface), modifier = Modifier.glassIf(RoundedCornerShape(8.dp))) {
               Text(span(s.runtime * 60_000L), style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp))
             }
           }
         }
         FriendsGoing(friends[s.id].orEmpty())
-        if (s.note.isNotBlank()) Text(s.note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (s.note.isNotBlank()) Text(s.note, style = MaterialTheme.typography.bodySmall, color = mutedInk())
         Action(s, now, onEnter, big = true)
       }
     }
@@ -488,7 +510,7 @@ private fun Featured(s: Screening, now: Long, onEnter: () -> Unit) {
 private fun ScreeningCard(s: Screening, now: Long, onEnter: () -> Unit, modifier: Modifier) {
   val friends by Theatre.friends.collectAsState()
   val phase = Theatre.phase(s, now)
-  Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainer, modifier = modifier.padding(horizontal = 16.dp, vertical = 5.dp).fillMaxWidth()) {
+  Surface(shape = RoundedCornerShape(24.dp), color = glassFill(MaterialTheme.colorScheme.surfaceContainer), contentColor = glassInk(MaterialTheme.colorScheme.onSurface), modifier = (modifier.padding(horizontal = 16.dp, vertical = 5.dp).fillMaxWidth()).glassIf(RoundedCornerShape(24.dp))) {
     Row(Modifier.padding(12.dp)) {
       Box {
         AsyncImage(
@@ -505,7 +527,7 @@ private fun ScreeningCard(s: Screening, now: Long, onEnter: () -> Unit, modifier
           Text(localTime(s.startMs), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
           if (s.runtime > 0) {
             Spacer(Modifier.width(8.dp))
-            Text(span(s.runtime * 60_000L), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 3.dp))
+            Text(span(s.runtime * 60_000L), style = MaterialTheme.typography.labelMedium, color = mutedInk(), modifier = Modifier.padding(bottom = 3.dp))
           }
         }
         Text(s.name + (s.year?.let { " ($it)" } ?: ""), style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -517,7 +539,7 @@ private fun ScreeningCard(s: Screening, now: Long, onEnter: () -> Unit, modifier
         if (phase == ShowPhase.Upcoming && s.startMs - now < 3 * 3_600_000L) {
           Text("Starts in ${span(s.startMs - now)}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
         }
-        if (s.note.isNotBlank()) Text(s.note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (s.note.isNotBlank()) Text(s.note, style = MaterialTheme.typography.bodySmall, color = mutedInk())
         Spacer(Modifier.height(2.dp))
         Action(s, now, onEnter)
       }
@@ -544,9 +566,9 @@ fun TheatreRowCard(s: Screening, now: Long, onClick: () -> Unit) {
     }
     Text(s.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp, start = 2.dp))
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 2.dp)) {
-      Icon(Icons.Rounded.Groups, contentDescription = null, modifier = Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+      Icon(Icons.Rounded.Groups, contentDescription = null, modifier = Modifier.size(14.dp), tint = mutedInk())
       Spacer(Modifier.width(4.dp))
-      Text(if (s.fixed) "${s.booked} booked" else "Open", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+      Text(if (s.fixed) "${s.booked} booked" else "Open", style = MaterialTheme.typography.bodySmall, color = mutedInk())
     }
   }
 }
