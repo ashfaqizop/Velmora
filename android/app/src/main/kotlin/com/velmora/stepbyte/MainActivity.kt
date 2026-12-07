@@ -1506,6 +1506,7 @@ class MainActivity : ComponentActivity() {
                   currentRoute != "podcast_video" &&
                   currentRoute != "uptime" &&
                   currentRoute != "wrapped" &&
+                  currentRoute?.startsWith("velmora/wrapped") != true &&
                   currentRoute?.startsWith("settings") != true
               ) {
                 Box {
@@ -1653,6 +1654,7 @@ class MainActivity : ComponentActivity() {
                     currentRoute != "podcast_video" &&
                     currentRoute != "uptime" &&
                     currentRoute != "wrapped" &&
+                  currentRoute?.startsWith("velmora/wrapped") != true &&
                     currentRoute?.startsWith("settings") != true
                 ) {
                   BottomSheetPlayer(

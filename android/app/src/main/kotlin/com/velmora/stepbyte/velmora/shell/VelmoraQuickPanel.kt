@@ -112,6 +112,17 @@ fun VelmoraQuickPanel(
             )
             add(
               Material3SettingsItem(
+                title = { Text("Wrapped") },
+                description = { Text("Your That's a Wrap: what you watched, week by week") },
+                icon = painterResource(R.drawable.ic_velmora_wrapped),
+                onClick = {
+                  onDismissRequest()
+                  onNavigate("velmora/wrapped/watch")
+                },
+              ),
+            )
+            add(
+              Material3SettingsItem(
                 title = { Text("Velmora Social") },
                 description = { Text("Your profile, friends and what they watch") },
                 icon = painterResource(R.drawable.person),

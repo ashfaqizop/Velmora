@@ -147,6 +147,9 @@ fun NavGraphBuilder.velmoraGraph(navController: NavController) {
     CollectionScreen(entry.arguments?.getString("id") ?: "", navController)
   }
   composable(VRoutes.MY_LIST) { MyListScreen(navController) }
+  composable("velmora/wrapped/{side}", arguments = listOf(navArgument("side") { type = NavType.StringType })) { entry ->
+    com.velmora.stepbyte.velmora.wrapped.ui.WrappedScreen(navController, entry.arguments?.getString("side") ?: "music")
+  }
   composable(
     com.velmora.stepbyte.velmora.social.SocialLinks.ROUTE,
     arguments = listOf(navArgument("to") { type = NavType.StringType; defaultValue = "/" }),
@@ -222,6 +225,7 @@ fun VelmoraHomeScreen(navController: NavController) {
         OfflineBanner("You're offline. These are the rows from last time.", onRetry = { scope.launch { HomeFeed.load(context, force = true) } })
       }
     }
+    item(key = "wrapped_ready") { com.velmora.stepbyte.velmora.wrapped.ui.WrappedHomeCard(navController) }
     if (spotlight.isNotEmpty()) {
       item(key = "hero") { HeroCarousel(spotlight, onOpen = { navController.openTitle(it) }) }
     } else if (loading || (rails.isEmpty() && error == null)) {

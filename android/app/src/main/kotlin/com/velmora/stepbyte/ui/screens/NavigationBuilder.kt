@@ -121,7 +121,9 @@ fun NavGraphBuilder.navigationBuilder(
 
   composable("stats") { StatsScreen(navController) }
 
-  composable("wrapped") { com.velmora.stepbyte.ui.screens.wrapped.WrappedScreen(navController) }
+  // Echo's old Wrapped is replaced: every way in opens Velmora's, on the music side.
+  // (The Velmora-mode route, velmora/wrapped/{side}, lives in velmoraGraph.)
+  composable("wrapped") { com.velmora.stepbyte.velmora.wrapped.ui.WrappedScreen(navController, "music") }
 
   composable("mood_and_genres") { MoodAndGenresScreen(navController, scrollBehavior) }
 
