@@ -222,6 +222,7 @@ import com.velmora.stepbyte.ui.component.*
 import com.velmora.stepbyte.ui.component.AppFloatingNavBar
 import com.velmora.stepbyte.ui.component.GlassEffectConfig
 import com.velmora.stepbyte.ui.component.LocalAppBackdrop
+import com.velmora.stepbyte.ui.component.LocalGlassAmbient
 import com.velmora.stepbyte.ui.component.LocalGlassEffectConfig
 import com.velmora.stepbyte.ui.component.RingtoneProgressDialog
 import com.velmora.stepbyte.ui.component.RingtoneTrimmerDialog
@@ -1393,6 +1394,10 @@ class MainActivity : ComponentActivity() {
         CompositionLocalProvider(
           LocalHapticFeedback provides customHapticFeedback,
           LocalGlassEffectConfig provides glassEffectConfig,
+          LocalGlassAmbient provides
+            com.velmora.stepbyte.ui.component.glass.rememberGlassAmbient(
+              if (glassEffectConfig.globalEnabled) mediaMetadata?.thumbnailUrl else null
+            ),
           LocalAppBackdrop provides appBackdrop,
           LocalRingtoneViewModel provides ringtoneViewModel,
           LocalDatabase provides database,
