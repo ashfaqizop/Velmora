@@ -421,6 +421,7 @@ class MainActivity : ComponentActivity() {
     com.velmora.stepbyte.velmora.library.VelmoraLibrary.init(this)
     com.velmora.stepbyte.velmora.wrapped.WrappedLog.init(this)
     com.velmora.stepbyte.velmora.wrapped.WrappedSync.start()
+    com.velmora.stepbyte.velmora.wrapped.share.WrappedReady.schedule(this)
     com.velmora.stepbyte.velmora.downloads.VelmoraDownloads.init(this)
     com.velmora.stepbyte.velmora.theatre.Theatre.start(this)
     com.velmora.stepbyte.velmora.notices.Notices.init(this)
@@ -1147,6 +1148,12 @@ class MainActivity : ComponentActivity() {
             switchModeNow(AppMode.VELMORA)
             kotlinx.coroutines.delay(250)
             navController.navigate(com.velmora.stepbyte.velmora.shell.VelmoraRoutes.DOWNLOADS) { launchSingleTop = true }
+          } else if (req != null && req.startsWith("wrapped:")) {
+            // A "Wrapped is ready" notice: the Wrapped of that side.
+            com.velmora.stepbyte.velmora.downloads.OpenRequests.flow.value = null
+            switchModeNow(AppMode.VELMORA)
+            kotlinx.coroutines.delay(250)
+            runCatching { navController.navigate("velmora/wrapped/" + req.substringAfter("wrapped:")) { launchSingleTop = true } }
           } else if (req != null && req.startsWith("theatre")) {
             // A Theatre reminder: the tab, and the screening if it's on.
             com.velmora.stepbyte.velmora.downloads.OpenRequests.flow.value = null
@@ -2049,6 +2056,11 @@ class MainActivity : ComponentActivity() {
     }
     intent.data?.takeIf { it.scheme == com.velmora.stepbyte.BuildConfig.VELMORA_SCHEME && it.host == "theatre" }?.let { link ->
       com.velmora.stepbyte.velmora.downloads.OpenRequests.flow.value = "theatre:" + (link.pathSegments.firstOrNull() ?: "")
+      return
+    }
+    intent.getStringExtra(com.velmora.stepbyte.velmora.wrapped.share.WrappedReady.EXTRA_OPEN)?.let {
+      com.velmora.stepbyte.velmora.downloads.OpenRequests.flow.value = "wrapped:$it"
+      intent.removeExtra(com.velmora.stepbyte.velmora.wrapped.share.WrappedReady.EXTRA_OPEN)
       return
     }
     intent.getStringExtra("velmora_open")?.let {

@@ -126,6 +126,7 @@ val VELMORA_SECTIONS =
     VelmoraSection("watching", "Watching", "Mobile data, next episode, subtitles, Live TV", Icons.Rounded.Theaters),
     VelmoraSection("downloads", "Downloads", "Wi-Fi only, quality and space", Icons.Rounded.Download),
     VelmoraSection("theatre", "Theatre", "Reminders and source checks", Icons.Rounded.NotificationsActive),
+    VelmoraSection("wrapped", "Wrapped", "Notices when your weekly, monthly and yearly recaps are out", Icons.Rounded.Insights),
     VelmoraSection("privacy", "Privacy", "Anonymous counts and what Social shows", Icons.Rounded.Insights),
   )
 
@@ -142,6 +143,7 @@ fun VelmoraSettingsScreen(section: String, navController: NavController) {
           "watching" -> WatchingPage()
           "downloads" -> DownloadsPage(navController)
           "theatre" -> TheatrePage()
+          "wrapped" -> WrappedPage()
           "privacy" -> PrivacyPage(navController, snackbar)
         }
       }
@@ -515,6 +517,35 @@ private fun DownloadsPage(navController: NavController) {
           description = { Text("What's on this phone, and how much space is left") },
           trailingContent = { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null) },
           onClick = { navController.navigate(VelmoraRoutes.DOWNLOADS) },
+        ),
+      ),
+  )
+}
+
+// ── Wrapped ──
+
+@Composable
+private fun WrappedPage() {
+  val context = LocalContext.current
+  var ready by remember { mutableStateOf(com.velmora.stepbyte.velmora.wrapped.share.WrappedReady.enabled(context)) }
+  Material3SettingsGroup(
+    title = "Notices",
+    items =
+      listOf(
+        Material3SettingsItem(
+          icon = icon(Icons.Rounded.Notifications),
+          title = { Text("Wrapped ready notifications") },
+          description = { Text("Once a week, month or year, around 10 am, when a new Wrapped is out and has something in it") },
+          trailingContent = {
+            Toggle(ready) {
+              ready = it
+              com.velmora.stepbyte.velmora.wrapped.share.WrappedReady.setEnabled(context, it)
+            }
+          },
+          onClick = {
+            ready = !ready
+            com.velmora.stepbyte.velmora.wrapped.share.WrappedReady.setEnabled(context, ready)
+          },
         ),
       ),
   )
