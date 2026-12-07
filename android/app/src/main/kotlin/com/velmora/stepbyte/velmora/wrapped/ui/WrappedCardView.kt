@@ -88,12 +88,13 @@ fun WrappedCardView(card: StoryCard, preset: Preset, me: WrappedMe, animate: Boo
       .then(if (terminal) Modifier.drawBehind { corners(look.accent.copy(alpha = 0.8f)) } else Modifier),
   ) {
     val compact = maxHeight < 680.dp
+    val textWidth = maxWidth - 56.dp
     Column(
       Modifier.fillMaxSize().padding(horizontal = 28.dp, vertical = 20.dp),
       verticalArrangement = Arrangement.spacedBy(if (compact) 12.dp else 18.dp, Alignment.CenterVertically),
       horizontalAlignment = if (center) Alignment.CenterHorizontally else Alignment.Start,
     ) {
-      val ctx = Ctx(look, center, terminal, compact, animate, maxWidth - 56.dp)
+      val ctx = Ctx(look, center, terminal, compact, animate, textWidth)
       when {
         card.layout == Layout.NUMBER && card.big != null -> NumberLayout(card, ctx)
         card.layout == Layout.HERO && card.hero != null -> HeroLayout(card, ctx)

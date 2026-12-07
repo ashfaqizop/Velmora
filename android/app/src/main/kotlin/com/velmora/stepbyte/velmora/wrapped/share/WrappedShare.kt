@@ -75,7 +75,7 @@ object WrappedShare {
       SharePainter(app, card, preset, size, index, total, rangeLabel, bg, pics.firstOrNull(), pics.drop(1)).draw()
     }
 
-  private fun safeName(name: String): String = name.replace(Regex("[<>:\"/\\|?*]+"), "").replace(Regex("\s+"), " ").trim().ifEmpty { "Velmora Wrapped" }
+  private fun safeName(name: String): String = name.replace(Regex("[<>:\"/\\|?*]+"), "").replace(Regex("\\s+"), " ").trim().ifEmpty { "Velmora Wrapped" }
 
   /** True on Android 8 to 9, where saving to Pictures needs the storage permission the caller has to ask for. */
   fun needsLegacyStoragePermission(context: Context): Boolean =

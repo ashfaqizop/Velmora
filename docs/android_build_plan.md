@@ -394,3 +394,16 @@ Android shipped in 0.6.7. Desktop then got Reimagined, MovieLinkBD and Phase 4
 The shared shapes live in `velmora/wrapped/WrappedModel.kt`, mirroring
 desktop's `wrapped.rs`, `watchlog.ts` and `story.ts`, so a phone and a PC tell
 the same story from the same account.
+
+## Next update after 0.8.0: the glass update
+
+Decided 2026-12-07. Android gets three looks:
+
+- **Material You**, as now.
+- **Liquid Glass**, re-toned (tint, contrast, edges and text legibility
+  tuned so it reads well on any poster or wallpaper), heavily polished, and
+  carried onto every screen instead of only the bars and the player.
+- **Frosted Glass**, new: every screen on a blurred backdrop taken from what
+  is on it (poster, cover, Home hero), with translucent tinted panels, grain
+  and bright edges. Live blur through Haze on Android 12 and up; on 8 to 11 the
+  backdrop is blurred once as a bitmap, so the look holds on every version.
