@@ -83,6 +83,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.unit.sp
+import com.velmora.stepbyte.ui.component.motion.JellyCapsule
+import com.velmora.stepbyte.ui.component.motion.glassPress
+import com.velmora.stepbyte.ui.component.motion.trackFingerX
 import com.velmora.stepbyte.R
 import com.velmora.stepbyte.constants.MiniPlayerHeight
 import com.velmora.stepbyte.constants.NavigationBarHeight
@@ -329,6 +332,9 @@ private fun ToolbarItemsContainer(
   val itemWidths = remember { mutableStateMapOf<Screens, Dp>() }
   val itemPositions = remember { mutableStateMapOf<Screens, Dp>() }
 
+  val glassMotion = LocalGlassEffectConfig.current.isEnabledFor(GlassComponent.NAV_BAR)
+  var fingerX by remember { mutableStateOf<Float?>(null) }
+
   val activeScreen = items.find { isSelected(it) }
   val targetWidth = itemWidths[activeScreen] ?: 0.dp
   val targetPosition = itemPositions[activeScreen] ?: 0.dp
@@ -351,7 +357,16 @@ private fun ToolbarItemsContainer(
 
   Box(modifier = Modifier.height(IntrinsicSize.Min)) {
     Box(modifier = Modifier.matchParentSize()) {
-      if (targetWidth > 0.dp) {
+      if (targetWidth > 0.dp && glassMotion) {
+        JellyCapsule(
+          targetLeft = with(density) { targetPosition.toPx() },
+          targetWidth = with(density) { targetWidth.toPx() },
+          color = floatingToolbarSelectedItemContainerColor(pureBlack),
+          cornerRadius = 24.dp,
+          modifier = Modifier.fillMaxSize(),
+          fingerCenterX = fingerX,
+        )
+      } else if (targetWidth > 0.dp) {
         Box(
           modifier =
             Modifier.offset(x = slidingPillOffset)
@@ -365,7 +380,10 @@ private fun ToolbarItemsContainer(
       }
     }
 
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    Row(
+      verticalAlignment = Alignment.CenterVertically,
+      modifier = Modifier.trackFingerX(enabled = glassMotion) { fingerX = it },
+    ) {
       items.forEach { screen ->
         val selected = isSelected(screen)
         FloatingNavigationToolbarItem(
@@ -606,9 +624,10 @@ private fun FloatingNavigationToolbarItem(
 
   val interactionSource = remember { MutableInteractionSource() }
   val isPressed by interactionSource.collectIsPressedAsState()
+  val glassMotion = LocalGlassEffectConfig.current.isEnabledFor(GlassComponent.NAV_BAR)
   val pressScale by
     animateFloatAsState(
-      targetValue = if (isPressed) 0.91f else 1f,
+      targetValue = if (isPressed && !glassMotion) 0.91f else 1f,
       animationSpec =
         spring(
           dampingRatio = Spring.DampingRatioMediumBouncy,
@@ -621,6 +640,7 @@ private fun FloatingNavigationToolbarItem(
     modifier =
       modifier
         .scale(pressScale)
+        .glassPress(interactionSource, enabled = glassMotion, shape = shape)
         .clip(shape)
         .combinedClickable(
           interactionSource = interactionSource,

@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -56,6 +57,9 @@ import com.velmora.stepbyte.R
 import com.velmora.stepbyte.constants.SwipeSensitivityKey
 import com.velmora.stepbyte.constants.SwipeThumbnailKey
 import com.velmora.stepbyte.extensions.togglePlayPause
+import com.velmora.stepbyte.ui.component.LocalGlassEffectConfig
+import com.velmora.stepbyte.ui.component.motion.glassPress
+import com.velmora.stepbyte.ui.component.motion.glassTouch
 import com.velmora.stepbyte.utils.rememberPreference
 import kotlin.math.abs
 import kotlin.math.exp
@@ -140,9 +144,11 @@ fun FloatingMiniPlayer(
   // iOS 26 style press response: the whole glass pill grows slightly while touched.
   val pressInteractionSource = remember { MutableInteractionSource() }
   val isPressed by pressInteractionSource.collectIsPressedAsState()
+  // Glass swells (and lights up under the finger) through glassPress instead.
+  val glassMotion = LocalGlassEffectConfig.current.globalEnabled
   val pressScale by
     animateFloatAsState(
-      targetValue = if (isPressed) 1.04f else 1f,
+      targetValue = if (isPressed && !glassMotion) 1.04f else 1f,
       animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
       label = "accessoryPressScale",
     )
@@ -157,6 +163,7 @@ fun FloatingMiniPlayer(
           scaleX = pressScale
           scaleY = pressScale
         }
+        .glassPress(pressInteractionSource, shape = RoundedCornerShape(percent = 50))
         .then(modifier)
         .clipToBounds()
         .then(
@@ -285,7 +292,7 @@ fun FloatingMiniPlayer(
 
       IconButton(
         onClick = { playerConnection.togglePlayPause() },
-        modifier = Modifier.size(controlSize),
+        modifier = Modifier.size(controlSize).glassTouch(shape = CircleShape),
       ) {
         Icon(
           painter = painterResource(if (isPlaying) R.drawable.pause else R.drawable.play),
@@ -297,7 +304,7 @@ fun FloatingMiniPlayer(
       if (!isInline) {
         IconButton(
           onClick = { playerConnection.seekToNext() },
-          modifier = Modifier.size(controlSize),
+          modifier = Modifier.size(controlSize).glassTouch(shape = CircleShape),
         ) {
           Icon(
             painter = painterResource(R.drawable.skip_next),

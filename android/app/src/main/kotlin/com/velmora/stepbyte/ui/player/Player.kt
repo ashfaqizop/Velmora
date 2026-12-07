@@ -224,7 +224,9 @@ import com.velmora.stepbyte.ui.component.BottomSheetState
 import com.velmora.stepbyte.ui.component.HeartBurstIcon
 import com.velmora.stepbyte.ui.component.Icon as MIcon
 import com.velmora.stepbyte.ui.component.LocalBottomSheetPageState
+import com.velmora.stepbyte.ui.component.LocalGlassEffectConfig
 import com.velmora.stepbyte.ui.component.LocalMenuState
+import com.velmora.stepbyte.ui.component.motion.glassPress
 import com.velmora.stepbyte.ui.component.Lyrics
 import com.velmora.stepbyte.ui.component.PlayerSliderTrack
 import com.velmora.stepbyte.ui.component.ResizableIconButton
@@ -1656,6 +1658,7 @@ fun BottomSheetPlayer(
         durationState = durationState,
         isInlineWithNav = isInlineWithNav,
         onClick = { state.expandSoft() },
+        sheetProgress = { state.progress },
       )
     },
   ) {
@@ -2906,37 +2909,39 @@ fun BottomSheetPlayer(
             val isSeekBackPressed by seekBackInteractionSource.collectIsPressedAsState()
             val isSeekForwardPressed by seekForwardInteractionSource.collectIsPressedAsState()
 
+            // Glass swells on press (glassPress); the old shrink would fight it.
+            val glassControls = LocalGlassEffectConfig.current.globalEnabled
             val playPauseScale by
               animateFloatAsState(
-                targetValue = if (isPlayPausePressed) 0.9f else 1f,
+                targetValue = if (isPlayPausePressed && !glassControls) 0.9f else 1f,
                 animationSpec = spring(dampingRatio = 0.6f, stiffness = 500f),
                 label = "playPauseScale",
               )
 
             val backButtonScale by
               animateFloatAsState(
-                targetValue = if (isBackPressed) 0.9f else 1f,
+                targetValue = if (isBackPressed && !glassControls) 0.9f else 1f,
                 animationSpec = spring(dampingRatio = 0.6f, stiffness = 500f),
                 label = "backButtonScale",
               )
 
             val nextButtonScale by
               animateFloatAsState(
-                targetValue = if (isNextPressed) 0.9f else 1f,
+                targetValue = if (isNextPressed && !glassControls) 0.9f else 1f,
                 animationSpec = spring(dampingRatio = 0.6f, stiffness = 500f),
                 label = "nextButtonScale",
               )
 
             val seekBackScale by
               animateFloatAsState(
-                targetValue = if (isSeekBackPressed) 0.9f else 1f,
+                targetValue = if (isSeekBackPressed && !glassControls) 0.9f else 1f,
                 animationSpec = spring(dampingRatio = 0.6f, stiffness = 500f),
                 label = "seekBackScale",
               )
 
             val seekForwardScale by
               animateFloatAsState(
-                targetValue = if (isSeekForwardPressed) 0.9f else 1f,
+                targetValue = if (isSeekForwardPressed && !glassControls) 0.9f else 1f,
                 animationSpec = spring(dampingRatio = 0.6f, stiffness = 500f),
                 label = "seekForwardScale",
               )
@@ -2970,7 +2975,7 @@ fun BottomSheetPlayer(
                   Modifier.size(mainButtonSize).graphicsLayer {
                     scaleX = backButtonScale
                     scaleY = backButtonScale
-                  },
+                  }.glassPress(backInteractionSource, shape = mainButtonSquircle),
               ) {
                 Icon(
                   painter = painterResource(R.drawable.skip_previous),
@@ -2994,7 +2999,7 @@ fun BottomSheetPlayer(
                     Modifier.size(48.dp).graphicsLayer {
                       scaleX = seekBackScale
                       scaleY = seekBackScale
-                    },
+                    }.glassPress(seekBackInteractionSource, shape = seekButtonSquircle),
                 ) {
                   Icon(
                     painter = painterResource(R.drawable.ic_replay_10),
@@ -3058,7 +3063,7 @@ fun BottomSheetPlayer(
                   Modifier.size(mainButtonSize).graphicsLayer {
                     scaleX = playPauseScale
                     scaleY = playPauseScale
-                  },
+                  }.glassPress(playPauseInteractionSource, shape = mainButtonSquircle),
               ) {
                 Row(
                   verticalAlignment = Alignment.CenterVertically,
@@ -3101,7 +3106,7 @@ fun BottomSheetPlayer(
                     Modifier.size(48.dp).graphicsLayer {
                       scaleX = seekForwardScale
                       scaleY = seekForwardScale
-                    },
+                    }.glassPress(seekForwardInteractionSource, shape = seekButtonSquircle),
                 ) {
                   Icon(
                     painter = painterResource(R.drawable.ic_forward_10),
@@ -3127,7 +3132,7 @@ fun BottomSheetPlayer(
                   Modifier.size(mainButtonSize).graphicsLayer {
                     scaleX = nextButtonScale
                     scaleY = nextButtonScale
-                  },
+                  }.glassPress(nextInteractionSource, shape = mainButtonSquircle),
               ) {
                 Icon(
                   painter = painterResource(R.drawable.skip_next),

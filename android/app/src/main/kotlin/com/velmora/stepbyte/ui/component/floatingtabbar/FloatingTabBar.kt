@@ -87,6 +87,11 @@ import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.velmora.stepbyte.ui.component.GlassComponent
+import com.velmora.stepbyte.ui.component.LocalGlassEffectConfig
+import com.velmora.stepbyte.ui.component.motion.JellyCapsule
+import com.velmora.stepbyte.ui.component.motion.glassTouch
+import com.velmora.stepbyte.ui.component.motion.trackFingerX
 
 /**
  * A floating tab bar that can transition between inline and expanded states.
@@ -482,6 +487,7 @@ private fun SharedTransitionScope.InlineTab(
           animatedVisibilityScope = animatedVisibilityScope,
           zIndexInOverlay = 1f,
         )
+        .glassTouch(enabled = LocalGlassEffectConfig.current.isEnabledFor(GlassComponent.NAV_BAR), shape = shapes.tabBarShape)
         .shadow(shape = shapes.tabBarShape, elevation = elevations.inlineElevation)
         .background(color = colors.backgroundColor, shape = shapes.tabBarShape)
         .clip(shapes.tabBarShape)
@@ -536,6 +542,10 @@ private fun SharedTransitionScope.InlineStandaloneTab(
           sharedContentState = rememberSharedContentState("standaloneTab"),
           animatedVisibilityScope = animatedVisibilityScope,
           zIndexInOverlay = 1f,
+        )
+        .glassTouch(
+          enabled = LocalGlassEffectConfig.current.isEnabledFor(GlassComponent.NAV_BAR),
+          shape = shapes.standaloneTabShape,
         )
         .shadow(shape = shapes.standaloneTabShape, elevation = elevations.inlineElevation)
         .background(color = colors.backgroundColor, shape = shapes.standaloneTabShape)
@@ -711,6 +721,9 @@ private fun SharedTransitionScope.ExpandedTabs(
   val tabHeights = remember { mutableStateMapOf<Int, Dp>() }
   val tabOffsets = remember { mutableStateMapOf<Int, Dp>() }
   val density = LocalDensity.current
+  // Glass look: the capsule is a jelly that stretches between tabs and follows a held finger.
+  val glassMotion = LocalGlassEffectConfig.current.isEnabledFor(GlassComponent.NAV_BAR)
+  var fingerX by remember { mutableStateOf<Float?>(null) }
 
   val selectedIndex = scope.tabs.indexOfFirst { it.key == selectedTabKey }.takeIf { it >= 0 } ?: 0
   val targetWidth = tabWidths[selectedIndex] ?: 0.dp
@@ -753,7 +766,16 @@ private fun SharedTransitionScope.ExpandedTabs(
         .wrapContentWidth(align = Alignment.Start, unbounded = true)
         .animateContentSize(),
   ) {
-    if (targetWidth > 0.dp) {
+    if (targetWidth > 0.dp && glassMotion) {
+      JellyCapsule(
+        targetLeft = with(density) { targetOffset.toPx() },
+        targetWidth = with(density) { targetWidth.toPx() },
+        color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.25f),
+        height = 52.dp,
+        modifier = Modifier.matchParentSize(),
+        fingerCenterX = fingerX,
+      )
+    } else if (targetWidth > 0.dp) {
       Box(
         Modifier.offset(x = animatedOffset)
           .width(animatedWidth)
@@ -766,6 +788,7 @@ private fun SharedTransitionScope.ExpandedTabs(
     Row(
       horizontalArrangement = Arrangement.spacedBy(sizes.tabSpacing),
       verticalAlignment = Alignment.CenterVertically,
+      modifier = Modifier.trackFingerX(enabled = glassMotion) { fingerX = it },
     ) {
       scope.tabs.forEachIndexed { index, tab ->
         Tab(
@@ -807,6 +830,7 @@ private fun SharedTransitionScope.ExpandedTabs(
                 tabOffsets[index] = with(density) { coords.positionInParent().x.toDp() }
               }
               .skipToLookaheadSize()
+              .glassTouch(enabled = glassMotion, shape = shapes.tabShape)
               .clip(shapes.tabShape)
               .combinedClickable(
                 onClick = tab.onClick,
@@ -842,6 +866,10 @@ private fun SharedTransitionScope.ExpandedStandaloneTab(
           sharedContentState = rememberSharedContentState("standaloneTab"),
           animatedVisibilityScope = animatedVisibilityScope,
           zIndexInOverlay = 1f,
+        )
+        .glassTouch(
+          enabled = LocalGlassEffectConfig.current.isEnabledFor(GlassComponent.NAV_BAR),
+          shape = shapes.standaloneTabShape,
         )
         .shadow(shape = shapes.standaloneTabShape, elevation = elevations.expandedElevation)
         .background(color = colors.backgroundColor, shape = shapes.standaloneTabShape)

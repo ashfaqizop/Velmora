@@ -50,6 +50,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableLongState
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -128,6 +130,7 @@ import com.velmora.stepbyte.ui.component.Icon as MIcon
 import com.velmora.stepbyte.ui.component.LocalGlassEffectConfig
 import com.velmora.stepbyte.ui.component.isGlassSupported
 import com.velmora.stepbyte.ui.component.liquidGlass
+import com.velmora.stepbyte.ui.component.motion.glassTouch
 import com.velmora.stepbyte.ui.screens.settings.DarkMode
 import com.velmora.stepbyte.ui.theme.PlayerColorExtractor
 import com.velmora.stepbyte.utils.rememberEnumPreference
@@ -177,6 +180,21 @@ class ProgressState(
     }
 }
 
+/** The pill finishes morphing at this sheet progress: the mini content has faded out by then. */
+private const val MINI_MORPH_END = 0.25f
+
+/** 0 while the sheet is collapsed, 1 once the pill has fully become the player surface. */
+@Composable
+private fun rememberMiniMorph(sheetProgress: () -> Float, enabled: Boolean): State<Float> =
+  remember(enabled, sheetProgress) {
+    derivedStateOf { if (enabled) (sheetProgress() / MINI_MORPH_END).coerceIn(0f, 1f) else 0f }
+  }
+
+/** Pill corners relax toward the full player's 16dp corners as [t] goes 0 to 1. */
+private fun miniMorphShape(t: Float, pillHeight: androidx.compose.ui.unit.Dp): RoundedCornerShape =
+  if (t <= 0f) RoundedCornerShape(percent = 50)
+  else RoundedCornerShape((pillHeight / 2) * (1f - t) + 16.dp * t)
+
 @Composable
 fun MiniPlayer(
   positionState: MutableLongState,
@@ -184,6 +202,7 @@ fun MiniPlayer(
   modifier: Modifier = Modifier,
   isInlineWithNav: Boolean = false,
   onClick: () -> Unit = {},
+  sheetProgress: () -> Float = { 0f },
 ) {
   val useNewMiniPlayerDesign by rememberPreference(UseNewMiniPlayerDesignKey, true)
 
@@ -228,11 +247,13 @@ fun MiniPlayer(
       "MiniPlayer - isFollowTheme: $isFollowTheme, globalPureBlack: $globalPureBlack, pureBlackMini: $pureBlackMini, pureBlack final: $pureBlack, bgTint: $bgTint",
     )
 
+    // Glass: as the sheet opens the pill relaxes its corners and insets toward the full player.
+    val morphT by rememberMiniMorph(sheetProgress, useGlass)
     val tabBarContentModifier =
       if (useGlass) {
         Modifier.liquidGlass(
           config = glassConfig,
-          shape = RoundedCornerShape(percent = 50),
+          shape = miniMorphShape(morphT, MiniPlayerHeight - 16.dp),
         )
       } else {
         Modifier.clip(RoundedCornerShape(percent = 50)).background(bgTint)
@@ -243,7 +264,7 @@ fun MiniPlayer(
         modifier
           .fillMaxWidth()
           .height(MiniPlayerHeight)
-          .padding(horizontal = 16.dp, vertical = 8.dp),
+          .padding(horizontal = 16.dp * (1f - morphT), vertical = 8.dp),
       contentAlignment = Alignment.Center,
     ) {
       FloatingMiniPlayer(
@@ -262,6 +283,7 @@ fun MiniPlayer(
       progressState = progressState,
       isInlineWithNav = isInlineWithNav,
       modifier = modifier,
+      sheetProgress = sheetProgress,
     )
   } else {
     val legacyInlineStartPadding by
@@ -291,6 +313,7 @@ private fun NewMiniPlayer(
   progressState: ProgressState,
   isInlineWithNav: Boolean = false,
   modifier: Modifier = Modifier,
+  sheetProgress: () -> Float = { 0f },
 ) {
   val playerConnection = LocalPlayerConnection.current ?: return
 
@@ -419,6 +442,7 @@ private fun NewMiniPlayer(
     else androidx.compose.material3.MaterialTheme.colorScheme.onSurface
   val errorColor = MaterialTheme.colorScheme.error
 
+  val morphT by rememberMiniMorph(sheetProgress, useGlass)
   val animatedStartPadding by
     animateDpAsState(
       targetValue =
@@ -441,9 +465,9 @@ private fun NewMiniPlayer(
       modifier
         .fillMaxWidth()
         .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Horizontal))
-        .padding(start = animatedStartPadding, end = 12.dp)
+        .padding(start = animatedStartPadding * (1f - morphT), end = 12.dp * (1f - morphT))
         .wrapContentWidth(Alignment.CenterHorizontally)
-        .widthIn(max = 340.dp)
+        .widthIn(max = 340.dp + 660.dp * morphT)
         .height(MiniPlayerHeight)
         .let { baseModifier ->
           if (swipeThumbnail) {
@@ -511,8 +535,12 @@ private fun NewMiniPlayer(
           )
           .height(MiniPlayerHeight)
           .offset { IntOffset(offsetXAnimatable.value.roundToInt(), 0) }
+          .then(
+            if (useGlass) Modifier.glassTouch(shape = miniMorphShape(morphT, MiniPlayerHeight))
+            else Modifier,
+          )
           .let { m ->
-            val shape = RoundedCornerShape(percent = 50)
+            val shape = if (useGlass) miniMorphShape(morphT, MiniPlayerHeight) else RoundedCornerShape(percent = 50)
             if (useGlass) {
                 m.clip(shape).liquidGlass(config = glassConfig, shape = shape)
               } else {
@@ -579,6 +607,7 @@ private fun NewMiniPlayer(
           onSurfaceColor = onSurfaceColor,
           primaryColor = primaryColor,
           onPrimaryColor = onPrimaryColor,
+          glassMotion = useGlass,
         )
       }
     }
@@ -1314,6 +1343,7 @@ private fun MiniPlayerControls(
   onSurfaceColor: Color,
   primaryColor: Color,
   onPrimaryColor: Color,
+  glassMotion: Boolean = false,
 ) {
   val isListenTogetherGuest = listenTogetherManager?.let { it.isGuestPlaybackRestricted } ?: false
   val isPlaying by playerConnection.isPlaying.collectAsState()
@@ -1339,7 +1369,7 @@ private fun MiniPlayerControls(
       onClick =
         if (isListenTogetherGuest) ({})
         else ({ playerConnection.player.seekToPreviousMediaItem() }),
-      modifier = Modifier.size(32.dp),
+      modifier = Modifier.size(32.dp).glassTouch(enabled = glassMotion, shape = CircleShape),
     ) {
       Icon(
         painter = painterResource(R.drawable.skip_previous),
@@ -1383,7 +1413,7 @@ private fun MiniPlayerControls(
     Box(
       contentAlignment = Alignment.Center,
       modifier =
-        Modifier.size(48.dp).clip(CircleShape).clickable {
+        Modifier.size(48.dp).glassTouch(enabled = glassMotion, shape = CircleShape).clip(CircleShape).clickable {
           if (isListenTogetherGuest) {
             playerConnection.toggleMute()
             return@clickable
@@ -1432,7 +1462,7 @@ private fun MiniPlayerControls(
     IconButton(
       enabled = canSkipNext && !isListenTogetherGuest,
       onClick = if (isListenTogetherGuest) ({}) else ({ playerConnection.player.seekToNext() }),
-      modifier = Modifier.size(32.dp),
+      modifier = Modifier.size(32.dp).glassTouch(enabled = glassMotion, shape = CircleShape),
     ) {
       Icon(
         painter = painterResource(R.drawable.skip_next),
