@@ -62,14 +62,8 @@ fun AppFloatingNavBar(
       else -> MaterialTheme.colorScheme.surfaceContainerHigh
     }
 
-  val adaptiveTextColor =
-    if (glassConfig.textColor.isSpecified) {
-      glassConfig.textColor
-    } else if (MaterialTheme.colorScheme.surface.luminance() > 0.5f) {
-      Color.Black
-    } else {
-      Color.White
-    }
+  // Ink that reads on this glass: dark on light glass, white on dark (GlassEffect.kt).
+  val adaptiveTextColor = glassContentColor(glassConfig)
 
   val selectedContentColor =
     when {

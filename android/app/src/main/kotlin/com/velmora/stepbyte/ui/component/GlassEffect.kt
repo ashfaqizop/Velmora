@@ -1,16 +1,29 @@
 /** vivimusic Project (C) 2026 Licensed under GPL-3.0 | See git history for contributors */
 package com.velmora.stepbyte.ui.component
 
+import android.graphics.Bitmap
 import android.os.Build
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageShader
+import androidx.compose.ui.graphics.ShaderBrush
+import androidx.compose.ui.graphics.TileMode
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.isSpecified
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
@@ -21,26 +34,39 @@ import com.velmora.stepbyte.ui.component.backdrop.effects.colorControls
 import com.velmora.stepbyte.ui.component.backdrop.effects.lens
 import com.velmora.stepbyte.ui.component.backdrop.highlight.Highlight
 import com.velmora.stepbyte.ui.component.backdrop.shadow.Shadow
+import kotlin.random.Random
 
 /**
- * User-configurable parameters of the liquid glass effect, sourced from DataStore preferences in
+ * The two glass looks. Liquid is clear glass that bends what's behind it (small pills and keys
+ * refract, big panels just blur). Frost is milky glass: heavier blur, more tint, a fine grain, no
+ * refraction. Material is the third look and doesn't use glass at all ([GlassEffectConfig.globalEnabled]
+ * is false then).
+ */
+enum class GlassStyle {
+  LIQUID,
+  FROST,
+}
+
+/**
+ * User-configurable parameters of the glass effect, sourced from DataStore preferences in
  * [com.velmora.stepbyte.MainActivity] and distributed through [LocalGlassEffectConfig].
  */
 @Stable
 data class GlassEffectConfig(
   val globalEnabled: Boolean = false,
-  val vibrancy: Float = 1f,
-  /** Blur in dp applied to glass pills. Defaults follow Kyant's Apple-matched recipe. */
-  val blurRadius: Float = 8f,
+  val style: GlassStyle = GlassStyle.LIQUID,
+  val vibrancy: Float = DEFAULT_VIBRANCY,
+  /** Blur in dp applied to glass pills. */
+  val blurRadius: Float = DEFAULT_BLUR_DP,
   /** 0..1, mapped to 0..[LENS_MAX_DP] dp of lens refraction height. 0.5 = Apple's 24dp. */
   val lensHeight: Float = 0.5f,
   /** 0..1, mapped to 0..[LENS_MAX_DP] dp of lens refraction amount. 0.5 = Apple's 24dp. */
   val lensAmount: Float = 0.5f,
-  val chromaticAberration: Boolean = true,
+  val chromaticAberration: Boolean = false,
   val depthEffect: Boolean = true,
-  /** [Color.Unspecified] means adaptive: light glass on light theme, dark on dark. */
+  /** [Color.Unspecified] means adaptive: tinted by what's on screen ([LocalGlassAmbient]). */
   val surfaceTintColor: Color = Color.Unspecified,
-  val surfaceOpacity: Float = 0.4f,
+  val surfaceOpacity: Float = DEFAULT_SURFACE_OPACITY,
   val textColor: Color = Color.Unspecified,
   val playerEnabled: Boolean = true,
   val miniPlayerEnabled: Boolean = true,
@@ -57,14 +83,32 @@ data class GlassEffectConfig(
         GlassComponent.MINI_PLAYER -> miniPlayerEnabled
         GlassComponent.NAV_BAR -> navBarEnabled
       }
+
+  val frost: Boolean get() = style == GlassStyle.FROST
 }
 
-/** UI surfaces that can individually opt in or out of the liquid glass effect. */
+/** UI surfaces that can individually opt in or out of the glass effect. */
 enum class GlassComponent {
   PLAYER,
   MINI_PLAYER,
   NAV_BAR,
 }
+
+/** Defaults for people who never touched the sliders (the 2026-12 re-tone). */
+const val DEFAULT_VIBRANCY = 0.4f
+const val DEFAULT_BLUR_DP = 16f
+const val DEFAULT_SURFACE_OPACITY = 0.32f
+
+/** Frost ignores the clear-glass sliders: it's always this blurred and at least this opaque. */
+internal const val FROST_BLUR_DP = 28f
+internal const val FROST_MIN_OPACITY = 0.55f
+
+/** How far the glass leans toward the colour of what's on screen. */
+internal const val LIQUID_AMBIENT_MIX = 0.28f
+internal const val FROST_AMBIENT_MIX = 0.42f
+
+/** Glass on Android 8 to 11 can't blur what's behind it, so it's this opaque instead. */
+internal const val FALLBACK_OPACITY = 0.84f
 
 /**
  * Maximum lens refraction in dp when the 0..1 preference sliders are at 1. The defaults (0.5) land
@@ -98,30 +142,94 @@ fun glassResolutionScale(blurRadiusDp: Float): Float {
 
 /**
  * The backdrop blur pipeline requires [android.graphics.RenderEffect] on a
- * [android.graphics.RenderNode], which is available from Android 12 (API 31).
+ * [android.graphics.RenderNode], which is available from Android 12 (API 31). Below that, glass
+ * draws as a frosted tint instead (see [liquidGlass]).
  */
 fun isGlassSupported(sdkInt: Int = Build.VERSION.SDK_INT): Boolean = sdkInt >= Build.VERSION_CODES.S
 
 /**
- * Maps the user-facing vibrancy preference (0..2, default 1) to a saturation multiplier. A value of
- * 1 matches the library's built-in vibrancy effect (saturation x1.5), 0 leaves colors untouched and
- * 2 doubles the saturation.
+ * Maps the user-facing vibrancy preference (0..2) to a saturation multiplier: 0 leaves colours
+ * untouched, the default 0.4 gives x1.2 (enough to keep art lively without going garish), 2
+ * doubles it.
  */
 fun glassSaturation(vibrancy: Float): Float = 1f + 0.5f * vibrancy.coerceIn(0f, 2f)
 
 val LocalGlassEffectConfig = staticCompositionLocalOf { GlassEffectConfig() }
 
-/** The backdrop content (app UI) that glass surfaces sample from. */
+/** The backdrop content (app UI) that floating glass (bars, mini player) samples from. */
 val LocalAppBackdrop = staticCompositionLocalOf<Backdrop> { error("No AppBackdrop provided") }
 
 /**
- * Renders this composable as a liquid glass surface sampling [LocalAppBackdrop].
+ * The backdrop glass *inside* a screen samples from: the screen's own background (its blurred
+ * poster or cover, see Frost's backdrop host), never the scrolling content, because a card that
+ * samples a layer it is drawn into would show itself. Null when the screen has none; glass panels
+ * then draw as tint only.
+ */
+val LocalScreenBackdrop = staticCompositionLocalOf<Backdrop?> { null }
+
+/**
+ * The main colour of what's on screen right now (the title's poster, the playing cover), so glass
+ * picks it up the way Apple's does over album art. Screens and the player set it; Unspecified
+ * means none, and the glass stays neutral.
+ */
+val LocalGlassAmbient = compositionLocalOf { Color.Unspecified }
+
+/** The colour glass is tinted with: the user's pick, else neutral leaning toward the ambient. */
+@Composable
+fun glassTint(config: GlassEffectConfig = LocalGlassEffectConfig.current): Color {
+  if (config.surfaceTintColor.isSpecified) return config.surfaceTintColor
+  val light = MaterialTheme.colorScheme.surface.luminance() > 0.5f
+  val neutral = if (light) Color(0xFFF7F7F9) else Color(0xFF17171B)
+  val ambient = LocalGlassAmbient.current
+  if (!ambient.isSpecified) return neutral
+  return lerp(neutral, ambient.copy(alpha = 1f), if (config.frost) FROST_AMBIENT_MIX else LIQUID_AMBIENT_MIX)
+}
+
+/** How opaque glass is, by look and by whether this phone can blur. */
+fun glassOpacity(config: GlassEffectConfig): Float =
+  when {
+    !isGlassSupported() -> FALLBACK_OPACITY
+    config.frost -> config.surfaceOpacity.coerceAtLeast(FROST_MIN_OPACITY)
+    else -> config.surfaceOpacity
+  }
+
+/**
+ * Text and icon colour on glass: the user's pick, else dark ink on light glass and white on dark,
+ * judged from the tint at the opacity it is actually drawn at over the theme's background.
+ */
+@Composable
+fun glassContentColor(config: GlassEffectConfig = LocalGlassEffectConfig.current): Color {
+  if (config.textColor.isSpecified) return config.textColor
+  val base = MaterialTheme.colorScheme.surface
+  val seen = lerp(base, glassTint(config), glassOpacity(config).coerceIn(0f, 1f))
+  return if (seen.luminance() > 0.42f) Color(0xFF111114) else Color.White
+}
+
+/** A tiny tile of noise, repeated over frosted glass so it reads as a material, not a gradient. */
+private val grainBrush: ShaderBrush by lazy {
+  val size = 96
+  val rnd = Random(7)
+  val px = IntArray(size * size) {
+    val v = rnd.nextInt(256)
+    (rnd.nextInt(18, 46) shl 24) or (v shl 16) or (v shl 8) or v
+  }
+  val bmp = Bitmap.createBitmap(px, size, size, Bitmap.Config.ARGB_8888)
+  ShaderBrush(ImageShader(bmp.asImageBitmap(), TileMode.Repeated, TileMode.Repeated))
+}
+
+/** The fine noise frosted glass carries. Draw over the surface tint. */
+fun Modifier.glassGrain(alpha: Float = 0.06f): Modifier = drawWithContent {
+  drawRect(grainBrush, alpha = alpha)
+  drawContent()
+}
+
+/**
+ * Renders this composable as a glass surface sampling [LocalAppBackdrop].
  *
- * Applies the configured vibrancy, blur and lens refraction effects, then draws the surface tint
- * (theme-adaptive unless the user picked a color). Effects whose parameters make them a no-op are
- * skipped entirely to keep the RenderEffect chain as short as possible, and the backdrop is
- * processed at [glassResolutionScale] of the surface resolution. Returns the receiver unchanged on
- * devices without RenderEffect support.
+ * Liquid: saturation, blur and (on small pills) lens refraction with a bright rim, then a thin tint
+ * leaning toward [LocalGlassAmbient]. Frost: heavier blur, a milkier tint and grain, no lens.
+ * On Android 8 to 11, where nothing behind can be blurred, both draw as an opaque frosted pill with
+ * the same tint, rim and shadow, so the glass never disappears.
  *
  * [applyEdgeEffects] controls the edge treatment that makes small pills read as physical glass:
  * lens refraction, the specular highlight rim and the drop shadow. It should be false for large
@@ -140,60 +248,156 @@ fun Modifier.liquidGlass(
   applyEdgeEffects: Boolean = true,
   blurRadiusDp: Float = config.blurRadius,
 ): Modifier {
-  if (!isGlassSupported()) return this
+  val tint = glassTint(config)
+  val light = MaterialTheme.colorScheme.surface.luminance() > 0.5f
+  val opacity = glassOpacity(config)
+
+  if (!isGlassSupported()) return frostedFallback(tint, opacity, shape, light, applyEdgeEffects, config.frost)
+
   val backdrop = LocalAppBackdrop.current
   val density = LocalDensity.current
-  val resolutionScale = glassResolutionScale(blurRadiusDp)
+  val blurDp = if (config.frost) maxOf(blurRadiusDp, FROST_BLUR_DP) else blurRadiusDp
+  val resolutionScale = glassResolutionScale(blurDp)
   // Pixel-sized effect parameters operate on the downscaled backdrop layer, so
   // they are pre-multiplied by the resolution scale to keep the same visual size.
-  val blurPx = with(density) { blurRadiusDp.dp.toPx() } * resolutionScale
+  val blurPx = with(density) { blurDp.dp.toPx() } * resolutionScale
   val saturation = glassSaturation(config.vibrancy)
   val lensHeightPx = with(density) { (config.lensHeight * LENS_MAX_DP).dp.toPx() } * resolutionScale
   val lensAmountPx = with(density) { (config.lensAmount * LENS_MAX_DP).dp.toPx() } * resolutionScale
-  // Apple's glass is a light material on light content and dark on dark; honor an
-  // explicit user color, otherwise follow the theme.
-  val surfaceTintColor =
-    if (config.surfaceTintColor.isSpecified) {
-      config.surfaceTintColor
-    } else if (MaterialTheme.colorScheme.surface.luminance() > 0.5f) {
-      Color(0xFFFAFAFA)
-    } else {
-      Color(0xFF121212)
-    }
+  val useLens =
+    !config.frost &&
+      applyEdgeEffects &&
+      Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+      (lensHeightPx > 0f || lensAmountPx > 0f)
 
+  val glass =
+    drawBackdrop(
+      backdrop = backdrop,
+      shape = { shape },
+      effects = {
+        if (saturation != 1f) {
+          colorControls(saturation = saturation)
+        }
+        if (blurPx > 0f) {
+          blur(blurPx)
+        }
+        if (useLens) {
+          lens(
+            refractionHeight = lensHeightPx,
+            refractionAmount = lensAmountPx,
+            depthEffect = config.depthEffect,
+            chromaticAberration = config.chromaticAberration,
+          )
+        }
+      },
+      highlight = if (applyEdgeEffects) ({ rimFor(light, config.frost) }) else null,
+      shadow = if (applyEdgeEffects) ({ shadowFor(light) }) else null,
+      onDrawSurface = {
+        if (opacity > 0f) {
+          drawRect(color = tint.copy(alpha = opacity), size = size)
+        }
+        if (config.frost) {
+          drawRect(grainBrush, alpha = 0.05f)
+        }
+      },
+      backdropScale = resolutionScale,
+    )
+  return glass
+}
+
+/** The bright rim: crisper and brighter on dark glass, softer on light glass and on frost. */
+private fun rimFor(light: Boolean, frost: Boolean): Highlight =
+  when {
+    frost -> Highlight(width = 1.dp, alpha = if (light) 0.45f else 0.35f)
+    light -> Highlight(width = 1.dp, alpha = 0.7f)
+    else -> Highlight(width = 0.8.dp, alpha = 0.9f)
+  }
+
+/** A soft drop shadow; darker on dark themes, where a faint one disappears. */
+private fun shadowFor(light: Boolean): Shadow =
+  if (light) Shadow(radius = 24.dp, color = Color.Black.copy(alpha = 0.12f))
+  else Shadow(radius = 24.dp, color = Color.Black.copy(alpha = 0.32f))
+
+/** Glass for phones that can't blur: an opaque frosted pill with a lit top edge. */
+private fun Modifier.frostedFallback(
+  tint: Color,
+  opacity: Float,
+  shape: CornerBasedShape,
+  light: Boolean,
+  edges: Boolean,
+  frost: Boolean,
+): Modifier {
+  val shadowed = if (edges) this.shadow(10.dp, shape, clip = false, ambientColor = Color.Black, spotColor = Color.Black.copy(alpha = if (light) 0.18f else 0.4f)) else this
+  val sheen =
+    Brush.verticalGradient(
+      0f to Color.White.copy(alpha = if (light) 0.22f else 0.08f),
+      0.5f to Color.Transparent,
+    )
+  val rim =
+    Brush.verticalGradient(
+      0f to Color.White.copy(alpha = if (light) 0.85f else 0.32f),
+      1f to Color.White.copy(alpha = if (light) 0.25f else 0.06f),
+    )
+  val body = shadowed.clip(shape).background(tint.copy(alpha = opacity)).background(sheen)
+  val grained = body.glassGrain(if (frost) 0.07f else 0.045f)
+  return if (edges) grained.border(1.dp, rim, shape) else grained
+}
+
+/** True when a glass look (Liquid or Frosted) is on; screens keep their Material styling otherwise. */
+@Composable
+fun glassOn(): Boolean = LocalGlassEffectConfig.current.globalEnabled
+
+/**
+ * Glass for things *inside* a screen: cards, sheets, rows, dialogs. It samples the screen's own
+ * background ([LocalScreenBackdrop], set by the screen's glass host) rather than the content, so
+ * nothing samples itself. Big surfaces get no lens (it reads as a stray band of light on them);
+ * small chips and buttons can ask for it with [lens]. Without a screen backdrop, or on Android 8 to
+ * 11, it draws as frosted tint with the same rim.
+ *
+ * Use only when [glassOn]; keep the Material background otherwise.
+ */
+@Composable
+fun Modifier.glassPanel(
+  shape: CornerBasedShape = RoundedCornerShape(24.dp),
+  lens: Boolean = false,
+  edges: Boolean = true,
+): Modifier {
+  val config = LocalGlassEffectConfig.current
+  val tint = glassTint(config)
+  val light = MaterialTheme.colorScheme.surface.luminance() > 0.5f
+  val backdrop = LocalScreenBackdrop.current
+  if (backdrop == null || !isGlassSupported()) {
+    return frostedFallback(tint, glassOpacity(config).coerceAtLeast(0.6f), shape, light, edges, config.frost)
+  }
+  val density = LocalDensity.current
+  val blurDp = if (config.frost) FROST_BLUR_DP else config.blurRadius
+  val scale = glassResolutionScale(blurDp)
+  val blurPx = with(density) { blurDp.dp.toPx() } * scale
+  val saturation = glassSaturation(config.vibrancy)
+  val lensPx = with(density) { 16.dp.toPx() } * scale
+  val useLens = lens && !config.frost && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+  val opacity = glassOpacity(config)
   return drawBackdrop(
     backdrop = backdrop,
     shape = { shape },
     effects = {
-      if (saturation != 1f) {
-        colorControls(saturation = saturation)
-      }
-      if (blurPx > 0f) {
-        blur(blurPx)
-      }
-      if (
-        applyEdgeEffects &&
-          Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-          (lensHeightPx > 0f || lensAmountPx > 0f)
-      ) {
+      if (saturation != 1f) colorControls(saturation = saturation)
+      if (blurPx > 0f) blur(blurPx)
+      if (useLens) {
         lens(
-          refractionHeight = lensHeightPx,
-          refractionAmount = lensAmountPx,
+          refractionHeight = lensPx,
+          refractionAmount = lensPx,
           depthEffect = config.depthEffect,
           chromaticAberration = config.chromaticAberration,
         )
       }
     },
-    highlight = if (applyEdgeEffects) ({ Highlight.Default }) else null,
-    shadow = if (applyEdgeEffects) ({ Shadow.Default }) else null,
+    highlight = if (edges) ({ rimFor(light, config.frost) }) else null,
+    shadow = if (edges) ({ shadowFor(light) }) else null,
     onDrawSurface = {
-      if (config.surfaceOpacity > 0f) {
-        drawRect(
-          color = surfaceTintColor.copy(alpha = config.surfaceOpacity),
-          size = size,
-        )
-      }
+      drawRect(color = tint.copy(alpha = opacity), size = size)
+      if (config.frost) drawRect(grainBrush, alpha = 0.05f)
     },
-    backdropScale = resolutionScale,
+    backdropScale = scale,
   )
 }

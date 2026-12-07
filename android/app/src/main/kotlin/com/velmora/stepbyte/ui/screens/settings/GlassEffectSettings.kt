@@ -70,15 +70,15 @@ fun GlassEffectSettings(
 ) {
   val (globalEnabled, onGlobalEnabledChange) =
     rememberPreference(LiquidGlassGlobalEnabledKey, defaultValue = false)
-  val (vibrancy, onVibrancyChange) = rememberPreference(LiquidGlassVibrancyKey, defaultValue = 1f)
+  val (vibrancy, onVibrancyChange) = rememberPreference(LiquidGlassVibrancyKey, defaultValue = com.velmora.stepbyte.ui.component.DEFAULT_VIBRANCY)
   val (blurRadius, onBlurRadiusChange) =
-    rememberPreference(LiquidGlassBlurRadiusKey, defaultValue = 8f)
+    rememberPreference(LiquidGlassBlurRadiusKey, defaultValue = com.velmora.stepbyte.ui.component.DEFAULT_BLUR_DP)
   val (lensHeight, onLensHeightChange) =
     rememberPreference(LiquidGlassLensHeightKey, defaultValue = 0.5f)
   val (lensAmount, onLensAmountChange) =
     rememberPreference(LiquidGlassLensAmountKey, defaultValue = 0.5f)
   val (chromaticAberration, onChromaticAberrationChange) =
-    rememberPreference(LiquidGlassChromaticAberrationKey, defaultValue = true)
+    rememberPreference(LiquidGlassChromaticAberrationKey, defaultValue = false)
   val (depthEffect, onDepthEffectChange) =
     rememberPreference(LiquidGlassDepthEffectKey, defaultValue = true)
   // 0 marks the theme-adaptive default tint (see MainActivity); the picker then
@@ -98,7 +98,7 @@ fun GlassEffectSettings(
       Color(surfaceTintColorInt)
     }
   val (surfaceOpacity, onSurfaceOpacityChange) =
-    rememberPreference(LiquidGlassSurfaceOpacityKey, defaultValue = 0.4f)
+    rememberPreference(LiquidGlassSurfaceOpacityKey, defaultValue = com.velmora.stepbyte.ui.component.DEFAULT_SURFACE_OPACITY)
   val (textColorInt, onTextColorChange) =
     rememberPreference(LiquidGlassTextColorKey, defaultValue = 0)
   val adaptiveTextColor =

@@ -176,6 +176,7 @@ import com.velmora.stepbyte.constants.LastAiRecommendationUpdateDayKey
 import com.velmora.stepbyte.constants.LiquidGlassBlurRadiusKey
 import com.velmora.stepbyte.constants.LiquidGlassChromaticAberrationKey
 import com.velmora.stepbyte.constants.LiquidGlassDepthEffectKey
+import com.velmora.stepbyte.constants.GlassFrostKey
 import com.velmora.stepbyte.constants.LiquidGlassGlobalEnabledKey
 import com.velmora.stepbyte.constants.LiquidGlassLensAmountKey
 import com.velmora.stepbyte.constants.LiquidGlassLensHeightKey
@@ -1282,21 +1283,23 @@ class MainActivity : ComponentActivity() {
 
         val (liquidGlassGlobalEnabled) =
           rememberPreference(LiquidGlassGlobalEnabledKey, defaultValue = false)
-        val (liquidGlassVibrancy) = rememberPreference(LiquidGlassVibrancyKey, defaultValue = 1f)
+        val (glassFrost) = rememberPreference(GlassFrostKey, defaultValue = false)
+        val (liquidGlassVibrancy) =
+          rememberPreference(LiquidGlassVibrancyKey, defaultValue = com.velmora.stepbyte.ui.component.DEFAULT_VIBRANCY)
         val (liquidGlassBlurRadius) =
-          rememberPreference(LiquidGlassBlurRadiusKey, defaultValue = 8f)
+          rememberPreference(LiquidGlassBlurRadiusKey, defaultValue = com.velmora.stepbyte.ui.component.DEFAULT_BLUR_DP)
         val (liquidGlassLensHeight) =
           rememberPreference(LiquidGlassLensHeightKey, defaultValue = 0.5f)
         val (liquidGlassLensAmount) =
           rememberPreference(LiquidGlassLensAmountKey, defaultValue = 0.5f)
         val (liquidGlassChromaticAberration) =
-          rememberPreference(LiquidGlassChromaticAberrationKey, defaultValue = true)
+          rememberPreference(LiquidGlassChromaticAberrationKey, defaultValue = false)
         val (liquidGlassDepthEffect) =
           rememberPreference(LiquidGlassDepthEffectKey, defaultValue = true)
         val (liquidGlassSurfaceTintColorInt) =
           rememberPreference(LiquidGlassSurfaceTintColorKey, defaultValue = 0)
         val (liquidGlassSurfaceOpacity) =
-          rememberPreference(LiquidGlassSurfaceOpacityKey, defaultValue = 0.4f)
+          rememberPreference(LiquidGlassSurfaceOpacityKey, defaultValue = com.velmora.stepbyte.ui.component.DEFAULT_SURFACE_OPACITY)
         val (liquidGlassTextColorInt) =
           rememberPreference(LiquidGlassTextColorKey, defaultValue = 0)
         val (liquidGlassPlayerEnabled) =
@@ -1309,6 +1312,7 @@ class MainActivity : ComponentActivity() {
         val glassEffectConfig =
           remember(
             liquidGlassGlobalEnabled,
+            glassFrost,
             useFloatingNavBar,
             liquidGlassVibrancy,
             liquidGlassBlurRadius,
@@ -1325,6 +1329,9 @@ class MainActivity : ComponentActivity() {
           ) {
             GlassEffectConfig(
               globalEnabled = liquidGlassGlobalEnabled,
+              style =
+                if (glassFrost) com.velmora.stepbyte.ui.component.GlassStyle.FROST
+                else com.velmora.stepbyte.ui.component.GlassStyle.LIQUID,
               vibrancy = liquidGlassVibrancy,
               blurRadius = liquidGlassBlurRadius,
               lensHeight = liquidGlassLensHeight,

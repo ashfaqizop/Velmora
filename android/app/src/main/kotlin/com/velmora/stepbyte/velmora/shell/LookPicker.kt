@@ -35,7 +35,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.velmora.stepbyte.R
+import com.velmora.stepbyte.constants.GlassFrostKey
 import com.velmora.stepbyte.constants.LiquidGlassGlobalEnabledKey
+import com.velmora.stepbyte.ui.component.glassGrain
 import com.velmora.stepbyte.utils.rememberPreference
 
 /**
@@ -47,6 +49,7 @@ import com.velmora.stepbyte.utils.rememberPreference
 @Composable
 fun LookPicker() {
   val (glass, setGlass) = rememberPreference(LiquidGlassGlobalEnabledKey, defaultValue = false)
+  val (frost, setFrost) = rememberPreference(GlassFrostKey, defaultValue = false)
   val blurSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
   Column(Modifier.fillMaxWidth()) {
@@ -66,11 +69,24 @@ fun LookPicker() {
       ) { MaterialPreview() }
       LookCard(
         title = "Liquid Glass",
-        detail = if (blurSupported) "Frosted, see-through bars" else "Simplified on this phone",
-        selected = glass,
-        onClick = { setGlass(true) },
+        detail = if (blurSupported) "Clear glass that bends the light" else "Frosted on this phone",
+        selected = glass && !frost,
+        onClick = {
+          setFrost(false)
+          setGlass(true)
+        },
         modifier = Modifier.weight(1f),
       ) { GlassPreview() }
+      LookCard(
+        title = "Frosted Glass",
+        detail = "Milky glass on every screen",
+        selected = glass && frost,
+        onClick = {
+          setFrost(true)
+          setGlass(true)
+        },
+        modifier = Modifier.weight(1f),
+      ) { FrostPreview() }
     }
   }
 }
@@ -153,6 +169,27 @@ private fun MaterialPreview() {
 }
 
 /** Light shining through frosted, bordered panes over a colourful scene. */
+@Composable
+private fun FrostPreview() {
+  Box(
+    Modifier.fillMaxWidth()
+      .height(110.dp)
+      .background(Brush.linearGradient(listOf(Brand.Violet, Brand.Blue, Brand.Amber))),
+  ) {
+    Box(Modifier.offset(18.dp, 12.dp).size(50.dp).clip(CircleShape).background(Brand.Amber.copy(alpha = 0.9f)))
+    Box(
+      Modifier.align(Alignment.BottomCenter)
+        .padding(10.dp)
+        .fillMaxWidth()
+        .height(58.dp)
+        .clip(RoundedCornerShape(16.dp))
+        .background(Color.White.copy(alpha = 0.6f))
+        .glassGrain(0.08f)
+        .border(1.dp, Color.White.copy(alpha = 0.8f), RoundedCornerShape(16.dp)),
+    )
+  }
+}
+
 @Composable
 private fun GlassPreview() {
   Box(
