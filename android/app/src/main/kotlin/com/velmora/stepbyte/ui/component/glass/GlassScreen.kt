@@ -10,7 +10,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.matchParentSize
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -46,7 +46,7 @@ private const val FADE_MS = 500
  * as [LocalScreenBackdrop] for glass panels, and sets [LocalGlassAmbient] to the art's main colour.
  */
 @Composable
-fun GlassScreen(art: Any?, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+fun GlassScreen(art: Any?, modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
   if (!glassOn()) {
     Box(modifier) { content() }
     return
@@ -56,6 +56,8 @@ fun GlassScreen(art: Any?, modifier: Modifier = Modifier, content: @Composable (
   val data by rememberGlassArt(art)
   val ambient = data?.ambient?.let { if (it == 0) Color.Unspecified else Color(it) } ?: Color.Unspecified
   Box(modifier) {
+    // Screens used to be a Box, and their children still align in this one.
+    val box = this
     Box(Modifier.matchParentSize().layerBackdrop(screenBackdrop)) {
       GlassBackdropLayer(artKey = art?.toString(), data = data, frost = frost)
     }
@@ -63,7 +65,7 @@ fun GlassScreen(art: Any?, modifier: Modifier = Modifier, content: @Composable (
       LocalScreenBackdrop provides screenBackdrop,
       LocalGlassAmbient provides ambient,
     ) {
-      content()
+      box.content()
     }
   }
 }
