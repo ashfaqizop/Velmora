@@ -6,6 +6,7 @@
 
 package com.velmora.stepbyte.ui.screens.settings
 
+import com.velmora.stepbyte.ui.component.glassClear
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
@@ -104,6 +105,7 @@ fun ThemeScreen(navController: NavController, highlightKey: String? = null) {
   }
 
   Scaffold(
+    containerColor = glassClear(androidx.compose.material3.MaterialTheme.colorScheme.background),
     topBar = {
       TopAppBar(
         title = { Text(stringResource(R.string.theme_colors), fontWeight = FontWeight.Bold) },
@@ -118,7 +120,7 @@ fun ThemeScreen(navController: NavController, highlightKey: String? = null) {
         colors =
           TopAppBarDefaults.topAppBarColors(
             containerColor = Color.Transparent,
-            scrolledContainerColor = MaterialTheme.colorScheme.surface,
+            scrolledContainerColor = glassClear(MaterialTheme.colorScheme.surface),
           ),
       )
     },

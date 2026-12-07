@@ -1,5 +1,8 @@
 package com.velmora.stepbyte.ui.screens
 
+import com.velmora.stepbyte.ui.component.glassBar
+import com.velmora.stepbyte.ui.component.glassTopBarColors
+import com.velmora.stepbyte.ui.component.glassClear
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
@@ -86,8 +89,11 @@ fun ListeningSummaryScreen(
   }
 
   Scaffold(
+    containerColor = glassClear(androidx.compose.material3.MaterialTheme.colorScheme.background),
     topBar = {
       TopAppBar(
+    colors = glassTopBarColors(),
+    modifier = Modifier.glassBar(),
         title = { Text(text = "Listening Summary") },
         navigationIcon = {
           IconButton(onClick = { navController.navigateUp() }) {

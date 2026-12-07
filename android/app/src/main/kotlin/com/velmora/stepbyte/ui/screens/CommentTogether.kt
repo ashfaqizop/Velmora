@@ -1,5 +1,6 @@
 package com.velmora.stepbyte.ui.screens
 
+import com.velmora.stepbyte.ui.component.glassClear
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
@@ -65,6 +66,7 @@ fun CommentTogetherScreen(navController: NavController) {
   }
 
   Scaffold(
+    containerColor = glassClear(androidx.compose.material3.MaterialTheme.colorScheme.background),
     topBar = {
       TopAppBar(
         title = {
@@ -90,7 +92,7 @@ fun CommentTogetherScreen(navController: NavController) {
         },
         colors =
           TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.surface,
+            containerColor = glassClear(MaterialTheme.colorScheme.surface),
             titleContentColor = MaterialTheme.colorScheme.onSurface,
           ),
       )

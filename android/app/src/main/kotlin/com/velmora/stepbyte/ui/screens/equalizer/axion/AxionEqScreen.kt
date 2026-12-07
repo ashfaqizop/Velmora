@@ -1,5 +1,8 @@
 package com.velmora.stepbyte.ui.screens.equalizer.axion
 
+import com.velmora.stepbyte.ui.component.glassBar
+import com.velmora.stepbyte.ui.component.glassTopBarColors
+import com.velmora.stepbyte.ui.component.glassClear
 import androidx.compose.animation.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -44,8 +47,11 @@ fun AxionEqScreen(onBackClick: () -> Unit, viewModel: AxionEqViewModel = hiltVie
   val mode by viewModel.mode.collectAsState()
 
   Scaffold(
+    containerColor = glassClear(androidx.compose.material3.MaterialTheme.colorScheme.background),
     topBar = {
       TopAppBar(
+    colors = glassTopBarColors(),
+    modifier = Modifier.glassBar(),
         title = { Text(stringResource(R.string.velmora_equalizer)) },
         navigationIcon = {
           com.velmora.stepbyte.ui.component.IconButton(onClick = onBackClick, onLongClick = {}) {

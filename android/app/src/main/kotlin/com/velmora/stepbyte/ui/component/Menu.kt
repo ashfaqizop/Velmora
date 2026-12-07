@@ -1,5 +1,6 @@
 package com.velmora.stepbyte.ui.component
 
+import androidx.compose.ui.graphics.Color
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -54,17 +55,26 @@ fun Material3MenuGroup(items: List<Material3MenuItemData>, modifier: Modifier = 
           }
         }
 
+      val glass = glassOn()
+      val glassInk = glassContentColor()
       Card(
         modifier =
-          Modifier.fillMaxWidth().animateContentSize().let { mod ->
-            if (item.onClick != null) mod.clickable(onClick = item.onClick) else mod
-          },
+          Modifier.fillMaxWidth()
+            .animateContentSize()
+            .then(if (glass) Modifier.glassPanel(shape = shape, edges = false) else Modifier)
+            .let { mod ->
+              if (item.onClick != null) mod.clickable(onClick = item.onClick) else mod
+            },
         shape = shape,
         colors =
           item.cardColors
-            ?: CardDefaults.cardColors(
-              containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
-            ),
+            ?: if (glass) {
+              CardDefaults.cardColors(containerColor = Color.Transparent, contentColor = glassInk)
+            } else {
+              CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
+              )
+            },
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
       ) {
         content()
@@ -91,7 +101,9 @@ private fun Material3MenuItemRow(item: Material3MenuItemData) {
         Spacer(modifier = Modifier.height(2.dp))
         ProvideTextStyle(
           MaterialTheme.typography.bodyMedium.copy(
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color =
+              if (glassOn()) glassContentColor().copy(alpha = 0.7f)
+              else MaterialTheme.colorScheme.onSurfaceVariant,
           ),
         ) {
           desc()

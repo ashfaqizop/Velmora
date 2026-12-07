@@ -1730,7 +1730,10 @@ fun SwipeToSongBox(
       modifier =
         Modifier.offset { IntOffset(offset.floatValue.roundToInt(), 0) }
           .fillMaxWidth()
-          .background(MaterialTheme.colorScheme.surface),
+          .background(
+            if (glassOn() && offset.floatValue == 0f) Color.Transparent
+            else MaterialTheme.colorScheme.surface,
+          ),
       content = content,
     )
   }

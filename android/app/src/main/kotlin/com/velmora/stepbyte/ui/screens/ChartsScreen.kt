@@ -1,5 +1,8 @@
 package com.velmora.stepbyte.ui.screens
 
+import com.velmora.stepbyte.ui.component.glassBar
+import com.velmora.stepbyte.ui.component.glassTopBarColors
+import com.velmora.stepbyte.ui.component.glassClear
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -102,8 +105,11 @@ fun ChartsScreen(
   }
 
   Scaffold(
+    containerColor = glassClear(androidx.compose.material3.MaterialTheme.colorScheme.background),
     topBar = {
       TopAppBar(
+    colors = glassTopBarColors(),
+    modifier = Modifier.glassBar(),
         title = { Text(stringResource(R.string.charts)) },
         navigationIcon = {
           IconButton(

@@ -1,5 +1,6 @@
 package com.velmora.stepbyte.ui.screens
 
+import com.velmora.stepbyte.ui.component.glass.GlassScreen
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -219,6 +220,10 @@ fun AlbumScreen(
     }
   }
 
+  GlassScreen(
+    art = albumWithSongs?.album?.thumbnailUrl,
+    modifier = Modifier.fillMaxSize(),
+  ) {
   LazyColumn(
     state = lazyListState,
     contentPadding = LocalPlayerAwareWindowInsets.current.asPaddingValues(),
@@ -867,4 +872,5 @@ fun AlbumScreen(
         containerColor = Color.Transparent,
       ),
   )
+  }
 }

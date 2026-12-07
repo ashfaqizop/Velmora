@@ -1,5 +1,8 @@
 package com.velmora.stepbyte.ui.screens
 
+import com.velmora.stepbyte.ui.component.glassContentColor
+import com.velmora.stepbyte.ui.component.glassPanel
+import com.velmora.stepbyte.ui.component.glassOn
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -226,8 +229,20 @@ fun CommunityPlaylistCard(
   val isBookmarked = dbPlaylist?.playlist?.bookmarkedAt != null
 
   Card(
-    modifier = modifier.width(320.dp).height(420.dp),
-    colors = CardDefaults.cardColors(containerColor = containerColor),
+    modifier =
+      modifier
+        .width(320.dp)
+        .height(420.dp)
+        .then(if (glassOn()) Modifier.glassPanel(RoundedCornerShape(28.dp)) else Modifier),
+    colors =
+      if (glassOn()) {
+        CardDefaults.cardColors(
+          containerColor = androidx.compose.ui.graphics.Color.Transparent,
+          contentColor = glassContentColor(),
+        )
+      } else {
+        CardDefaults.cardColors(containerColor = containerColor)
+      },
     shape = RoundedCornerShape(28.dp),
     onClick = onClick,
   ) {
@@ -855,8 +870,13 @@ fun HomeScreen(
                 contentAlignment = Alignment.Center,
                 modifier =
                   Modifier.size(32.dp)
+                    .then(
+                      if (glassOn()) Modifier.glassPanel(CircleShape, lens = true)
+                      else
+                        Modifier.clip(CircleShape)
+                          .background(MaterialTheme.colorScheme.surfaceContainer),
+                    )
                     .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surfaceContainer)
                     .clickable(enabled = !isRandomizing, onClick = surpriseMe),
               ) {
                 if (isRandomizing) {

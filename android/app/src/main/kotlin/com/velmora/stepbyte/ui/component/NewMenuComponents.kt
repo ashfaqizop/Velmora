@@ -74,11 +74,18 @@ fun NewActionButton(
     LaunchedEffect(Unit) { performAction = false }
   }
 
+  val glass = glassOn()
+  val glassInk = glassContentColor()
   Card(
-    modifier = modifier.clickable(enabled = enabled) { performAction = true },
-    colors = CardDefaults.cardColors(containerColor = animatedBackground),
+    modifier =
+      modifier
+        .then(if (glass) Modifier.glassPanel(RoundedCornerShape(16.dp), lens = true) else Modifier)
+        .clickable(enabled = enabled) { performAction = true },
+    colors =
+      if (glass) CardDefaults.cardColors(containerColor = Color.Transparent, contentColor = glassInk)
+      else CardDefaults.cardColors(containerColor = animatedBackground),
     shape = RoundedCornerShape(16.dp),
-    elevation = CardDefaults.cardElevation(),
+    elevation = if (glass) CardDefaults.cardElevation(defaultElevation = 0.dp) else CardDefaults.cardElevation(),
   ) {
     Column(
       modifier = Modifier.fillMaxWidth().padding(12.dp),
@@ -92,7 +99,7 @@ fun NewActionButton(
       Text(
         text = text,
         style = MaterialTheme.typography.labelMedium,
-        color = animatedContent,
+        color = if (glass) glassInk.copy(alpha = if (enabled) 1f else 0.5f) else animatedContent,
         textAlign = TextAlign.Center,
         maxLines = 2,
         overflow = TextOverflow.Ellipsis,
@@ -119,6 +126,18 @@ fun NewMenuItem(
     supportingContent = supportingContent,
     modifier =
       modifier.clickable(enabled = enabled) { onClick?.invoke() }.padding(horizontal = 4.dp),
+    colors =
+      if (glassOn()) {
+        androidx.compose.material3.ListItemDefaults.colors(
+          containerColor = Color.Transparent,
+          headlineColor = glassContentColor(),
+          leadingIconColor = glassContentColor(),
+          trailingIconColor = glassContentColor(),
+          supportingColor = glassContentColor().copy(alpha = 0.7f),
+        )
+      } else {
+        androidx.compose.material3.ListItemDefaults.colors()
+      },
     tonalElevation = 0.dp,
   )
 }
@@ -153,11 +172,14 @@ fun NewActionGrid(actions: List<NewAction>, modifier: Modifier = Modifier, colum
             LaunchedEffect(Unit) { performAction = false }
           }
 
+          val gridInk = glassContentColor()
           val bgColor =
-            if (action.backgroundColor != Color.Unspecified) action.backgroundColor
+            if (glassOn()) gridInk.copy(alpha = 0.14f)
+            else if (action.backgroundColor != Color.Unspecified) action.backgroundColor
             else MaterialTheme.colorScheme.surfaceVariant
           val contentCol =
-            if (action.contentColor != Color.Unspecified) action.contentColor
+            if (glassOn()) gridInk
+            else if (action.contentColor != Color.Unspecified) action.contentColor
             else MaterialTheme.colorScheme.onSurfaceVariant
 
           ToggleButton(
@@ -250,11 +272,20 @@ fun NewIconButton(
       label = "content",
     )
 
+  val glass = glassOn()
   Card(
-    modifier = modifier.clickable(enabled = enabled) { onClick() },
-    colors = CardDefaults.cardColors(containerColor = animatedBackground),
+    modifier =
+      modifier
+        .then(if (glass) Modifier.glassPanel(CircleShape, lens = true) else Modifier)
+        .clickable(enabled = enabled) { onClick() },
+    colors =
+      if (glass) {
+        CardDefaults.cardColors(containerColor = Color.Transparent, contentColor = glassContentColor())
+      } else {
+        CardDefaults.cardColors(containerColor = animatedBackground)
+      },
     shape = CircleShape,
-    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+    elevation = CardDefaults.cardElevation(defaultElevation = if (glass) 0.dp else 2.dp),
   ) {
     Box(modifier = Modifier.size(48.dp).padding(12.dp), contentAlignment = Alignment.Center) {
       icon()

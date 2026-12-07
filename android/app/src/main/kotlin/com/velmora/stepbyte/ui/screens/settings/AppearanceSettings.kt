@@ -1,5 +1,7 @@
 package com.velmora.stepbyte.ui.screens.settings
 
+import com.velmora.stepbyte.ui.component.glassBar
+import com.velmora.stepbyte.ui.component.glassTopBarColors
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -2155,6 +2157,8 @@ fun AppearanceSettings(
   }
 
   TopAppBar(
+    colors = glassTopBarColors(),
+    modifier = Modifier.glassBar(),
     title = { Text(stringResource(R.string.appearance)) },
     navigationIcon = {
       IconButton(onClick = navController::navigateUp, onLongClick = navController::backToMain) {

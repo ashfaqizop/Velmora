@@ -1,5 +1,9 @@
 package com.velmora.stepbyte.ui.screens.equalizer
 
+import com.velmora.stepbyte.ui.component.glassContentColor
+import com.velmora.stepbyte.ui.component.glassPanel
+import com.velmora.stepbyte.ui.component.glassOn
+import com.velmora.stepbyte.ui.component.glassClear
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.media.audiofx.AudioEffect
@@ -134,6 +138,10 @@ fun EqScreen(
 
   if (showError != null) {
     AlertDialog(
+    containerColor = glassClear(androidx.compose.material3.AlertDialogDefaults.containerColor),
+    modifier = if (glassOn()) Modifier.glassPanel(androidx.compose.foundation.shape.RoundedCornerShape(28.dp), edges = false) else Modifier,
+    titleContentColor = if (glassOn()) glassContentColor() else androidx.compose.material3.AlertDialogDefaults.titleContentColor,
+    textContentColor = if (glassOn()) glassContentColor() else androidx.compose.material3.AlertDialogDefaults.textContentColor,
       onDismissRequest = { showError = null },
       title = { Text(stringResource(R.string.import_error_title)) },
       text = { Text(showError ?: "") },
@@ -145,6 +153,10 @@ fun EqScreen(
 
   if (state.error != null) {
     AlertDialog(
+    containerColor = glassClear(androidx.compose.material3.AlertDialogDefaults.containerColor),
+    modifier = if (glassOn()) Modifier.glassPanel(androidx.compose.foundation.shape.RoundedCornerShape(28.dp), edges = false) else Modifier,
+    titleContentColor = if (glassOn()) glassContentColor() else androidx.compose.material3.AlertDialogDefaults.titleContentColor,
+    textContentColor = if (glassOn()) glassContentColor() else androidx.compose.material3.AlertDialogDefaults.textContentColor,
       onDismissRequest = { viewModel.clearError() },
       title = { Text(stringResource(R.string.error_title)) },
       text = { Text(stringResource(R.string.error_eq_apply_failed, state.error ?: "")) },
@@ -363,6 +375,10 @@ private fun EQProfileItem(
 
   if (showDeleteDialog) {
     AlertDialog(
+    containerColor = glassClear(androidx.compose.material3.AlertDialogDefaults.containerColor),
+    modifier = if (glassOn()) Modifier.glassPanel(androidx.compose.foundation.shape.RoundedCornerShape(28.dp), edges = false) else Modifier,
+    titleContentColor = if (glassOn()) glassContentColor() else androidx.compose.material3.AlertDialogDefaults.titleContentColor,
+    textContentColor = if (glassOn()) glassContentColor() else androidx.compose.material3.AlertDialogDefaults.textContentColor,
       onDismissRequest = { showDeleteDialog = false },
       title = { Text(stringResource(R.string.delete_profile_desc)) },
       text = { Text(stringResource(R.string.delete_profile_confirmation, profile.name)) },

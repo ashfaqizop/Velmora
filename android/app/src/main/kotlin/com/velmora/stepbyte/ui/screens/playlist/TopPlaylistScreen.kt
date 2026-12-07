@@ -1,5 +1,7 @@
 package com.velmora.stepbyte.ui.screens.playlist
 
+import com.velmora.stepbyte.ui.component.glassBar
+import com.velmora.stepbyte.ui.component.glassTopBarColors
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -383,6 +385,8 @@ fun TopPlaylistScreen(
     )
 
     TopAppBar(
+    colors = glassTopBarColors(),
+    modifier = Modifier.glassBar(),
       title = {
         when {
           inSelectMode -> {

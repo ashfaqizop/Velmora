@@ -2,6 +2,7 @@
 
 package com.velmora.stepbyte.ui.screens.settings
 
+import com.velmora.stepbyte.ui.component.glassClear
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -88,7 +89,7 @@ fun AboutScreen(
 
   Scaffold(
     modifier = Modifier.fillMaxSize(),
-    containerColor = MaterialTheme.colorScheme.surface,
+    containerColor = glassClear(MaterialTheme.colorScheme.surface),
     contentWindowInsets = WindowInsets(0, 0, 0, 0),
     topBar = {
       TopAppBar(
@@ -111,8 +112,8 @@ fun AboutScreen(
         windowInsets = TopAppBarDefaults.windowInsets,
         colors =
           TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-            scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+            containerColor = glassClear(MaterialTheme.colorScheme.surface),
+            scrolledContainerColor = glassClear(MaterialTheme.colorScheme.surfaceContainer),
           ),
         scrollBehavior = scrollBehavior,
       )

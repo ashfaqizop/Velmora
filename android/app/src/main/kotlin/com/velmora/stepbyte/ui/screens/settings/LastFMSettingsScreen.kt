@@ -1,6 +1,10 @@
 /** Metrolist Project (C) 2026 Licensed under GPL-3.0 | See git history for contributors */
 package com.velmora.stepbyte.ui.screens.settings
 
+import com.velmora.stepbyte.ui.component.glassContentColor
+import com.velmora.stepbyte.ui.component.glassPanel
+import com.velmora.stepbyte.ui.component.glassOn
+import com.velmora.stepbyte.ui.component.glassClear
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -120,6 +124,10 @@ fun LastFMSettingsScreen(navController: NavController) {
     var tempPassword by rememberSaveable { mutableStateOf("") }
 
     AlertDialog(
+    containerColor = glassClear(androidx.compose.material3.AlertDialogDefaults.containerColor),
+    modifier = if (glassOn()) Modifier.glassPanel(androidx.compose.foundation.shape.RoundedCornerShape(28.dp), edges = false) else Modifier,
+    titleContentColor = if (glassOn()) glassContentColor() else androidx.compose.material3.AlertDialogDefaults.titleContentColor,
+    textContentColor = if (glassOn()) glassContentColor() else androidx.compose.material3.AlertDialogDefaults.textContentColor,
       properties = DialogProperties(usePlatformDefaultWidth = false),
       onDismissRequest = {
         if (!isLoggingIn) {
@@ -263,7 +271,7 @@ fun LastFMSettingsScreen(navController: NavController) {
 
   androidx.compose.material3.Scaffold(
     modifier = Modifier.fillMaxSize(),
-    containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surface,
+    containerColor = glassClear(androidx.compose.material3.MaterialTheme.colorScheme.surface),
     contentWindowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0),
     topBar = {
       androidx.compose.material3.TopAppBar(
@@ -285,7 +293,7 @@ fun LastFMSettingsScreen(navController: NavController) {
         },
         colors =
           androidx.compose.material3.TopAppBarDefaults.topAppBarColors(
-            containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surface,
+            containerColor = glassClear(androidx.compose.material3.MaterialTheme.colorScheme.surface),
           ),
       )
     },

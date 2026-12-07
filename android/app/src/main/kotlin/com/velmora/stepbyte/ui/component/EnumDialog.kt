@@ -65,7 +65,10 @@ fun <T> EnumDialog(
             .padding(horizontal = 16.dp)
             .padding(bottom = 2.dp)
             .clip(shape)
-            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+            .then(
+              if (glassOn()) Modifier.glassPanel(shape, edges = false)
+              else Modifier.background(MaterialTheme.colorScheme.surfaceContainerHighest),
+            )
             .clickable { onSelect(value) }
             .padding(horizontal = 16.dp, vertical = 12.dp),
       ) {
@@ -80,13 +83,15 @@ fun <T> EnumDialog(
           Text(
             text = valueText(value),
             style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurface,
+            color = if (glassOn()) glassContentColor() else MaterialTheme.colorScheme.onSurface,
           )
           if (valueDescription != null && valueDescription(value).isNotEmpty()) {
             Text(
               text = valueDescription(value),
               style = MaterialTheme.typography.bodyMedium,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
+              color =
+                if (glassOn()) glassContentColor().copy(alpha = 0.7f)
+                else MaterialTheme.colorScheme.onSurfaceVariant,
             )
           }
         }

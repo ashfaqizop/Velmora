@@ -1,5 +1,8 @@
 package com.velmora.stepbyte.ui.screens.settings.cloud
 
+import com.velmora.stepbyte.ui.component.glassBar
+import com.velmora.stepbyte.ui.component.glassTopBarColors
+import com.velmora.stepbyte.ui.component.glassClear
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -51,8 +54,11 @@ fun JellyfinLoginScreen(
   var errorMessage by remember { mutableStateOf<String?>(null) }
 
   Scaffold(
+    containerColor = glassClear(androidx.compose.material3.MaterialTheme.colorScheme.background),
     topBar = {
       TopAppBar(
+    colors = glassTopBarColors(),
+    modifier = Modifier.glassBar(),
         title = { Text("Jellyfin") },
         navigationIcon = {
           IconButton(onClick = navController::navigateUp) {
@@ -272,8 +278,11 @@ fun JellyfinDashboardScreen(
   }
 
   Scaffold(
+    containerColor = glassClear(androidx.compose.material3.MaterialTheme.colorScheme.background),
     topBar = {
       TopAppBar(
+    colors = glassTopBarColors(),
+    modifier = Modifier.glassBar(),
         title = { Text("Jellyfin") },
         navigationIcon = {
           IconButton(onClick = navController::navigateUp) {

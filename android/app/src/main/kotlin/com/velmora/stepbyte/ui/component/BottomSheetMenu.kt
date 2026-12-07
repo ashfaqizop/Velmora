@@ -93,14 +93,21 @@ fun AnimatedBottomSheet(
     return
   }
 
+  val glass = glassOn()
+  val glassInk = glassContentColor()
   ModalBottomSheet(
     onDismissRequest = onDismissRequest,
-    modifier = modifier,
+    modifier =
+      if (glass) {
+        modifier.glassPanel(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), edges = false)
+      } else {
+        modifier
+      },
     sheetState = sheetState,
     sheetMaxWidth = sheetMaxWidth,
     shape = shape,
-    containerColor = containerColor,
-    contentColor = contentColor,
+    containerColor = if (glass) Color.Transparent else containerColor,
+    contentColor = if (glass) glassInk else contentColor,
     tonalElevation = tonalElevation,
     scrimColor = scrimColor,
     dragHandle = dragHandle,
@@ -135,7 +142,10 @@ fun BottomSheetMenu(
           Modifier.padding(vertical = 12.dp)
             .size(width = 40.dp, height = 4.dp)
             .clip(RoundedCornerShape(2.dp))
-            .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)),
+            .background(
+              (if (glassOn()) glassContentColor() else MaterialTheme.colorScheme.onSurfaceVariant)
+                .copy(alpha = 0.4f),
+            ),
       )
     },
     modifier = modifier.fillMaxHeight(),

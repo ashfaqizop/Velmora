@@ -1,6 +1,9 @@
 /** vivimusic Project (C) 2026 Licensed under GPL-3.0 | See git history for contributors */
 package com.velmora.stepbyte.ui.screens
 
+import com.velmora.stepbyte.ui.component.glassBar
+import com.velmora.stepbyte.ui.component.glassTopBarColors
+import com.velmora.stepbyte.ui.component.glassClear
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -50,8 +53,11 @@ fun DetailedListeningHistoryScreen(
       .format(DateTimeFormatter.ofPattern("EEEE, MMM d, yyyy"))
 
   Scaffold(
+    containerColor = glassClear(androidx.compose.material3.MaterialTheme.colorScheme.background),
     topBar = {
       TopAppBar(
+    colors = glassTopBarColors(),
+    modifier = Modifier.glassBar(),
         title = { Text(text = dateStr) },
         navigationIcon = {
           IconButton(onClick = { navController.navigateUp() }) {

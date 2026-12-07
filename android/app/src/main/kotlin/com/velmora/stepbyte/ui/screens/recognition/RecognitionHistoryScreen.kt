@@ -1,5 +1,8 @@
 package com.velmora.stepbyte.ui.screens.recognition
 
+import com.velmora.stepbyte.ui.component.glassBar
+import com.velmora.stepbyte.ui.component.glassTopBarColors
+import com.velmora.stepbyte.ui.component.glassClear
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -158,8 +161,11 @@ fun RecognitionHistoryScreen(navController: NavController) {
   }
 
   Scaffold(
+    containerColor = glassClear(androidx.compose.material3.MaterialTheme.colorScheme.background),
     topBar = {
       TopAppBar(
+    colors = glassTopBarColors(),
+    modifier = Modifier.glassBar(),
         title = { Text(stringResource(R.string.recognition_history)) },
         navigationIcon = {
           IconButton(

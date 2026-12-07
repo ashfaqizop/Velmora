@@ -2,6 +2,7 @@
 
 package com.velmora.stepbyte.ui.screens.generate
 
+import com.velmora.stepbyte.ui.component.glassClear
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -63,6 +64,7 @@ fun GenerateScreen(
   val coroutineScope = rememberCoroutineScope()
 
   Scaffold(
+    containerColor = glassClear(androidx.compose.material3.MaterialTheme.colorScheme.background),
     topBar = {
       TopAppBar(
         title = {
@@ -82,7 +84,7 @@ fun GenerateScreen(
         },
         colors =
           TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.background,
+            containerColor = glassClear(MaterialTheme.colorScheme.background),
           ),
       )
     },

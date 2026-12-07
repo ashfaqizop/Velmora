@@ -1,5 +1,8 @@
 package com.velmora.stepbyte.ui.screens.search
 
+import com.velmora.stepbyte.ui.component.glassPanel
+import com.velmora.stepbyte.ui.component.glassOn
+import com.velmora.stepbyte.ui.component.glassClear
 import android.app.Activity
 import android.content.Intent
 import android.speech.RecognizerIntent
@@ -423,7 +426,9 @@ fun SearchScreen(
       Column(
         modifier =
           Modifier.fillMaxWidth()
-            .background(if (pureBlack) Color.Black else MaterialTheme.colorScheme.background)
+            .background(
+              glassClear(if (pureBlack) Color.Black else MaterialTheme.colorScheme.background),
+            )
             .windowInsetsPadding(WindowInsets.statusBars),
       ) {
         // Top Header: Title "Search"
@@ -453,10 +458,14 @@ fun SearchScreen(
               .padding(horizontal = 16.dp)
               .padding(top = if (searchActive) 10.dp else 0.dp, bottom = 12.dp)
               .height(56.dp)
-              .clip(CircleShape)
-              .background(
-                if (pureBlack) Color.White.copy(alpha = 0.12f)
-                else MaterialTheme.colorScheme.surfaceContainerHigh,
+              .then(
+                if (glassOn()) Modifier.glassPanel(CircleShape, lens = true)
+                else
+                  Modifier.clip(CircleShape)
+                    .background(
+                      if (pureBlack) Color.White.copy(alpha = 0.12f)
+                      else MaterialTheme.colorScheme.surfaceContainerHigh,
+                    ),
               )
               .clickable {
                 if (!searchActive) {
@@ -608,7 +617,8 @@ fun SearchScreen(
         }
       }
     },
-    containerColor = if (pureBlack) Color.Black else MaterialTheme.colorScheme.background,
+    containerColor =
+      glassClear(if (pureBlack) Color.Black else MaterialTheme.colorScheme.background),
   ) { paddingValues ->
     Box(
       modifier = Modifier.fillMaxSize().padding(top = paddingValues.calculateTopPadding()),

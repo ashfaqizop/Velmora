@@ -10,6 +10,8 @@
 
 package com.velmora.stepbyte.ui.screens
 
+import com.velmora.stepbyte.ui.component.glassBar
+import com.velmora.stepbyte.ui.component.glassTopBarColors
 import android.annotation.SuppressLint
 import android.webkit.CookieManager
 import android.webkit.WebResourceRequest
@@ -160,6 +162,8 @@ fun SpotifyLoginScreen(
   )
 
   TopAppBar(
+    colors = glassTopBarColors(),
+    modifier = Modifier.glassBar(),
     title = { Text(stringResource(R.string.spotify_login_title)) },
     navigationIcon = {
       IconButton(

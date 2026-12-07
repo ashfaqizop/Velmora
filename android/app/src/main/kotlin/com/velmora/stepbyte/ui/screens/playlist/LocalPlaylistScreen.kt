@@ -1,5 +1,8 @@
 package com.velmora.stepbyte.ui.screens.playlist
 
+import com.velmora.stepbyte.ui.component.glassBar
+import com.velmora.stepbyte.ui.component.glassTopBarColors
+import com.velmora.stepbyte.ui.component.glass.GlassScreen
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
@@ -460,7 +463,8 @@ fun LocalPlaylistScreen(
 
   val showTopBarTitle by remember { derivedStateOf { lazyListState.firstVisibleItemIndex > 0 } }
 
-  Box(
+  GlassScreen(
+    art = playlist?.thumbnails?.firstOrNull(),
     modifier = Modifier.fillMaxSize(),
   ) {
     LazyColumn(
@@ -710,6 +714,8 @@ fun LocalPlaylistScreen(
     )
 
     TopAppBar(
+    colors = glassTopBarColors(),
+    modifier = Modifier.glassBar(),
       title = {
         if (inSelectMode) {
           Text(pluralStringResource(R.plurals.n_selected, selection.size, selection.size))

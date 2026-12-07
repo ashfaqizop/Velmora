@@ -60,6 +60,8 @@ fun <E> ChipsRow(
   containerColor: Color = MaterialTheme.colorScheme.surfaceContainer,
   leading: (@Composable () -> Unit)? = null,
 ) {
+  val glass = glassOn()
+  val ink = glassContentColor()
   Row(
     verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
     modifier =
@@ -95,10 +97,13 @@ fun <E> ChipsRow(
         selected = isSelected,
         colors =
           FilterChipDefaults.filterChipColors(
-            containerColor = containerColor,
-            selectedContainerColor = MaterialTheme.colorScheme.onSurface,
-            selectedLabelColor = MaterialTheme.colorScheme.surface,
-            selectedLeadingIconColor = MaterialTheme.colorScheme.surface,
+            containerColor = if (glass) Color.Transparent else containerColor,
+            selectedContainerColor =
+              if (glass) ink.copy(alpha = 0.24f) else MaterialTheme.colorScheme.onSurface,
+            selectedLabelColor = if (glass) ink else MaterialTheme.colorScheme.surface,
+            selectedLeadingIconColor = if (glass) ink else MaterialTheme.colorScheme.surface,
+            labelColor = if (glass) ink else Color.Unspecified,
+            iconColor = if (glass) ink else Color.Unspecified,
           ),
         onClick = { onValueUpdate(value) },
         leadingIcon =
@@ -113,10 +118,11 @@ fun <E> ChipsRow(
           } else {
             null
           },
-        shape = RoundedCornerShape(cornerRadius),
+        shape = if (glass) RoundedCornerShape(50) else RoundedCornerShape(cornerRadius),
         border = null,
         modifier =
-          Modifier.animateContentSize(
+          Modifier.then(if (glass) Modifier.glassPanel(RoundedCornerShape(50), lens = true) else Modifier)
+            .animateContentSize(
             animationSpec =
               spring(
                 dampingRatio = Spring.DampingRatioMediumBouncy,
@@ -142,6 +148,8 @@ fun <Int> ChoiceChipsRow(
   modifier: Modifier = Modifier,
   containerColor: Color = MaterialTheme.colorScheme.surfaceContainer,
 ) {
+  val glass = glassOn()
+  val ink = glassContentColor()
   var menuExpanded by remember { mutableStateOf(false) }
 
   var expandIconDegree by remember { mutableFloatStateOf(0f) }
@@ -163,7 +171,9 @@ fun <Int> ChoiceChipsRow(
       Box(contentAlignment = Alignment.Center) {
         FilterChip(
           selected = false,
-          modifier = Modifier.padding(horizontal = 4.dp),
+          modifier =
+            Modifier.padding(horizontal = 4.dp)
+              .then(if (glass) Modifier.glassPanel(RoundedCornerShape(50), lens = true) else Modifier),
           onClick = {
             menuExpanded = !menuExpanded
             expandIconDegree -= 180
@@ -193,14 +203,16 @@ fun <Int> ChoiceChipsRow(
               modifier = Modifier.graphicsLayer(rotationZ = rotationAnimation),
             )
           },
-          shape = RoundedCornerShape(16.dp),
+          shape = if (glass) RoundedCornerShape(50) else RoundedCornerShape(16.dp),
           border = null,
           colors =
             FilterChipDefaults.filterChipColors(
-              containerColor = containerColor,
-              selectedContainerColor = MaterialTheme.colorScheme.onSurface,
-              labelColor = MaterialTheme.colorScheme.onSurface,
-              selectedLabelColor = MaterialTheme.colorScheme.surface,
+              containerColor = if (glass) Color.Transparent else containerColor,
+              selectedContainerColor =
+              if (glass) ink.copy(alpha = 0.24f) else MaterialTheme.colorScheme.onSurface,
+              labelColor = if (glass) ink else MaterialTheme.colorScheme.onSurface,
+              iconColor = if (glass) ink else Color.Unspecified,
+              selectedLabelColor = if (glass) ink else MaterialTheme.colorScheme.surface,
             ),
         )
 
@@ -251,10 +263,13 @@ fun <Int> ChoiceChipsRow(
           selected = isSelected,
           colors =
             FilterChipDefaults.filterChipColors(
-              containerColor = containerColor,
-              selectedContainerColor = MaterialTheme.colorScheme.onSurface,
-              selectedLabelColor = MaterialTheme.colorScheme.surface,
-              selectedLeadingIconColor = MaterialTheme.colorScheme.surface,
+              containerColor = if (glass) Color.Transparent else containerColor,
+              selectedContainerColor =
+              if (glass) ink.copy(alpha = 0.24f) else MaterialTheme.colorScheme.onSurface,
+              selectedLabelColor = if (glass) ink else MaterialTheme.colorScheme.surface,
+              selectedLeadingIconColor = if (glass) ink else MaterialTheme.colorScheme.surface,
+            labelColor = if (glass) ink else Color.Unspecified,
+            iconColor = if (glass) ink else Color.Unspecified,
             ),
           onClick = { onValueUpdate(value) },
           leadingIcon =
@@ -269,10 +284,11 @@ fun <Int> ChoiceChipsRow(
             } else {
               null
             },
-          shape = RoundedCornerShape(cornerRadius),
+          shape = if (glass) RoundedCornerShape(50) else RoundedCornerShape(cornerRadius),
           border = null,
           modifier =
             Modifier.padding(horizontal = 4.dp)
+              .then(if (glass) Modifier.glassPanel(RoundedCornerShape(50), lens = true) else Modifier)
               .animateContentSize(
                 animationSpec =
                   spring(

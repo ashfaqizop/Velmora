@@ -1,6 +1,8 @@
 /** vivimusic Project (C) 2026 Licensed under GPL-3.0 | See git history for contributors */
 package com.velmora.stepbyte.ui.screens.settings
 
+import com.velmora.stepbyte.ui.component.glassBar
+import com.velmora.stepbyte.ui.component.glassTopBarColors
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
@@ -315,6 +317,8 @@ fun FontSelectionScreen(
   }
 
   TopAppBar(
+    colors = glassTopBarColors(),
+    modifier = Modifier.glassBar(),
     title = { Text(stringResource(R.string.app_font)) },
     navigationIcon = {
       IconButton(

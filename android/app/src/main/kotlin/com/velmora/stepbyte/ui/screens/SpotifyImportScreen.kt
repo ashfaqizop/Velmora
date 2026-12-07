@@ -12,6 +12,9 @@
 
 package com.velmora.stepbyte.ui.screens
 
+import com.velmora.stepbyte.ui.component.glassBar
+import com.velmora.stepbyte.ui.component.glassTopBarColors
+import com.velmora.stepbyte.ui.component.glassClear
 import android.net.Uri
 import android.webkit.CookieManager
 import android.webkit.WebResourceRequest
@@ -67,9 +70,12 @@ fun SpotifyImportScreen(
   var showAddByLink by remember { mutableStateOf(false) }
 
   Scaffold(
+    containerColor = glassClear(androidx.compose.material3.MaterialTheme.colorScheme.background),
     modifier = Modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
     topBar = {
       TopAppBar(
+    colors = glassTopBarColors(),
+    modifier = Modifier.glassBar(),
         title = { Text(stringResource(R.string.spotify_import_title)) },
         navigationIcon = {
           IconButton(onClick = navController::navigateUp, onLongClick = navController::backToMain) {

@@ -61,8 +61,11 @@ inline fun <reified T : Enum<T>> SortHeader(
         onClick = { menuExpanded = !menuExpanded },
         colors =
           ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            containerColor =
+              if (glassOn()) glassContentColor().copy(alpha = 0.14f)
+              else MaterialTheme.colorScheme.surfaceContainerHigh,
+            contentColor =
+              if (glassOn()) glassContentColor() else MaterialTheme.colorScheme.onSurfaceVariant,
           ),
         modifier = Modifier.widthIn(min = 120.dp),
       ) {
@@ -88,8 +91,11 @@ inline fun <reified T : Enum<T>> SortHeader(
             onCheckedChange = { onSortDescendingChange(!sortDescending) },
             colors =
               ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                containerColor =
+                  if (glassOn()) glassContentColor().copy(alpha = 0.14f)
+                  else MaterialTheme.colorScheme.surfaceContainerHigh,
+                contentColor =
+                  if (glassOn()) glassContentColor() else MaterialTheme.colorScheme.onSurfaceVariant,
               ),
             modifier =
               Modifier.semantics {
@@ -118,8 +124,11 @@ inline fun <reified T : Enum<T>> SortHeader(
           onCheckedChange = { menuExpanded = it },
           colors =
             ButtonDefaults.buttonColors(
-              containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-              contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+              containerColor =
+                if (glassOn()) glassContentColor().copy(alpha = 0.14f)
+                else MaterialTheme.colorScheme.surfaceContainerHigh,
+              contentColor =
+                if (glassOn()) glassContentColor() else MaterialTheme.colorScheme.onSurfaceVariant,
             ),
           modifier =
             Modifier.semantics {

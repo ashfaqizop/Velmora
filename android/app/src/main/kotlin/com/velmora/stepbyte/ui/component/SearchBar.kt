@@ -1,5 +1,7 @@
 package com.velmora.stepbyte.ui.component
 
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -83,8 +85,19 @@ fun TopSearch(
   focusRequester: FocusRequester = remember { FocusRequester() },
   content: @Composable ColumnScope.() -> Unit = {},
 ) {
+  val glass = glassOn()
+  val glassInk = glassContentColor()
   Box(modifier = modifier) {
     TopAppBar(
+      modifier =
+        if (glass) {
+          Modifier.glassPanel(
+            RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp),
+            edges = false,
+          )
+        } else {
+          Modifier
+        },
       title = {
         SearchBarInputField(
           query = query,
@@ -98,8 +111,13 @@ fun TopSearch(
           trailingIcon = null,
           colors =
             TextFieldDefaults.colors(
-              focusedTextColor = MaterialTheme.colorScheme.onSurface,
-              unfocusedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+              focusedTextColor = if (glass) glassInk else MaterialTheme.colorScheme.onSurface,
+              unfocusedTextColor =
+                if (glass) glassInk.copy(alpha = 0.85f)
+                else MaterialTheme.colorScheme.onSurfaceVariant,
+              focusedPlaceholderColor = if (glass) glassInk.copy(alpha = 0.6f) else Color.Unspecified,
+              unfocusedPlaceholderColor =
+                if (glass) glassInk.copy(alpha = 0.6f) else Color.Unspecified,
               focusedContainerColor = Color.Transparent,
               unfocusedContainerColor = Color.Transparent,
               disabledContainerColor = Color.Transparent,
@@ -121,7 +139,18 @@ fun TopSearch(
           trailingIcon()
         }
       },
-      colors = colors,
+      colors =
+        if (glass) {
+          TopAppBarDefaults.topAppBarColors(
+            containerColor = Color.Transparent,
+            scrolledContainerColor = Color.Transparent,
+            titleContentColor = glassInk,
+            navigationIconContentColor = glassInk,
+            actionIconContentColor = glassInk,
+          )
+        } else {
+          colors
+        },
       scrollBehavior = scrollBehavior,
       windowInsets = windowInsets,
     )
@@ -131,9 +160,16 @@ fun TopSearch(
         modifier =
           Modifier.fillMaxWidth()
             .padding(top = AppBarHeight + windowInsets.asPaddingValues().calculateTopPadding())
-            .background(MaterialTheme.colorScheme.surface),
+            .then(
+              if (glass) Modifier.glassPanel(RoundedCornerShape(0.dp), edges = false)
+              else Modifier.background(MaterialTheme.colorScheme.surface),
+            ),
       ) {
-        Column { content() }
+        CompositionLocalProvider(
+          LocalContentColor provides (if (glass) glassInk else LocalContentColor.current),
+        ) {
+          Column { content() }
+        }
       }
 
       BackHandler(enabled = active) { onActiveChange(false) }

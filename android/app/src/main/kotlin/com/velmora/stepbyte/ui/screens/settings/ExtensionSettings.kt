@@ -1,5 +1,7 @@
 package com.velmora.stepbyte.ui.screens.settings
 
+import com.velmora.stepbyte.ui.component.glassBar
+import com.velmora.stepbyte.ui.component.glassTopBarColors
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -298,6 +300,8 @@ fun ExtensionSettingsScreen(
     }
   }
   TopAppBar(
+    colors = glassTopBarColors(),
+    modifier = Modifier.glassBar(),
     title = { Text("Extension Sources") },
     navigationIcon = {
       if (navController != null) {

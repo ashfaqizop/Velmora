@@ -1,5 +1,9 @@
 package com.velmora.stepbyte.ui.menu
 
+import com.velmora.stepbyte.ui.component.glassContentColor
+import com.velmora.stepbyte.ui.component.glassPanel
+import com.velmora.stepbyte.ui.component.glassOn
+import com.velmora.stepbyte.ui.component.glassClear
 import android.content.Intent
 import android.content.res.Configuration
 import androidx.compose.animation.core.animateFloatAsState
@@ -125,6 +129,10 @@ fun QueueMenu(
 
   if (showWhyDialog) {
     androidx.compose.material3.AlertDialog(
+    containerColor = glassClear(androidx.compose.material3.AlertDialogDefaults.containerColor),
+    modifier = if (glassOn()) Modifier.glassPanel(androidx.compose.foundation.shape.RoundedCornerShape(28.dp), edges = false) else Modifier,
+    titleContentColor = if (glassOn()) glassContentColor() else androidx.compose.material3.AlertDialogDefaults.titleContentColor,
+    textContentColor = if (glassOn()) glassContentColor() else androidx.compose.material3.AlertDialogDefaults.textContentColor,
       onDismissRequest = { showWhyDialog = false },
       title = { androidx.compose.material3.Text(text = "Velmora Brain Recommendation") },
       text = {

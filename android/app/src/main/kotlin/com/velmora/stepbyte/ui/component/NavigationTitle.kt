@@ -73,8 +73,11 @@ fun NavigationTitle(
         onClick = playAllClick,
         colors =
           androidx.compose.material3.IconButtonDefaults.filledIconButtonColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            contentColor = MaterialTheme.colorScheme.onSurface,
+            containerColor =
+              if (glassOn()) glassContentColor().copy(alpha = 0.14f)
+              else MaterialTheme.colorScheme.surfaceContainerHigh,
+            contentColor =
+              if (glassOn()) glassContentColor() else MaterialTheme.colorScheme.onSurface,
           ),
         modifier = Modifier.size(36.dp),
       ) {

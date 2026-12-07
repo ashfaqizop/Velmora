@@ -1,5 +1,7 @@
 package com.velmora.stepbyte.ui.screens.settings
 
+import com.velmora.stepbyte.ui.component.glassBar
+import com.velmora.stepbyte.ui.component.glassTopBarColors
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -233,6 +235,8 @@ fun UpdateSettings(
   }
 
   TopAppBar(
+    colors = glassTopBarColors(),
+    modifier = Modifier.glassBar(),
     title = { Text(stringResource(R.string.update_settings_title)) },
     navigationIcon = {
       IconButton(onClick = navController::navigateUp, onLongClick = navController::backToMain) {

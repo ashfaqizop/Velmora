@@ -1,5 +1,11 @@
 package com.velmora.stepbyte.ui.screens.settings
 
+import com.velmora.stepbyte.ui.component.glassContentColor
+import com.velmora.stepbyte.ui.component.glassPanel
+import com.velmora.stepbyte.ui.component.glassOn
+import com.velmora.stepbyte.ui.component.glassClear
+import com.velmora.stepbyte.ui.component.glassBar
+import com.velmora.stepbyte.ui.component.glassTopBarColors
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -223,6 +229,10 @@ fun AiSettings(
 
   if (showProviderHelpDialog) {
     AlertDialog(
+    containerColor = glassClear(androidx.compose.material3.AlertDialogDefaults.containerColor),
+    modifier = if (glassOn()) Modifier.glassPanel(androidx.compose.foundation.shape.RoundedCornerShape(28.dp), edges = false) else Modifier,
+    titleContentColor = if (glassOn()) glassContentColor() else androidx.compose.material3.AlertDialogDefaults.titleContentColor,
+    textContentColor = if (glassOn()) glassContentColor() else androidx.compose.material3.AlertDialogDefaults.textContentColor,
       onDismissRequest = { showProviderHelpDialog = false },
       confirmButton = {
         TextButton(onClick = { showProviderHelpDialog = false }) {
@@ -249,6 +259,10 @@ fun AiSettings(
 
   if (showTranslateModeHelpDialog) {
     AlertDialog(
+    containerColor = glassClear(androidx.compose.material3.AlertDialogDefaults.containerColor),
+    modifier = if (glassOn()) Modifier.glassPanel(androidx.compose.foundation.shape.RoundedCornerShape(28.dp), edges = false) else Modifier,
+    titleContentColor = if (glassOn()) glassContentColor() else androidx.compose.material3.AlertDialogDefaults.titleContentColor,
+    textContentColor = if (glassOn()) glassContentColor() else androidx.compose.material3.AlertDialogDefaults.textContentColor,
       onDismissRequest = { showTranslateModeHelpDialog = false },
       confirmButton = {
         TextButton(onClick = { showTranslateModeHelpDialog = false }) {
@@ -830,6 +844,8 @@ fun AiSettings(
   }
 
   TopAppBar(
+    colors = glassTopBarColors(),
+    modifier = Modifier.glassBar(),
     title = { Text(stringResource(R.string.ai_lyrics_translation)) },
     navigationIcon = {
       IconButton(onClick = { navController.navigateUp() }) {

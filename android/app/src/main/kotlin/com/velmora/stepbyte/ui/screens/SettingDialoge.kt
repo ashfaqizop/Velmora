@@ -1,5 +1,9 @@
 package com.velmora.stepbyte.ui.screens
 
+import com.velmora.stepbyte.ui.component.glassPanel
+import com.velmora.stepbyte.ui.component.glassOn
+import com.velmora.stepbyte.ui.component.glassContentColor
+import com.velmora.stepbyte.ui.component.glassClear
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -78,11 +82,26 @@ fun SettingDialoge(
   ModalBottomSheet(
     onDismissRequest = onDismissRequest,
     sheetState = sheetState,
+    modifier =
+      if (glassOn()) {
+        Modifier.glassPanel(
+          androidx.compose.foundation.shape.RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+          edges = false,
+        )
+      } else {
+        Modifier
+      },
     dragHandle = { BottomSheetDefaults.DragHandle() },
-    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+    containerColor = glassClear(MaterialTheme.colorScheme.surfaceContainer),
+    contentColor =
+      if (glassOn()) glassContentColor()
+      else androidx.compose.material3.contentColorFor(MaterialTheme.colorScheme.surfaceContainer),
   ) {
-    val primaryColor = MaterialTheme.colorScheme.onSurface
-    val onSecondaryColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val primaryColor =
+      if (glassOn()) glassContentColor() else MaterialTheme.colorScheme.onSurface
+    val onSecondaryColor =
+      if (glassOn()) glassContentColor().copy(alpha = 0.7f)
+      else MaterialTheme.colorScheme.onSurfaceVariant
 
     Column(
       modifier =

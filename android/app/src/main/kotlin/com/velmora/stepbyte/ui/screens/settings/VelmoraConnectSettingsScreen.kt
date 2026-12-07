@@ -1,5 +1,7 @@
 package com.velmora.stepbyte.ui.screens.settings
 
+import com.velmora.stepbyte.ui.component.glassBar
+import com.velmora.stepbyte.ui.component.glassTopBarColors
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -84,6 +86,8 @@ fun VelmoraConnectSettingsScreen(
 
   Column(modifier = Modifier.fillMaxSize()) {
     TopAppBar(
+    colors = glassTopBarColors(),
+    modifier = Modifier.glassBar(),
       title = { Text("Velmora Connect") },
       navigationIcon = {
         IconButton(

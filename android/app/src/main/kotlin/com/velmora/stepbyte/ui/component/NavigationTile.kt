@@ -37,12 +37,16 @@ fun NavigationTile(
       modifier =
         Modifier.size(56.dp)
           .clip(CircleShape)
-          .background(MaterialTheme.colorScheme.surfaceContainer)
+          .then(
+            if (glassOn()) Modifier.glassPanel(CircleShape, lens = true)
+            else Modifier.background(MaterialTheme.colorScheme.surfaceContainer),
+          )
           .clickable(onClick = onClick),
     ) {
       Icon(
         painter = painterResource(icon),
         contentDescription = null,
+        tint = if (glassOn()) glassContentColor() else androidx.compose.material3.LocalContentColor.current,
       )
     }
 

@@ -34,10 +34,16 @@ fun AutoPlaylistButton(
 ) {
   Surface(
     shape = CircleShape,
-    color = MaterialTheme.colorScheme.surfaceContainer,
-    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
+    color = glassClear(MaterialTheme.colorScheme.surfaceContainer),
+    border =
+      if (glassOn()) null
+      else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
     modifier =
-      modifier.defaultMinSize(minHeight = 48.dp).clip(CircleShape).clickable(onClick = onClick),
+      modifier
+        .defaultMinSize(minHeight = 48.dp)
+        .then(if (glassOn()) Modifier.glassPanel(CircleShape, lens = true) else Modifier)
+        .clip(CircleShape)
+        .clickable(onClick = onClick),
   ) {
     Row(
       verticalAlignment = Alignment.CenterVertically,
@@ -54,7 +60,7 @@ fun AutoPlaylistButton(
         text = title,
         style = MaterialTheme.typography.bodyMedium,
         fontWeight = FontWeight.SemiBold,
-        color = MaterialTheme.colorScheme.onSurface,
+        color = if (glassOn()) glassContentColor() else MaterialTheme.colorScheme.onSurface,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         modifier = Modifier.weight(1f),

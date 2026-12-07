@@ -1,5 +1,6 @@
 package com.velmora.stepbyte.ui.screens
 
+import com.velmora.stepbyte.ui.component.glassClear
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -237,7 +238,8 @@ fun HistoryScreen(
           stickyHeader {
             NavigationTitle(
               title = section.title,
-              modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background),
+              modifier =
+                Modifier.fillMaxWidth().background(glassClear(MaterialTheme.colorScheme.background)),
             )
           }
 
@@ -296,7 +298,8 @@ fun HistoryScreen(
           stickyHeader {
             NavigationTitle(
               title = dateAgoToString(dateAgo),
-              modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface),
+              modifier =
+                Modifier.fillMaxWidth().background(glassClear(MaterialTheme.colorScheme.surface)),
             )
           }
 
@@ -410,7 +413,7 @@ fun HistoryScreen(
   TopAppBar(
     colors =
       TopAppBarDefaults.topAppBarColors(
-        containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.95f),
+        containerColor = glassClear(MaterialTheme.colorScheme.surface.copy(alpha = 0.95f)),
       ),
     title = {
       if (inSelectMode) {

@@ -1,5 +1,16 @@
 package com.velmora.stepbyte.ui.screens
 
+import androidx.compose.runtime.Composable
+import com.velmora.stepbyte.ui.component.glass.GlassScreen
+import androidx.navigation.NavDeepLink
+import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NamedNavArgument
+import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.AnimatedContentScope
 import android.app.Activity
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -71,6 +82,37 @@ import com.velmora.stepbyte.ui.screens.settings.integrations.ListenTogetherSetti
 import com.velmora.stepbyte.utils.rememberEnumPreference
 import com.velmora.stepbyte.utils.rememberPreference
 
+/**
+ * Same as `composable`, but the destination sits on a [GlassScreen] (a plain Box when glass is
+ * off). Screens that know their own cover (album, artist, playlists) wrap themselves instead.
+ */
+private fun NavGraphBuilder.glassComposable(
+  route: String,
+  arguments: List<NamedNavArgument> = emptyList(),
+  deepLinks: List<NavDeepLink> = emptyList(),
+  enterTransition:
+    (AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition?)? = null,
+  exitTransition: (AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition?)? = null,
+  popEnterTransition:
+    (AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition?)? = enterTransition,
+  popExitTransition:
+    (AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition?)? = exitTransition,
+  content: @Composable AnimatedContentScope.(NavBackStackEntry) -> Unit,
+) {
+  composable(
+    route = route,
+    arguments = arguments,
+    deepLinks = deepLinks,
+    enterTransition = enterTransition,
+    exitTransition = exitTransition,
+    popEnterTransition = popEnterTransition,
+    popExitTransition = popExitTransition,
+  ) { entry ->
+    val scope = this
+    GlassScreen(art = null, modifier = Modifier.fillMaxSize()) { scope.content(entry) }
+  }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 fun NavGraphBuilder.navigationBuilder(
   navController: NavHostController,
@@ -78,15 +120,15 @@ fun NavGraphBuilder.navigationBuilder(
   activity: Activity,
   snackbarHostState: SnackbarHostState,
 ) {
-  composable(Screens.Home.route) {
+  glassComposable(Screens.Home.route) {
     HomeScreen(navController = navController, snackbarHostState = snackbarHostState)
   }
 
-  composable(Screens.Podcast.route) {
+  glassComposable(Screens.Podcast.route) {
     com.velmora.stepbyte.ui.screens.podcast.PodcastsScreen(navController = navController)
   }
 
-  composable(Screens.Search.route) {
+  glassComposable(Screens.Search.route) {
     val pureBlackEnabled by rememberPreference(PureBlackKey, defaultValue = false)
     val darkTheme by rememberEnumPreference(DarkModeKey, defaultValue = DarkMode.AUTO)
     val isSystemInDarkTheme = isSystemInDarkTheme()
@@ -98,14 +140,14 @@ fun NavGraphBuilder.navigationBuilder(
     SearchScreen(navController = navController, pureBlack = pureBlack)
   }
 
-  composable(Screens.Library.route) { LibraryScreen(navController) }
+  glassComposable(Screens.Library.route) { LibraryScreen(navController) }
 
 
-  composable("history") { HistoryScreen(navController) }
+  glassComposable("history") { HistoryScreen(navController) }
 
   composable("ambient_mode") { AmbientModeScreen(navController) }
 
-  composable("music_flow") { MusicFlowScreen(navController) }
+  glassComposable("music_flow") { MusicFlowScreen(navController) }
 
   composable(
     route = "podcast_video",
@@ -117,30 +159,30 @@ fun NavGraphBuilder.navigationBuilder(
     com.velmora.stepbyte.ui.screens.podcast.PodcastVideoScreen(navController)
   }
 
-  composable("local_songs") { LocalSongScreen(navController) }
+  glassComposable("local_songs") { LocalSongScreen(navController) }
 
-  composable("stats") { StatsScreen(navController) }
+  glassComposable("stats") { StatsScreen(navController) }
 
   // Echo's old Wrapped is replaced: every way in opens Velmora's, on the music side.
   // (The Velmora-mode route, velmora/wrapped/{side}, lives in velmoraGraph.)
   composable("wrapped") { com.velmora.stepbyte.velmora.wrapped.ui.WrappedScreen(navController, "music") }
 
-  composable("mood_and_genres") { MoodAndGenresScreen(navController, scrollBehavior) }
+  glassComposable("mood_and_genres") { MoodAndGenresScreen(navController, scrollBehavior) }
 
-  composable("account") { AccountScreen(navController, scrollBehavior) }
+  glassComposable("account") { AccountScreen(navController, scrollBehavior) }
 
-  composable("new_release") { NewReleaseScreen(navController, scrollBehavior) }
+  glassComposable("new_release") { NewReleaseScreen(navController, scrollBehavior) }
 
-  composable("charts_screen") { ChartsScreen(navController) }
+  glassComposable("charts_screen") { ChartsScreen(navController) }
 
-  composable(
+  glassComposable(
     route = "browse/{browseId}",
     arguments = listOf(navArgument("browseId") { type = NavType.StringType }),
   ) {
     BrowseScreen(navController, scrollBehavior, it.arguments?.getString("browseId"))
   }
 
-  composable(
+  glassComposable(
     route = "search/{query}",
     arguments = listOf(navArgument("query") { type = NavType.StringType }),
     enterTransition = { fadeIn(tween(250)) },
@@ -187,21 +229,21 @@ fun NavGraphBuilder.navigationBuilder(
     }
   }
 
-  composable(
+  glassComposable(
     route = "artist/{artistId}/songs",
     arguments = listOf(navArgument("artistId") { type = NavType.StringType }),
   ) {
     ArtistSongsScreen(navController, scrollBehavior)
   }
 
-  composable(
+  glassComposable(
     route = "artist/{artistId}/albums",
     arguments = listOf(navArgument("artistId") { type = NavType.StringType }),
   ) {
     ArtistAlbumsScreen(navController, scrollBehavior)
   }
 
-  composable(
+  glassComposable(
     route = "artist/{artistId}/items?browseId={browseId}?params={params}",
     arguments =
       listOf(
@@ -226,7 +268,7 @@ fun NavGraphBuilder.navigationBuilder(
     OnlinePlaylistScreen(navController, scrollBehavior)
   }
 
-  composable(
+  glassComposable(
     route = "spotify_playlist/{playlistId}?title={title}&cover={cover}",
     arguments =
       listOf(
@@ -241,7 +283,7 @@ fun NavGraphBuilder.navigationBuilder(
         },
       ),
   ) { backStackEntry ->
-    val playlistId = backStackEntry.arguments?.getString("playlistId") ?: return@composable
+    val playlistId = backStackEntry.arguments?.getString("playlistId") ?: return@glassComposable
     val title = backStackEntry.arguments?.getString("title") ?: "Playlist"
     val cover = backStackEntry.arguments?.getString("cover") ?: ""
     SpotifyPlaylistDetailScreen(
@@ -260,35 +302,35 @@ fun NavGraphBuilder.navigationBuilder(
     LocalPlaylistScreen(navController, scrollBehavior)
   }
 
-  composable(
+  glassComposable(
     route = "auto_playlist/{playlist}",
     arguments = listOf(navArgument("playlist") { type = NavType.StringType }),
   ) {
     AutoPlaylistScreen(navController, scrollBehavior)
   }
 
-  composable(
+  glassComposable(
     route = "cache_playlist/{playlist}",
     arguments = listOf(navArgument("playlist") { type = NavType.StringType }),
   ) {
     CachePlaylistScreen(navController, scrollBehavior)
   }
 
-  composable(
+  glassComposable(
     route = "top_playlist/{top}",
     arguments = listOf(navArgument("top") { type = NavType.StringType }),
   ) {
     TopPlaylistScreen(navController, scrollBehavior)
   }
 
-  composable(
+  glassComposable(
     route = "bottom_playlist/{bottom}",
     arguments = listOf(navArgument("bottom") { type = NavType.StringType }),
   ) {
     BottomPlaylistScreen(navController, scrollBehavior)
   }
 
-  composable(
+  glassComposable(
     route = "youtube_browse/{browseId}?params={params}",
     arguments =
       listOf(
@@ -305,11 +347,11 @@ fun NavGraphBuilder.navigationBuilder(
     YouTubeBrowseScreen(navController)
   }
 
-  composable("settings") { SettingsScreen(navController, scrollBehavior) }
-  composable("blocked_artists") { BlockedArtistsScreen(navController) }
-  composable("disliked_songs") { DislikedSongsScreen(navController) }
+  glassComposable("settings") { SettingsScreen(navController, scrollBehavior) }
+  glassComposable("blocked_artists") { BlockedArtistsScreen(navController) }
+  glassComposable("disliked_songs") { DislikedSongsScreen(navController) }
 
-  composable(
+  glassComposable(
     route = "settings/update?highlightKey={highlightKey}",
     arguments =
       listOf(
@@ -326,24 +368,24 @@ fun NavGraphBuilder.navigationBuilder(
     )
   }
 
-  composable(
+  glassComposable(
     route = com.velmora.stepbyte.velmora.settings.VelmoraSettingsRoutes.ROUTE,
     arguments = listOf(androidx.navigation.navArgument("section") { type = androidx.navigation.NavType.StringType }),
   ) { entry ->
     com.velmora.stepbyte.velmora.settings.VelmoraSettingsScreen(entry.arguments?.getString("section") ?: "account", navController)
   }
 
-  composable(route = com.velmora.stepbyte.velmora.settings.VelmoraSettingsRoutes.TRANSFER) {
+  glassComposable(route = com.velmora.stepbyte.velmora.settings.VelmoraSettingsRoutes.TRANSFER) {
     com.velmora.stepbyte.velmora.settings.EchoTransferScreen(navController)
   }
 
-  composable(
+  glassComposable(
     route = "settings/velmora_connect",
   ) {
     VelmoraConnectSettingsScreen(navController, scrollBehavior)
   }
 
-  composable(
+  glassComposable(
     route = "settings/account?highlightKey={highlightKey}",
     arguments =
       listOf(
@@ -360,7 +402,7 @@ fun NavGraphBuilder.navigationBuilder(
     )
   }
 
-  composable(
+  glassComposable(
     route = "settings/integrations?highlightKey={highlightKey}",
     arguments =
       listOf(
@@ -377,14 +419,14 @@ fun NavGraphBuilder.navigationBuilder(
     )
   }
 
-  composable("ambient_settings") {
+  glassComposable("ambient_settings") {
     com.velmora.stepbyte.ui.screens.settings.AmbientSettingsScreen(navController)
   }
-  composable("settings/ambient") {
+  glassComposable("settings/ambient") {
     com.velmora.stepbyte.ui.screens.settings.AmbientSettingsScreen(navController)
   }
 
-  composable(
+  glassComposable(
     route = "settings/appearance?highlightKey={highlightKey}",
     arguments =
       listOf(
@@ -403,9 +445,9 @@ fun NavGraphBuilder.navigationBuilder(
     )
   }
 
-  composable("settings/appearance/theme") { ThemeScreen(navController) }
-  composable("settings/music_flow") { MusicFlowSettings(navController, scrollBehavior) }
-  composable(
+  glassComposable("settings/appearance/theme") { ThemeScreen(navController) }
+  glassComposable("settings/music_flow") { MusicFlowSettings(navController, scrollBehavior) }
+  glassComposable(
     route = "settings/appearance/haptics?highlightKey={highlightKey}",
     arguments =
       listOf(
@@ -425,26 +467,26 @@ fun NavGraphBuilder.navigationBuilder(
   }
 
 
-  composable("settings/appearance/font") {
+  glassComposable("settings/appearance/font") {
     com.velmora.stepbyte.ui.screens.settings.FontSelectionScreen(navController, scrollBehavior)
   }
 
-  composable("settings/listening_summary") {
+  glassComposable("settings/listening_summary") {
     com.velmora.stepbyte.ui.screens.ListeningSummaryScreen(navController)
   }
 
-  composable(
+  glassComposable(
     route = "detailed_listening_history/{startTimestamp}",
     arguments = listOf(navArgument("startTimestamp") { type = NavType.StringType }),
   ) {
     com.velmora.stepbyte.ui.screens.DetailedListeningHistoryScreen(navController)
   }
 
-  composable("settings/appearance/liquidglass") {
+  glassComposable("settings/appearance/liquidglass") {
     GlassEffectSettings(navController, scrollBehavior)
   }
 
-  composable(
+  glassComposable(
     route = "settings/content?highlightKey={highlightKey}",
     arguments =
       listOf(
@@ -461,9 +503,9 @@ fun NavGraphBuilder.navigationBuilder(
     )
   }
 
-  composable("uptime") { UptimeScreen(navController, scrollBehavior) }
+  glassComposable("uptime") { UptimeScreen(navController, scrollBehavior) }
 
-  composable(
+  glassComposable(
     route = "settings/ai?highlightKey={highlightKey}",
     arguments =
       listOf(
@@ -480,7 +522,7 @@ fun NavGraphBuilder.navigationBuilder(
     )
   }
 
-  composable(
+  glassComposable(
     route = "settings/player?highlightKey={highlightKey}",
     arguments =
       listOf(
@@ -497,7 +539,7 @@ fun NavGraphBuilder.navigationBuilder(
     )
   }
 
-  composable(
+  glassComposable(
     route =
       "settings/storage?autoOpenExportPicker={autoOpenExportPicker}&highlightKey={highlightKey}",
     arguments =
@@ -521,9 +563,9 @@ fun NavGraphBuilder.navigationBuilder(
     )
   }
 
-  composable("settings/equalizer") { AxionEqScreen(onBackClick = { navController.navigateUp() }) }
+  glassComposable("settings/equalizer") { AxionEqScreen(onBackClick = { navController.navigateUp() }) }
 
-  composable(
+  glassComposable(
     route = "settings/privacy?highlightKey={highlightKey}",
     arguments =
       listOf(
@@ -540,7 +582,7 @@ fun NavGraphBuilder.navigationBuilder(
     )
   }
 
-  composable(
+  glassComposable(
     route = "settings/backup_restore?highlightKey={highlightKey}",
     arguments =
       listOf(
@@ -557,27 +599,27 @@ fun NavGraphBuilder.navigationBuilder(
     )
   }
 
-  composable("settings/extensions") {
+  glassComposable("settings/extensions") {
     com.velmora.stepbyte.ui.screens.settings.ExtensionSettingsScreen(
       navController = navController,
       scrollBehavior = scrollBehavior,
     )
   }
-  composable("settings/discord") {
+  glassComposable("settings/discord") {
     com.velmora.stepbyte.ui.screens.settings.DiscordSettings(navController, scrollBehavior)
   }
 
-  composable("settings/lastfm") {
+  glassComposable("settings/lastfm") {
     com.velmora.stepbyte.ui.screens.settings.LastFMSettingsScreen(navController)
   }
 
-  composable("settings/discord/experimental") {
+  glassComposable("settings/discord/experimental") {
     com.velmora.stepbyte.ui.screens.settings.DiscordExperimental(navController)
   }
 
-  composable("settings/spotify_import") { SpotifyImportScreen(navController) }
+  glassComposable("settings/spotify_import") { SpotifyImportScreen(navController) }
 
-  composable("settings/spotify_login") { backStackEntry ->
+  glassComposable("settings/spotify_login") { backStackEntry ->
     val parentEntry =
       remember(backStackEntry) {
         runCatching { navController.getBackStackEntry("settings/spotify_import") }.getOrNull()
@@ -598,9 +640,9 @@ fun NavGraphBuilder.navigationBuilder(
 
 
   // Hidden: seven taps on the logo in About.
-  composable("settings/engine-lab") { EngineLabScreen(navController) }
+  glassComposable("settings/engine-lab") { EngineLabScreen(navController) }
 
-  composable(
+  glassComposable(
     route = "settings/about?highlightKey={highlightKey}",
     arguments =
       listOf(
@@ -617,20 +659,20 @@ fun NavGraphBuilder.navigationBuilder(
     )
   }
 
-  composable("update") { UpdateScreen(navController) }
+  glassComposable("update") { UpdateScreen(navController) }
 
-  composable("login") { LoginScreen(navController) }
+  glassComposable("login") { LoginScreen(navController) }
 
   dialog("equalizer") { EqScreen(navController = navController) }
 
-  composable("recognition") { RecognitionScreen(navController) }
+  glassComposable("recognition") { RecognitionScreen(navController) }
 
-  composable("recognition_history") { RecognitionHistoryScreen(navController) }
-  composable("settings/changelog") { ChangelogScreen(navController, scrollBehavior) }
-  composable("settings/commits") { CommitScreen(navController, scrollBehavior) }
-  composable("generate") { GenerateScreen(navController) }
+  glassComposable("recognition_history") { RecognitionHistoryScreen(navController) }
+  glassComposable("settings/changelog") { ChangelogScreen(navController, scrollBehavior) }
+  glassComposable("settings/commits") { CommitScreen(navController, scrollBehavior) }
+  glassComposable("generate") { GenerateScreen(navController) }
 
-  composable("settings/navidrome_login") {
+  glassComposable("settings/navidrome_login") {
     val context = androidx.compose.ui.platform.LocalContext.current
     val entryPoint =
       dagger.hilt.android.EntryPointAccessors.fromApplication(
@@ -643,7 +685,7 @@ fun NavGraphBuilder.navigationBuilder(
     )
   }
 
-  composable("settings/navidrome_dashboard") {
+  glassComposable("settings/navidrome_dashboard") {
     val context = androidx.compose.ui.platform.LocalContext.current
     val entryPoint =
       dagger.hilt.android.EntryPointAccessors.fromApplication(
@@ -656,7 +698,7 @@ fun NavGraphBuilder.navigationBuilder(
     )
   }
 
-  composable("settings/jellyfin_login") {
+  glassComposable("settings/jellyfin_login") {
     val context = androidx.compose.ui.platform.LocalContext.current
     val entryPoint =
       dagger.hilt.android.EntryPointAccessors.fromApplication(
@@ -669,7 +711,7 @@ fun NavGraphBuilder.navigationBuilder(
     )
   }
 
-  composable("settings/jellyfin_dashboard") {
+  glassComposable("settings/jellyfin_dashboard") {
     val context = androidx.compose.ui.platform.LocalContext.current
     val entryPoint =
       dagger.hilt.android.EntryPointAccessors.fromApplication(

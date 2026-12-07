@@ -1,5 +1,6 @@
 package com.velmora.stepbyte.ui.component
 
+import androidx.compose.ui.graphics.Color
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.ScrollState
@@ -48,7 +49,9 @@ fun Material3SettingsGroup(
           MaterialTheme.typography.labelLarge.copy(
             fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
           ),
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        color =
+          if (glassOn()) glassContentColor().copy(alpha = 0.7f)
+          else MaterialTheme.colorScheme.onSurfaceVariant,
         modifier =
           Modifier.padding(
             bottom = if (compact) 4.dp else 8.dp,
@@ -80,15 +83,28 @@ fun Material3SettingsGroup(
             else -> RoundedCornerShape(4.dp)
           }
 
+        val glass = glassOn()
+        val glassInk = glassContentColor()
         Card(
-          modifier = Modifier.fillMaxWidth().animateContentSize(),
+          modifier =
+            Modifier.fillMaxWidth()
+              .animateContentSize()
+              .then(if (glass) Modifier.glassPanel(shape = shape, edges = false) else Modifier),
           shape = shape,
           colors =
-            CardDefaults.cardColors(
-              containerColor =
-                if (item.isHighlighted) MaterialTheme.colorScheme.surfaceVariant
-                else MaterialTheme.colorScheme.surfaceContainerHigh,
-            ),
+            if (glass) {
+              CardDefaults.cardColors(
+                containerColor =
+                  if (item.isHighlighted) glassInk.copy(alpha = 0.14f) else Color.Transparent,
+                contentColor = glassInk,
+              )
+            } else {
+              CardDefaults.cardColors(
+                containerColor =
+                  if (item.isHighlighted) MaterialTheme.colorScheme.surfaceVariant
+                  else MaterialTheme.colorScheme.surfaceContainerHigh,
+              )
+            },
           elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         ) {
           Material3SettingsItemRow(item = item, compact = compact, scrollState = scrollState)
@@ -104,6 +120,10 @@ private fun Material3SettingsItemRow(
   compact: Boolean = false,
   scrollState: ScrollState? = null,
 ) {
+  val ink = if (glassOn()) glassContentColor() else MaterialTheme.colorScheme.onSurface
+  val inkVariant =
+    if (glassOn()) glassContentColor().copy(alpha = 0.7f)
+    else MaterialTheme.colorScheme.onSurfaceVariant
   Row(
     modifier =
       Modifier.fillMaxWidth()
@@ -146,9 +166,9 @@ private fun Material3SettingsItemRow(
                   painter = icon,
                   contentDescription = null,
                   tint =
-                    if (!item.enabled) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-                    else if (item.isHighlighted) MaterialTheme.colorScheme.onSurface
-                    else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
+                    if (!item.enabled) ink.copy(alpha = 0.38f)
+                    else if (item.isHighlighted) ink
+                    else ink.copy(alpha = 0.8f),
                   modifier = Modifier.size(if (compact) 20.dp else 24.dp),
                 )
               } else {
@@ -166,9 +186,9 @@ private fun Material3SettingsItemRow(
                 painter = icon,
                 contentDescription = null,
                 tint =
-                  if (!item.enabled) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-                  else if (item.isHighlighted) MaterialTheme.colorScheme.onSurface
-                  else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
+                  if (!item.enabled) ink.copy(alpha = 0.38f)
+                  else if (item.isHighlighted) ink
+                  else ink.copy(alpha = 0.8f),
                 modifier = Modifier.size(if (compact) 20.dp else 24.dp),
               )
             } else {
@@ -189,8 +209,8 @@ private fun Material3SettingsItemRow(
       ProvideTextStyle(
         MaterialTheme.typography.titleMedium.copy(
           color =
-            if (!item.enabled) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-            else MaterialTheme.colorScheme.onSurface,
+            if (!item.enabled) ink.copy(alpha = 0.38f)
+            else ink,
         ),
       ) {
         item.title()
@@ -201,8 +221,8 @@ private fun Material3SettingsItemRow(
         ProvideTextStyle(
           MaterialTheme.typography.bodyMedium.copy(
             color =
-              if (!item.enabled) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-              else MaterialTheme.colorScheme.onSurfaceVariant,
+              if (!item.enabled) ink.copy(alpha = 0.38f)
+              else inkVariant,
           ),
         ) {
           desc()

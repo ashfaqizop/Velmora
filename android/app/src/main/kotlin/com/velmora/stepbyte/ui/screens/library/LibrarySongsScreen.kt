@@ -1,5 +1,6 @@
 package com.velmora.stepbyte.ui.screens.library
 
+import com.velmora.stepbyte.ui.component.glassClear
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -342,7 +343,7 @@ fun LibrarySongsScreen(
           },
           colors =
             TopAppBarDefaults.topAppBarColors(
-              containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.88f),
+              containerColor = glassClear(MaterialTheme.colorScheme.surface.copy(alpha = 0.88f)),
             ),
           windowInsets = WindowInsets(0.dp),
         )

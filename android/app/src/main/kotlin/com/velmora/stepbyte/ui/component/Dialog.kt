@@ -1,5 +1,7 @@
 package com.velmora.stepbyte.ui.component
 
+import androidx.compose.material3.contentColorFor
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -64,16 +66,23 @@ fun DefaultDialog(
     onDismissRequest = onDismiss,
     properties = DialogProperties(usePlatformDefaultWidth = false),
   ) {
+    val glass = glassOn()
+    val glassInk = glassContentColor()
     Surface(
-      modifier = Modifier.padding(24.dp),
-      shape = AlertDialogDefaults.shape,
-      color = AlertDialogDefaults.containerColor,
-      tonalElevation = AlertDialogDefaults.TonalElevation,
+      modifier =
+        Modifier.padding(24.dp)
+          .then(if (glass) Modifier.glassPanel(RoundedCornerShape(28.dp)) else Modifier),
+      shape = if (glass) RoundedCornerShape(28.dp) else AlertDialogDefaults.shape,
+      color = if (glass) Color.Transparent else AlertDialogDefaults.containerColor,
+      contentColor =
+        if (glass) glassInk else contentColorFor(AlertDialogDefaults.containerColor),
+      tonalElevation = if (glass) 0.dp else AlertDialogDefaults.TonalElevation,
     ) {
       Column(horizontalAlignment = horizontalAlignment, modifier = modifier.padding(24.dp)) {
         if (icon != null) {
           CompositionLocalProvider(
-            LocalContentColor provides AlertDialogDefaults.iconContentColor,
+            LocalContentColor provides
+              (if (glass) glassInk else AlertDialogDefaults.iconContentColor),
           ) {
             Box(Modifier.align(Alignment.CenterHorizontally)) { icon() }
           }
@@ -82,7 +91,8 @@ fun DefaultDialog(
         }
         if (title != null) {
           CompositionLocalProvider(
-            LocalContentColor provides AlertDialogDefaults.titleContentColor,
+            LocalContentColor provides
+              (if (glass) glassInk else AlertDialogDefaults.titleContentColor),
           ) {
             ProvideTextStyle(MaterialTheme.typography.headlineSmall) {
               Box(
@@ -172,11 +182,15 @@ fun ListDialog(
     onDismissRequest = onDismiss,
     properties = DialogProperties(usePlatformDefaultWidth = false),
   ) {
+    val glass = glassOn()
     Surface(
-      modifier = Modifier.padding(24.dp),
-      shape = AlertDialogDefaults.shape,
-      color = color,
-      tonalElevation = AlertDialogDefaults.TonalElevation,
+      modifier =
+        Modifier.padding(24.dp)
+          .then(if (glass) Modifier.glassPanel(RoundedCornerShape(28.dp)) else Modifier),
+      shape = if (glass) RoundedCornerShape(28.dp) else AlertDialogDefaults.shape,
+      color = if (glass) Color.Transparent else color,
+      contentColor = if (glass) glassContentColor() else contentColorFor(color),
+      tonalElevation = if (glass) 0.dp else AlertDialogDefaults.TonalElevation,
     ) {
       Column(
         horizontalAlignment = Alignment.CenterHorizontally,

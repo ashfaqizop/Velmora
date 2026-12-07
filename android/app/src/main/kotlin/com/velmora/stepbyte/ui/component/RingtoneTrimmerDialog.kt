@@ -1,5 +1,9 @@
 package com.velmora.stepbyte.ui.component
 
+import com.velmora.stepbyte.ui.component.glassContentColor
+import com.velmora.stepbyte.ui.component.glassPanel
+import com.velmora.stepbyte.ui.component.glassOn
+import com.velmora.stepbyte.ui.component.glassClear
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Pause
@@ -81,6 +85,10 @@ fun RingtoneTrimmerDialog(
   }
 
   AlertDialog(
+    containerColor = glassClear(androidx.compose.material3.AlertDialogDefaults.containerColor),
+    modifier = if (glassOn()) Modifier.glassPanel(androidx.compose.foundation.shape.RoundedCornerShape(28.dp), edges = false) else Modifier,
+    titleContentColor = if (glassOn()) glassContentColor() else androidx.compose.material3.AlertDialogDefaults.titleContentColor,
+    textContentColor = if (glassOn()) glassContentColor() else androidx.compose.material3.AlertDialogDefaults.textContentColor,
     onDismissRequest = {
       exoPlayer.stop()
       onDismiss()

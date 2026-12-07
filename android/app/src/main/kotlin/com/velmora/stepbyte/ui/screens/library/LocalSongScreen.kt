@@ -1,5 +1,6 @@
 package com.velmora.stepbyte.ui.screens.library
 
+import com.velmora.stepbyte.ui.component.glassClear
 import android.Manifest
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -394,7 +395,7 @@ fun LocalSongScreen(
             },
             colors =
               TopAppBarDefaults.topAppBarColors(
-                containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.88f),
+                containerColor = glassClear(MaterialTheme.colorScheme.surface.copy(alpha = 0.88f)),
               ),
             windowInsets = TopAppBarDefaults.windowInsets,
           )
@@ -478,8 +479,8 @@ fun LocalSongScreen(
             },
             colors =
               TopAppBarDefaults.largeTopAppBarColors(
-                containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.88f),
-                scrolledContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
+                containerColor = glassClear(MaterialTheme.colorScheme.surface.copy(alpha = 0.88f)),
+                scrolledContainerColor = glassClear(MaterialTheme.colorScheme.surface.copy(alpha = 0.96f)),
               ),
             scrollBehavior = scrollBehavior,
             windowInsets = TopAppBarDefaults.windowInsets,
@@ -746,7 +747,7 @@ fun LocalSongScreen(
           },
           colors =
             TopAppBarDefaults.topAppBarColors(
-              containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.88f),
+              containerColor = glassClear(MaterialTheme.colorScheme.surface.copy(alpha = 0.88f)),
             ),
           windowInsets = WindowInsets(0.dp),
         )
@@ -755,7 +756,7 @@ fun LocalSongScreen(
   } else {
     Scaffold(
       modifier = Modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
-      containerColor = MaterialTheme.colorScheme.surface,
+      containerColor = glassClear(MaterialTheme.colorScheme.surface),
       topBar = topBarContent,
     ) { paddingValues ->
       mainContent(paddingValues)

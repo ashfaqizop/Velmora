@@ -1,5 +1,11 @@
 package com.velmora.stepbyte.ui.screens.settings
 
+import com.velmora.stepbyte.ui.component.glassContentColor
+import com.velmora.stepbyte.ui.component.glassPanel
+import com.velmora.stepbyte.ui.component.glassOn
+import com.velmora.stepbyte.ui.component.glassClear
+import com.velmora.stepbyte.ui.component.glassBar
+import com.velmora.stepbyte.ui.component.glassTopBarColors
 import android.content.Intent
 import android.os.Build
 import android.provider.Settings
@@ -282,6 +288,10 @@ fun ContentSettings(
     }
 
     AlertDialog(
+    containerColor = glassClear(androidx.compose.material3.AlertDialogDefaults.containerColor),
+    modifier = if (glassOn()) Modifier.glassPanel(androidx.compose.foundation.shape.RoundedCornerShape(28.dp), edges = false) else Modifier,
+    titleContentColor = if (glassOn()) glassContentColor() else androidx.compose.material3.AlertDialogDefaults.titleContentColor,
+    textContentColor = if (glassOn()) glassContentColor() else androidx.compose.material3.AlertDialogDefaults.textContentColor,
       onDismissRequest = { showProxyConfigurationDialog = false },
       title = { Text(stringResource(R.string.config_proxy)) },
       text = {
@@ -596,6 +606,10 @@ fun ContentSettings(
     var tempLength by rememberSaveable { mutableFloatStateOf(lengthTop.toFloat()) }
 
     AlertDialog(
+    containerColor = glassClear(androidx.compose.material3.AlertDialogDefaults.containerColor),
+    modifier = if (glassOn()) Modifier.glassPanel(androidx.compose.foundation.shape.RoundedCornerShape(28.dp), edges = false) else Modifier,
+    titleContentColor = if (glassOn()) glassContentColor() else androidx.compose.material3.AlertDialogDefaults.titleContentColor,
+    textContentColor = if (glassOn()) glassContentColor() else androidx.compose.material3.AlertDialogDefaults.textContentColor,
       onDismissRequest = { showTopLengthDialog = false },
       title = { Text(stringResource(R.string.top_length)) },
       text = {
@@ -1276,6 +1290,8 @@ fun ContentSettings(
   }
 
   TopAppBar(
+    colors = glassTopBarColors(),
+    modifier = Modifier.glassBar(),
     title = { Text(stringResource(R.string.content)) },
     navigationIcon = {
       IconButton(

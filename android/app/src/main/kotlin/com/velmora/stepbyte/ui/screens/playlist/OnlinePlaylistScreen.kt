@@ -1,5 +1,6 @@
 package com.velmora.stepbyte.ui.screens.playlist
 
+import com.velmora.stepbyte.ui.component.glass.GlassScreen
 import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
@@ -293,7 +294,7 @@ fun OnlinePlaylistScreen(
     BackHandler(onBack = onExitSelectionMode)
   }
 
-  Box(Modifier.fillMaxSize()) {
+  GlassScreen(art = playlist?.thumbnail, modifier = Modifier.fillMaxSize()) {
     LazyColumn(
       state = lazyListState,
       contentPadding =

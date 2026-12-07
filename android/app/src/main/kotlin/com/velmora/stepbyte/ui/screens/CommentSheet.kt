@@ -1,5 +1,9 @@
 package com.velmora.stepbyte.ui.screens
 
+import com.velmora.stepbyte.ui.component.glassContentColor
+import com.velmora.stepbyte.ui.component.glassPanel
+import com.velmora.stepbyte.ui.component.glassOn
+import com.velmora.stepbyte.ui.component.glassClear
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -92,10 +96,12 @@ fun CommentSheet(videoId: String, onDismiss: () -> Unit) {
   }
 
   ModalBottomSheet(
+    modifier = if (glassOn()) Modifier.glassPanel(androidx.compose.foundation.shape.RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), edges = false) else Modifier,
+    contentColor = if (glassOn()) glassContentColor() else androidx.compose.material3.contentColorFor(MaterialTheme.colorScheme.surfaceContainer),
     onDismissRequest = onDismiss,
     sheetState = sheetState,
     dragHandle = { BottomSheetDefaults.DragHandle() },
-    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+    containerColor = glassClear(MaterialTheme.colorScheme.surfaceContainer),
   ) {
     Column(modifier = Modifier.fillMaxHeight()) {
       Row(

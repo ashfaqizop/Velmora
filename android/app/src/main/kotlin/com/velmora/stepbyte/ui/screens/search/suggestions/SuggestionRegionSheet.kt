@@ -1,5 +1,9 @@
 package com.velmora.stepbyte.ui.screens.search.suggestions
 
+import com.velmora.stepbyte.ui.component.glassContentColor
+import com.velmora.stepbyte.ui.component.glassPanel
+import com.velmora.stepbyte.ui.component.glassOn
+import com.velmora.stepbyte.ui.component.glassClear
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -42,7 +46,10 @@ fun SuggestionRegionSheet(
   val scope = rememberCoroutineScope()
   val bottomSheetState = rememberModalBottomSheetState()
 
-  ModalBottomSheet(onDismissRequest = onDismiss, sheetState = bottomSheetState) {
+  ModalBottomSheet(
+    containerColor = glassClear(androidx.compose.material3.BottomSheetDefaults.ContainerColor),
+    modifier = if (glassOn()) Modifier.glassPanel(androidx.compose.foundation.shape.RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), edges = false) else Modifier,
+    contentColor = if (glassOn()) glassContentColor() else androidx.compose.material3.contentColorFor(androidx.compose.material3.BottomSheetDefaults.ContainerColor),onDismissRequest = onDismiss, sheetState = bottomSheetState) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
       Text(text = "Choose Suggestions Region", style = MaterialTheme.typography.labelLarge)
 

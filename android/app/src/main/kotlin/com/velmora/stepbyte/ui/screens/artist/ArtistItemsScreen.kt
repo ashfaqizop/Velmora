@@ -1,5 +1,7 @@
 package com.velmora.stepbyte.ui.screens.artist
 
+import com.velmora.stepbyte.ui.component.glassBar
+import com.velmora.stepbyte.ui.component.glassTopBarColors
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -267,6 +269,8 @@ fun ArtistItemsScreen(
   }
 
   TopAppBar(
+    colors = glassTopBarColors(),
+    modifier = Modifier.glassBar(),
     title = { Text(title) },
     navigationIcon = {
       IconButton(

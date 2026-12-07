@@ -1,5 +1,6 @@
 package com.velmora.stepbyte.ui.screens.artist
 
+import com.velmora.stepbyte.ui.component.glass.GlassScreen
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -204,7 +205,10 @@ fun ArtistScreen(
 
   LaunchedEffect(libraryArtist) { showLocal = libraryArtist?.artist?.isLocal == true }
 
-  Box(modifier = Modifier.fillMaxSize()) {
+  GlassScreen(
+    art = artistPage?.artist?.thumbnail ?: libraryArtist?.artist?.thumbnailUrl,
+    modifier = Modifier.fillMaxSize(),
+  ) {
     LazyColumn(
       state = lazyListState,
       contentPadding = LocalPlayerAwareWindowInsets.current.asPaddingValues(),

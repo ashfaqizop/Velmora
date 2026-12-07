@@ -1,5 +1,7 @@
 package com.velmora.stepbyte.ui.screens.settings.integrations
 
+import com.velmora.stepbyte.ui.component.glassBar
+import com.velmora.stepbyte.ui.component.glassTopBarColors
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -416,6 +418,8 @@ fun ListenTogetherSettings(
   }
 
   TopAppBar(
+    colors = glassTopBarColors(),
+    modifier = Modifier.glassBar(),
     title = { Text(stringResource(R.string.listen_together)) },
     navigationIcon = {
       IconButton(

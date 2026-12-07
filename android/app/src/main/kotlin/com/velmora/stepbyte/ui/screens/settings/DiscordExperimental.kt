@@ -1,5 +1,7 @@
 package com.velmora.stepbyte.ui.screens.settings
 
+import com.velmora.stepbyte.ui.component.glassBar
+import com.velmora.stepbyte.ui.component.glassTopBarColors
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -86,6 +88,8 @@ fun DiscordExperimental(navController: NavController) {
   Scaffold { inner ->
     Column(Modifier.fillMaxSize()) {
       TopAppBar(
+    colors = glassTopBarColors(),
+    modifier = Modifier.glassBar(),
         title = { Text(stringResource(R.string.experiment_settings)) },
         navigationIcon = {
           IconButton(onClick = navController::navigateUp) {

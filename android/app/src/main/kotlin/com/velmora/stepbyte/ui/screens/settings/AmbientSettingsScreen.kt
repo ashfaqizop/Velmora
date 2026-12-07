@@ -1,5 +1,8 @@
 package com.velmora.stepbyte.ui.screens.settings
 
+import com.velmora.stepbyte.ui.component.glassBar
+import com.velmora.stepbyte.ui.component.glassTopBarColors
+import com.velmora.stepbyte.ui.component.glassClear
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -176,8 +179,11 @@ fun AmbientSettingsContent(modifier: Modifier = Modifier) {
 @Composable
 fun AmbientSettingsScreen(navController: NavController) {
   Scaffold(
+    containerColor = glassClear(androidx.compose.material3.MaterialTheme.colorScheme.background),
     topBar = {
       TopAppBar(
+    colors = glassTopBarColors(),
+    modifier = Modifier.glassBar(),
         title = { Text("Ambient Mode Settings") },
         navigationIcon = {
           IconButton(onClick = navController::navigateUp) {

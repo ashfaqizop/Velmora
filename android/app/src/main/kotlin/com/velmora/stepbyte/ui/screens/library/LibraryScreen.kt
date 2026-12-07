@@ -1,5 +1,9 @@
 package com.velmora.stepbyte.ui.screens.library
 
+import com.velmora.stepbyte.ui.component.glassContentColor
+import com.velmora.stepbyte.ui.component.glassPanel
+import com.velmora.stepbyte.ui.component.glassOn
+import com.velmora.stepbyte.ui.component.glassClear
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -177,7 +181,10 @@ fun LibraryScreen(navController: NavController) {
 
   val overviewHeaderContent =
     @Composable {
-      Column(modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background)) {
+      Column(
+        modifier =
+          Modifier.fillMaxWidth().background(glassClear(MaterialTheme.colorScheme.background)),
+      ) {
         filterContent()
 
         LibrarySourceTabs(
@@ -293,6 +300,9 @@ fun LibraryScreen(navController: NavController) {
   if (showFabMenu) {
     @kotlin.OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
     androidx.compose.material3.ModalBottomSheet(
+    containerColor = glassClear(androidx.compose.material3.BottomSheetDefaults.ContainerColor),
+    modifier = if (glassOn()) Modifier.glassPanel(androidx.compose.foundation.shape.RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), edges = false) else Modifier,
+    contentColor = if (glassOn()) glassContentColor() else androidx.compose.material3.contentColorFor(androidx.compose.material3.BottomSheetDefaults.ContainerColor),
       onDismissRequest = { showFabMenu = false },
       sheetState =
         @kotlin.OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
@@ -338,6 +348,9 @@ fun LibraryScreen(navController: NavController) {
   if (showImportMenu) {
     @kotlin.OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
     androidx.compose.material3.ModalBottomSheet(
+    containerColor = glassClear(androidx.compose.material3.BottomSheetDefaults.ContainerColor),
+    modifier = if (glassOn()) Modifier.glassPanel(androidx.compose.foundation.shape.RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), edges = false) else Modifier,
+    contentColor = if (glassOn()) glassContentColor() else androidx.compose.material3.contentColorFor(androidx.compose.material3.BottomSheetDefaults.ContainerColor),
       onDismissRequest = { showImportMenu = false },
       sheetState =
         @kotlin.OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
@@ -501,14 +514,19 @@ private fun LibrarySourceTabs(
   ) {
     androidx.compose.material3.Surface(
       shape = CircleShape,
-      color = MaterialTheme.colorScheme.surfaceContainer,
+      color = glassClear(MaterialTheme.colorScheme.surfaceContainer),
       border =
-        androidx.compose.foundation.BorderStroke(
-          1.dp,
-          MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
-        ),
-      tonalElevation = 1.dp,
-      modifier = Modifier.fillMaxWidth().height(44.dp),
+        if (glassOn()) null
+        else
+          androidx.compose.foundation.BorderStroke(
+            1.dp,
+            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
+          ),
+      tonalElevation = if (glassOn()) 0.dp else 1.dp,
+      modifier =
+        Modifier.fillMaxWidth()
+          .height(44.dp)
+          .then(if (glassOn()) Modifier.glassPanel(CircleShape, lens = true) else Modifier),
     ) {
       BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val totalWidth = maxWidth

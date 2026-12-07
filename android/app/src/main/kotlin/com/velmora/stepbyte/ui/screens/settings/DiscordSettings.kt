@@ -2,6 +2,10 @@
 
 package com.velmora.stepbyte.ui.screens.settings
 
+import com.velmora.stepbyte.ui.component.glassContentColor
+import com.velmora.stepbyte.ui.component.glassPanel
+import com.velmora.stepbyte.ui.component.glassOn
+import com.velmora.stepbyte.ui.component.glassClear
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -342,7 +346,7 @@ fun DiscordSettings(
 
   Scaffold(
     modifier = Modifier.fillMaxSize(),
-    containerColor = MaterialTheme.colorScheme.surface,
+    containerColor = glassClear(MaterialTheme.colorScheme.surface),
     contentWindowInsets = WindowInsets(0, 0, 0, 0),
     snackbarHost = { SnackbarHost(snackbarHostState) },
     topBar = {
@@ -390,8 +394,8 @@ fun DiscordSettings(
         },
         colors =
           TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-            scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+            containerColor = glassClear(MaterialTheme.colorScheme.surface),
+            scrolledContainerColor = glassClear(MaterialTheme.colorScheme.surfaceContainer),
           ),
         scrollBehavior = scrollBehavior,
       )
@@ -640,6 +644,10 @@ fun DiscordSettings(
 
     if (showLogoutConfirm) {
       AlertDialog(
+    containerColor = glassClear(androidx.compose.material3.AlertDialogDefaults.containerColor),
+    modifier = if (glassOn()) Modifier.glassPanel(androidx.compose.foundation.shape.RoundedCornerShape(28.dp), edges = false) else Modifier,
+    titleContentColor = if (glassOn()) glassContentColor() else androidx.compose.material3.AlertDialogDefaults.titleContentColor,
+    textContentColor = if (glassOn()) glassContentColor() else androidx.compose.material3.AlertDialogDefaults.textContentColor,
         onDismissRequest = { showLogoutConfirm = false },
         title = { Text(stringResource(R.string.logout_confirm_title)) },
         text = { Text(stringResource(R.string.logout_confirm_message)) },
@@ -1236,6 +1244,10 @@ fun EditablePreference(
   if (showDialog) {
     var text by remember { mutableStateOf(value) }
     AlertDialog(
+    containerColor = glassClear(androidx.compose.material3.AlertDialogDefaults.containerColor),
+    modifier = if (glassOn()) Modifier.glassPanel(androidx.compose.foundation.shape.RoundedCornerShape(28.dp), edges = false) else Modifier,
+    titleContentColor = if (glassOn()) glassContentColor() else androidx.compose.material3.AlertDialogDefaults.titleContentColor,
+    textContentColor = if (glassOn()) glassContentColor() else androidx.compose.material3.AlertDialogDefaults.textContentColor,
       onDismissRequest = { showDialog = false },
       confirmButton = {
         TextButton(
