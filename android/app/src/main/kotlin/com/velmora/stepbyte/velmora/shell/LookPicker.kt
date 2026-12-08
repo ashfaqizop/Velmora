@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -63,16 +64,14 @@ fun LookPicker() {
       color = MaterialTheme.colorScheme.primary,
       modifier = Modifier.padding(start = 12.dp, bottom = 8.dp),
     )
-    Row(
-      modifier = Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 4.dp),
-      horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
+    // One look per row, full width: three cards side by side don't fit a phone.
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
       LookCard(
         title = "Material You",
         detail = if (blurSupported) "Your wallpaper's colours" else "Velmora's colours",
         selected = !glass,
         onClick = { setGlass(false) },
-        modifier = Modifier.width(150.dp),
+        modifier = Modifier.fillMaxWidth(),
       ) { MaterialPreview() }
       LookCard(
         title = "Liquid Glass",
@@ -82,7 +81,7 @@ fun LookPicker() {
           setFrost(false)
           setGlass(true)
         },
-        modifier = Modifier.width(150.dp),
+        modifier = Modifier.fillMaxWidth(),
       ) { GlassPreview() }
       LookCard(
         title = "Frosted Glass",
@@ -92,7 +91,7 @@ fun LookPicker() {
           setFrost(true)
           setGlass(true)
         },
-        modifier = Modifier.width(150.dp),
+        modifier = Modifier.fillMaxWidth(),
       ) { FrostPreview() }
     }
   }
@@ -124,47 +123,45 @@ private fun LookCard(
           this.selected = selected
         },
   ) {
-    Column(Modifier.padding(10.dp)) {
-      Box(
-        Modifier.fillMaxWidth().height(110.dp).clip(RoundedCornerShape(16.dp)),
-      ) {
+    Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+      Box(Modifier.size(width = 104.dp, height = 76.dp).clip(RoundedCornerShape(16.dp))) {
         preview()
       }
-      Spacer(Modifier.height(10.dp))
-      Row(verticalAlignment = Alignment.CenterVertically) {
+      Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
         Text(
           title,
-          style = MaterialTheme.typography.titleSmall,
+          style = MaterialTheme.typography.titleMedium,
           fontWeight = FontWeight.Bold,
           maxLines = 1,
           overflow = TextOverflow.Ellipsis,
-          modifier = Modifier.weight(1f),
         )
+        Text(
+          detail,
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+          maxLines = 2,
+          overflow = TextOverflow.Ellipsis,
+        )
+      }
+      // A radio mark: filled with a tick when chosen, an empty ring otherwise.
+      Box(
+        Modifier.size(24.dp)
+          .clip(CircleShape)
+          .then(
+            if (selected) Modifier.background(MaterialTheme.colorScheme.primary)
+            else Modifier.border(2.dp, MaterialTheme.colorScheme.outline, CircleShape),
+          ),
+        contentAlignment = Alignment.Center,
+      ) {
         if (selected) {
-          Box(
-            Modifier.padding(start = 6.dp)
-              .size(20.dp)
-              .clip(CircleShape)
-              .background(MaterialTheme.colorScheme.primary),
-            contentAlignment = Alignment.Center,
-          ) {
-            Icon(
-              painterResource(R.drawable.check),
-              contentDescription = null,
-              tint = MaterialTheme.colorScheme.onPrimary,
-              modifier = Modifier.size(14.dp),
-            )
-          }
+          Icon(
+            painterResource(R.drawable.check),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onPrimary,
+            modifier = Modifier.size(16.dp),
+          )
         }
       }
-      Text(
-        detail,
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        minLines = 2,
-        maxLines = 2,
-        overflow = TextOverflow.Ellipsis,
-      )
     }
   }
 }
@@ -173,7 +170,7 @@ private fun LookCard(
 @Composable
 private fun MaterialPreview() {
   val c = MaterialTheme.colorScheme
-  Box(Modifier.fillMaxWidth().height(110.dp).background(c.surfaceContainerHigh)) {
+  Box(Modifier.fillMaxSize().background(c.surfaceContainerHigh)) {
     Box(Modifier.padding(10.dp).size(46.dp).clip(RoundedCornerShape(16.dp)).background(c.primaryContainer))
     Box(Modifier.offset(64.dp, 12.dp).size(70.dp, 12.dp).clip(CircleShape).background(c.onSurface.copy(alpha = 0.6f)))
     Box(Modifier.offset(64.dp, 32.dp).size(46.dp, 10.dp).clip(CircleShape).background(c.onSurfaceVariant.copy(alpha = 0.5f)))
@@ -194,8 +191,7 @@ private fun MaterialPreview() {
 @Composable
 private fun FrostPreview() {
   Box(
-    Modifier.fillMaxWidth()
-      .height(110.dp)
+    Modifier.fillMaxSize()
       .background(Brush.linearGradient(listOf(Brand.Violet, Brand.Blue, Brand.Amber))),
   ) {
     Box(Modifier.offset(18.dp, 12.dp).size(50.dp).clip(CircleShape).background(Brand.Amber.copy(alpha = 0.9f)))
@@ -215,8 +211,7 @@ private fun FrostPreview() {
 @Composable
 private fun GlassPreview() {
   Box(
-    Modifier.fillMaxWidth()
-      .height(110.dp)
+    Modifier.fillMaxSize()
       .background(Brush.linearGradient(listOf(Brand.Blue, Brand.Violet, Brand.Amber))),
   ) {
     Box(Modifier.offset(14.dp, 10.dp).size(54.dp).clip(CircleShape).background(Brand.Cream.copy(alpha = 0.9f)))

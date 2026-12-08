@@ -1453,7 +1453,7 @@ class MainActivity : ComponentActivity() {
                             brush =
                               Brush.verticalGradient(
                                 colorStops =
-                                  arrayOf(
+                                  *arrayOf(
                                     0f to Color.Black,
                                     ((size.height - fade) / size.height) to Color.Black,
                                     1f to Color.Transparent,
