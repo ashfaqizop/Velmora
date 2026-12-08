@@ -407,3 +407,27 @@ Decided 2026-12-07. Android gets three looks:
   is on it (poster, cover, Home hero), with translucent tinted panels, grain
   and bright edges. Live blur through Haze on Android 12 and up; on 8 to 11 the
   backdrop is blurred once as a bitmap, so the look holds on every version.
+
+### Glass tuning notes from the iOS references (2026-12-08, not started)
+
+Liquid Glass is the clear, rim-lit kind (Control Center, the fern player, the
+component sheet); Frosted Glass is the thick milky kind (the bird sheet, the
+map sheet). Targets for the next tuning pass:
+
+| Part | Now | Target |
+|---|---|---|
+| Liquid tint | 32% neutral | 8 to 15%, nearly clear; colour comes from what's behind |
+| Blur on small parts | 16 dp | 12 to 20 dp, content stays recognisable |
+| Rim | even, faint | bright top-left specular (white 50 to 70%), dimmer bottom-right taking colour from behind, 1 to 1.5 dp |
+| Selected tab, segment, chip | solid accent fill | lighter or darker neutral glass capsule with its own rim; accent on icon and label only |
+| Primary action (Done, Play) | varies | solid accent pill |
+| Toggles and sliders on | Material | solid fill (accent or white) on a translucent track |
+| Sheets partly open | edge to edge | floating, inset about 10 dp, all corners about 32 dp; thicker and attached when full |
+| Small choice menus | bottom sheets | popover glass card growing from the button that opened it |
+| Close buttons | icon | round glass close button |
+| Nested glass | outlined tiles | a lighter glass layer, no outline |
+| Dark mode | grey panels | glass shows through rims and gradients; accent or song glow behind bars |
+| Player controls | Material buttons | bare white icons on clear glass; small glass discs for secondary buttons |
+| Text on glass | theme ink | pure white or near-black, medium weight, no shadow |
+| Chromatic aberration | off | only at curved edges of lens parts (tab capsule, round buttons), subtle |
+| Frosted | | stays the thick 80 to 85% white or smoke version |
