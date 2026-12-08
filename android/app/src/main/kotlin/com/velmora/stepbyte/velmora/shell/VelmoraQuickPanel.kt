@@ -1,5 +1,6 @@
 package com.velmora.stepbyte.velmora.shell
 
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.Icons
 import com.velmora.stepbyte.velmora.screens.glassFill
 import com.velmora.stepbyte.velmora.screens.glassIf

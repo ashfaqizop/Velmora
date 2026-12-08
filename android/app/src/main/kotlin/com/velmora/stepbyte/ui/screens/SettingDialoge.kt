@@ -1,5 +1,6 @@
 package com.velmora.stepbyte.ui.screens
 
+import androidx.compose.material.icons.rounded.AutoAwesome
 import com.velmora.stepbyte.ui.component.glassPanel
 import com.velmora.stepbyte.ui.component.glassOn
 import com.velmora.stepbyte.ui.component.glassContentColor
