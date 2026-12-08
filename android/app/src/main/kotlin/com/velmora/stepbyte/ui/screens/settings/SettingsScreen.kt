@@ -1,6 +1,11 @@
 package com.velmora.stepbyte.ui.screens.settings
 
 import com.velmora.stepbyte.ui.component.glassBar
+import com.velmora.stepbyte.ui.component.glassOn
+import com.velmora.stepbyte.ui.component.glassPanel
+import com.velmora.stepbyte.ui.component.glassContentColor
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.unit.sp
 import com.velmora.stepbyte.ui.component.glassTopBarColors
 import android.content.ActivityNotFoundException
 import android.content.Intent
@@ -103,9 +108,11 @@ fun SettingsScreen(
     )
     Text(
       text = stringResource(R.string.settings),
-      style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.SemiBold),
-      color = MaterialTheme.colorScheme.onBackground,
-      modifier = Modifier.padding(start = 8.dp, top = 24.dp, bottom = 16.dp),
+      style =
+        if (glassOn()) MaterialTheme.typography.displaySmall.copy(fontFamily = com.velmora.stepbyte.velmora.shell.Brand.Serif, fontSize = 42.sp, lineHeight = 46.sp)
+        else MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.SemiBold),
+      color = if (glassOn()) glassContentColor() else MaterialTheme.colorScheme.onBackground,
+      modifier = Modifier.padding(start = 8.dp, top = if (glassOn()) 8.dp else 24.dp, bottom = 16.dp),
     )
 
     TextField(
@@ -125,14 +132,27 @@ fun SettingsScreen(
           }
         }
       },
-      shape = RoundedCornerShape(28.dp),
+      shape = if (glassOn()) CircleShape else RoundedCornerShape(28.dp),
       colors =
         TextFieldDefaults.colors(
+          focusedContainerColor = if (glassOn()) androidx.compose.ui.graphics.Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHighest,
+          unfocusedContainerColor = if (glassOn()) androidx.compose.ui.graphics.Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHighest,
+          focusedTextColor = if (glassOn()) glassContentColor() else MaterialTheme.colorScheme.onSurface,
+          unfocusedTextColor = if (glassOn()) glassContentColor() else MaterialTheme.colorScheme.onSurface,
+          focusedPlaceholderColor = if (glassOn()) glassContentColor().copy(alpha = 0.6f) else MaterialTheme.colorScheme.onSurfaceVariant,
+          unfocusedPlaceholderColor = if (glassOn()) glassContentColor().copy(alpha = 0.6f) else MaterialTheme.colorScheme.onSurfaceVariant,
+          focusedLeadingIconColor = if (glassOn()) glassContentColor() else MaterialTheme.colorScheme.onSurfaceVariant,
+          unfocusedLeadingIconColor = if (glassOn()) glassContentColor() else MaterialTheme.colorScheme.onSurfaceVariant,
+          focusedTrailingIconColor = if (glassOn()) glassContentColor() else MaterialTheme.colorScheme.onSurfaceVariant,
+          unfocusedTrailingIconColor = if (glassOn()) glassContentColor() else MaterialTheme.colorScheme.onSurfaceVariant,
           focusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent,
           unfocusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent,
           disabledIndicatorColor = androidx.compose.ui.graphics.Color.Transparent,
         ),
-      modifier = Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, bottom = 16.dp),
+      modifier =
+        Modifier.fillMaxWidth()
+          .padding(start = 8.dp, end = 8.dp, bottom = 16.dp)
+          .then(if (glassOn()) Modifier.glassPanel(CircleShape) else Modifier),
     )
 
     // Velmora's own pages, plus Transfer from Echo Music.
@@ -501,10 +521,10 @@ fun SettingsScreen(
 
   TopAppBar(
     colors = glassTopBarColors(),
-    modifier = Modifier.glassBar(),
+    modifier = if (glassOn()) Modifier else Modifier.glassBar(),
     title = {
       androidx.compose.animation.AnimatedVisibility(
-        visible = scrollState.value > 100,
+        visible = scrollState.value > 100 && !glassOn(),
         enter = androidx.compose.animation.fadeIn(),
         exit = androidx.compose.animation.fadeOut(),
       ) {

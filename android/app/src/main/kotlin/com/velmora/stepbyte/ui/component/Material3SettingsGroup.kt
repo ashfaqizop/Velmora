@@ -3,6 +3,7 @@ package com.velmora.stepbyte.ui.component
 import androidx.compose.ui.graphics.Color
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -59,6 +60,38 @@ fun Material3SettingsGroup(
             start = 8.dp,
           ),
       )
+    }
+
+    if (glassOn()) {
+      // One glass panel for the whole group, rows inside separated by hairlines (iOS grouped list).
+      val glassInk = glassContentColor()
+      Column(
+        modifier =
+          Modifier.fillMaxWidth()
+            .animateContentSize()
+            .glassPanel(shape = RoundedCornerShape(24.dp))
+            .clip(RoundedCornerShape(24.dp)),
+      ) {
+        items.forEachIndexed { index, item ->
+          Box(
+            modifier =
+              Modifier.fillMaxWidth()
+                .background(if (item.isHighlighted) glassInk.copy(alpha = 0.14f) else Color.Transparent),
+          ) {
+            Material3SettingsItemRow(item = item, compact = compact, scrollState = scrollState)
+          }
+          if (index < items.size - 1) {
+            Box(
+              modifier =
+                Modifier.fillMaxWidth()
+                  .padding(start = if (compact) 14.dp else 20.dp)
+                  .height(0.5.dp)
+                  .background(glassInk.copy(alpha = 0.12f)),
+            )
+          }
+        }
+      }
+      return@Column
     }
 
     Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
