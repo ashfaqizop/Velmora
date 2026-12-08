@@ -1,4 +1,6 @@
 package com.velmora.stepbyte.ui.screens.settings
+import com.velmora.stepbyte.ui.component.VSwitch
+import com.velmora.stepbyte.ui.component.VSlider
 
 import com.velmora.stepbyte.ui.component.glassBar
 import com.velmora.stepbyte.ui.component.glassTopBarColors
@@ -47,7 +49,7 @@ fun AmbientSettingsContent(modifier: Modifier = Modifier) {
             description = { Text("Display the album artwork") },
             icon = painterResource(R.drawable.image),
             trailingContent = {
-              Switch(checked = showArt, onCheckedChange = { showArt = it })
+              VSwitch(checked = showArt, onCheckedChange = { showArt = it })
             },
             onClick = { showArt = !showArt },
           ),
@@ -59,7 +61,7 @@ fun AmbientSettingsContent(modifier: Modifier = Modifier) {
                 description = { Text("${(artScale * 100).toInt()}%") },
                 icon = painterResource(R.drawable.image),
                 trailingContent = {
-                  Slider(
+                  VSlider(
                     value = artScale,
                     onValueChange = { artScale = it },
                     valueRange = 0.3f..1.0f,
@@ -76,7 +78,7 @@ fun AmbientSettingsContent(modifier: Modifier = Modifier) {
               description = { Text("${spacing.toInt()} dp") },
               icon = painterResource(R.drawable.image),
               trailingContent = {
-                Slider(
+                VSlider(
                   value = spacing,
                   onValueChange = { spacing = it },
                   valueRange = 0f..100f,
@@ -90,7 +92,7 @@ fun AmbientSettingsContent(modifier: Modifier = Modifier) {
               description = { Text("Display the current song title") },
               icon = painterResource(R.drawable.music_note),
               trailingContent = {
-                Switch(checked = showTitle, onCheckedChange = { showTitle = it })
+                VSwitch(checked = showTitle, onCheckedChange = { showTitle = it })
               },
               onClick = { showTitle = !showTitle },
             ),
@@ -99,7 +101,7 @@ fun AmbientSettingsContent(modifier: Modifier = Modifier) {
               description = { Text("Display the current artist name") },
               icon = painterResource(R.drawable.person),
               trailingContent = {
-                Switch(checked = showArtist, onCheckedChange = { showArtist = it })
+                VSwitch(checked = showArtist, onCheckedChange = { showArtist = it })
               },
               onClick = { showArtist = !showArtist },
             ),
@@ -108,7 +110,7 @@ fun AmbientSettingsContent(modifier: Modifier = Modifier) {
               description = { Text("Display synchronized lyrics if available") },
               icon = painterResource(R.drawable.lyrics),
               trailingContent = {
-                Switch(checked = showLyrics, onCheckedChange = { showLyrics = it })
+                VSwitch(checked = showLyrics, onCheckedChange = { showLyrics = it })
               },
               onClick = { showLyrics = !showLyrics },
             ),
@@ -127,7 +129,7 @@ fun AmbientSettingsContent(modifier: Modifier = Modifier) {
               description = { Text("${lyricsTextSize.toInt()} sp") },
               icon = painterResource(R.drawable.lyrics),
               trailingContent = {
-                Slider(
+                VSlider(
                   value = lyricsTextSize,
                   onValueChange = { lyricsTextSize = it },
                   valueRange = 12f..48f,
@@ -141,7 +143,7 @@ fun AmbientSettingsContent(modifier: Modifier = Modifier) {
               description = { Text(String.format("%.1f", lyricsLineSpacing)) },
               icon = painterResource(R.drawable.lyrics),
               trailingContent = {
-                Slider(
+                VSlider(
                   value = lyricsLineSpacing,
                   onValueChange = { lyricsLineSpacing = it },
                   valueRange = 0.5f..2.5f,

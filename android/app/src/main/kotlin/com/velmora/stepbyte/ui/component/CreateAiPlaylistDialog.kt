@@ -171,7 +171,7 @@ fun CreateAiPlaylistDialog(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
               )
             }
-            Switch(
+            VSwitch(
               checked = weatherEnabled,
               onCheckedChange = { checked ->
                 if (checked) {
@@ -353,7 +353,7 @@ fun CreateAiPlaylistDialog(
               style = MaterialTheme.typography.bodyMedium,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Slider(
+            VSlider(
               value = numSongs,
               onValueChange = viewModel::onNumSongsChanged,
               valueRange = 5f..50f,

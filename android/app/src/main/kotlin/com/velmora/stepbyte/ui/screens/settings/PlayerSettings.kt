@@ -1,4 +1,6 @@
 package com.velmora.stepbyte.ui.screens.settings
+import com.velmora.stepbyte.ui.component.VSwitch
+import com.velmora.stepbyte.ui.component.VSlider
 
 import com.velmora.stepbyte.ui.component.glassBar
 import com.velmora.stepbyte.ui.component.glassTopBarColors
@@ -403,7 +405,7 @@ fun PlayerSettings(
                 )
               },
               trailingContent = {
-                Switch(
+                VSwitch(
                   checked = dataSaverEnabled,
                   onCheckedChange = onDataSaverEnabledChange,
                   thumbContent = {
@@ -438,7 +440,7 @@ fun PlayerSettings(
               title = { Text(stringResource(R.string.show_seek_buttons)) },
               description = { Text(stringResource(R.string.show_seek_buttons_desc)) },
               trailingContent = {
-                Switch(checked = showSeekButtons, onCheckedChange = onShowSeekButtonsChange)
+                VSwitch(checked = showSeekButtons, onCheckedChange = onShowSeekButtonsChange)
               },
               onClick = { onShowSeekButtonsChange(!showSeekButtons) },
             ),
@@ -495,7 +497,7 @@ fun PlayerSettings(
               title = { Text("Download with metadata") },
               description = { Text("Downloads lyrics when downloading a song") },
               trailingContent = {
-                Switch(
+                VSwitch(
                   checked = downloadWithMetadata,
                   onCheckedChange = onDownloadWithMetadataChange,
                   thumbContent = {
@@ -526,7 +528,7 @@ fun PlayerSettings(
               title = { Text(stringResource(R.string.download_on_wifi_only)) },
               description = { Text(stringResource(R.string.download_on_wifi_only_desc)) },
               trailingContent = {
-                Switch(
+                VSwitch(
                   checked = downloadOnWifiOnly,
                   onCheckedChange = onDownloadOnWifiOnlyChange,
                   thumbContent = {
@@ -571,7 +573,7 @@ fun PlayerSettings(
               description = { Text(stringResource(R.string.crossfade_desc)) },
               showBadge = true,
               trailingContent = {
-                Switch(
+                VSwitch(
                   checked = crossfadeEnabled,
                   onCheckedChange = {
                     if (!crossfadeEnabled) {
@@ -618,7 +620,7 @@ fun PlayerSettings(
                         crossfadeDuration.toInt(),
                       ),
                     )
-                    Slider(
+                    VSlider(
                       value = crossfadeDuration,
                       onValueChange = onCrossfadeDurationChange,
                       valueRange = 1f..15f,
@@ -635,7 +637,7 @@ fun PlayerSettings(
                 title = { Text(stringResource(R.string.crossfade_gapless)) },
                 description = { Text(stringResource(R.string.crossfade_gapless_desc)) },
                 trailingContent = {
-                  Switch(
+                  VSwitch(
                     checked = crossfadeGapless,
                     onCheckedChange = onCrossfadeGaplessChange,
                     thumbContent = {
@@ -662,7 +664,7 @@ fun PlayerSettings(
               title = { Text(stringResource(R.string.automix)) },
               description = { Text(stringResource(R.string.automix_desc)) },
               trailingContent = {
-                Switch(
+                VSwitch(
                   checked = automixCrossfade,
                   onCheckedChange = {
                     onAutomixCrossfadeChange(it)
@@ -703,7 +705,7 @@ fun PlayerSettings(
                 title = { Text(stringResource(R.string.automix_debug)) },
                 description = { Text(stringResource(R.string.automix_debug_desc)) },
                 trailingContent = {
-                  Switch(
+                  VSwitch(
                     checked = automixDebugOverlay,
                     onCheckedChange = onAutomixDebugOverlayChange,
                     thumbContent = {
@@ -730,7 +732,7 @@ fun PlayerSettings(
               title = { Text("Bit-Perfect USB-DAC Output") },
               description = { Text("Direct UAC1/UAC2 driver bypassing Android OS mixer") },
               trailingContent = {
-                Switch(
+                VSwitch(
                   checked = enableBitPerfectUsbDac,
                   onCheckedChange = onEnableBitPerfectUsbDacChange,
                   thumbContent = {
@@ -755,7 +757,7 @@ fun PlayerSettings(
               icon = painterResource(R.drawable.history),
               title = { Text(stringResource(R.string.history_duration)) },
               description = {
-                Slider(
+                VSlider(
                   value = historyDuration,
                   onValueChange = { onHistoryDurationChange(it.roundToInt().toFloat()) },
                   valueRange = 1f..100f,
@@ -772,7 +774,7 @@ fun PlayerSettings(
               title = { Text(stringResource(R.string.skip_silence)) },
               description = { Text(stringResource(R.string.skip_silence_desc)) },
               trailingContent = {
-                Switch(
+                VSwitch(
                   checked = skipSilence,
                   onCheckedChange = onSkipSilenceChange,
                   thumbContent = {
@@ -797,7 +799,7 @@ fun PlayerSettings(
               title = { Text(stringResource(R.string.skip_silence_instant)) },
               description = { Text(stringResource(R.string.skip_silence_instant_desc)) },
               trailingContent = {
-                Switch(
+                VSwitch(
                   checked = skipSilenceInstant,
                   onCheckedChange = { onSkipSilenceInstantChange(it) },
                   enabled = skipSilence,
@@ -823,7 +825,7 @@ fun PlayerSettings(
               title = { Text(stringResource(R.string.audio_normalization)) },
               description = { Text(stringResource(R.string.audio_normalization_desc)) },
               trailingContent = {
-                Switch(
+                VSwitch(
                   checked = audioNormalization,
                   onCheckedChange = onAudioNormalizationChange,
                   thumbContent = {
@@ -848,7 +850,7 @@ fun PlayerSettings(
               title = { Text(stringResource(R.string.varispeed)) },
               description = { Text(stringResource(R.string.varispeed_description)) },
               trailingContent = {
-                Switch(
+                VSwitch(
                   checked = varispeed,
                   onCheckedChange = onVarispeedChange,
                   thumbContent = {
@@ -893,7 +895,7 @@ fun PlayerSettings(
               title = { Text(stringResource(R.string.spatial_audio)) },
               description = { Text(stringResource(R.string.spatial_audio_desc)) },
               trailingContent = {
-                Switch(
+                VSwitch(
                   checked = spatialAudio,
                   onCheckedChange = onSpatialAudioChange,
                   thumbContent = {
@@ -923,7 +925,7 @@ fun PlayerSettings(
                 )
               },
               trailingContent = {
-                Switch(
+                VSwitch(
                   checked = if (crossfadeEnabled) false else audioOffload,
                   onCheckedChange = onAudioOffloadChange,
                   enabled = !crossfadeEnabled,
@@ -952,7 +954,7 @@ fun PlayerSettings(
               title = { Text("Preload Next Song") },
               description = { Text("Cache the next song for gapless playback") },
               trailingContent = {
-                Switch(
+                VSwitch(
                   checked = preloadNextSongEnabled,
                   onCheckedChange = onPreloadNextSongEnabledChange,
                   thumbContent = {
@@ -978,7 +980,7 @@ fun PlayerSettings(
                 icon = painterResource(R.drawable.library_music),
                 title = { Text("Preload Limit") },
                 description = {
-                  Slider(
+                  VSlider(
                     value = preloadNextSongLimit.toFloat(),
                     onValueChange = { onPreloadNextSongLimitChange(it.roundToInt()) },
                     valueRange = 1f..10f,
@@ -996,7 +998,7 @@ fun PlayerSettings(
                 title = { Text("Preload Lyrics") },
                 description = { Text("Also cache lyrics for the preloaded songs") },
                 trailingContent = {
-                  Switch(
+                  VSwitch(
                     checked = preloadLyricsEnabled,
                     onCheckedChange = onPreloadLyricsEnabledChange,
                     thumbContent = {
@@ -1024,7 +1026,7 @@ fun PlayerSettings(
                 title = { Text(stringResource(R.string.google_cast)) },
                 description = { Text(stringResource(R.string.google_cast_description)) },
                 trailingContent = {
-                  Switch(
+                  VSwitch(
                     checked = enableGoogleCast,
                     onCheckedChange = onEnableGoogleCastChange,
                     thumbContent = {
@@ -1050,7 +1052,7 @@ fun PlayerSettings(
               title = { Text(stringResource(R.string.seek_seconds_addup)) },
               description = { Text(stringResource(R.string.seek_seconds_addup_description)) },
               trailingContent = {
-                Switch(
+                VSwitch(
                   checked = seekExtraSeconds,
                   onCheckedChange = onSeekExtraSeconds,
                   thumbContent = {
@@ -1093,7 +1095,7 @@ fun PlayerSettings(
             title = { Text(stringResource(R.string.persistent_queue)) },
             description = { Text(stringResource(R.string.persistent_queue_desc)) },
             trailingContent = {
-              Switch(
+              VSwitch(
                 checked = persistentQueue,
                 onCheckedChange = onPersistentQueueChange,
                 thumbContent = {
@@ -1116,7 +1118,7 @@ fun PlayerSettings(
             title = { Text(stringResource(R.string.auto_load_more)) },
             description = { Text(stringResource(R.string.auto_load_more_desc)) },
             trailingContent = {
-              Switch(
+              VSwitch(
                 checked = autoLoadMore,
                 onCheckedChange = onAutoLoadMoreChange,
                 thumbContent = {
@@ -1139,7 +1141,7 @@ fun PlayerSettings(
             title = { Text(stringResource(R.string.auto_download_on_like)) },
             description = { Text(stringResource(R.string.auto_download_on_like_desc)) },
             trailingContent = {
-              Switch(
+              VSwitch(
                 checked = autoDownloadOnLike,
                 onCheckedChange = onAutoDownloadOnLikeChange,
                 thumbContent = {
@@ -1162,7 +1164,7 @@ fun PlayerSettings(
             title = { Text(stringResource(R.string.enable_similar_content)) },
             description = { Text(stringResource(R.string.similar_content_desc)) },
             trailingContent = {
-              Switch(
+              VSwitch(
                 checked = similarContentEnabled,
                 onCheckedChange = similarContentEnabledChange,
                 thumbContent = {
@@ -1185,7 +1187,7 @@ fun PlayerSettings(
             title = { Text(stringResource(R.string.persistent_shuffle_title)) },
             description = { Text(stringResource(R.string.persistent_shuffle_desc)) },
             trailingContent = {
-              Switch(
+              VSwitch(
                 checked = persistentShuffleAcrossQueues,
                 onCheckedChange = onPersistentShuffleAcrossQueuesChange,
                 thumbContent = {
@@ -1209,7 +1211,7 @@ fun PlayerSettings(
             title = { Text(stringResource(R.string.remember_shuffle_and_repeat)) },
             description = { Text(stringResource(R.string.remember_shuffle_and_repeat_desc)) },
             trailingContent = {
-              Switch(
+              VSwitch(
                 checked = rememberShuffleAndRepeat,
                 onCheckedChange = onRememberShuffleAndRepeatChange,
                 thumbContent = {
@@ -1232,7 +1234,7 @@ fun PlayerSettings(
             title = { Text(stringResource(R.string.shuffle_playlist_first)) },
             description = { Text(stringResource(R.string.shuffle_playlist_first_desc)) },
             trailingContent = {
-              Switch(
+              VSwitch(
                 checked = shufflePlaylistFirst,
                 onCheckedChange = onShufflePlaylistFirstChange,
                 thumbContent = {
@@ -1256,7 +1258,7 @@ fun PlayerSettings(
             title = { Text(stringResource(R.string.prevent_duplicate_tracks_in_queue)) },
             description = { Text(stringResource(R.string.prevent_duplicate_tracks_in_queue_desc)) },
             trailingContent = {
-              Switch(
+              VSwitch(
                 checked = preventDuplicateTracksInQueue,
                 onCheckedChange = onPreventDuplicateTracksInQueueChange,
                 thumbContent = {
@@ -1280,7 +1282,7 @@ fun PlayerSettings(
             title = { Text(stringResource(R.string.auto_skip_next_on_error)) },
             description = { Text(stringResource(R.string.auto_skip_next_on_error_desc)) },
             trailingContent = {
-              Switch(
+              VSwitch(
                 checked = autoSkipNextOnError,
                 onCheckedChange = onAutoSkipNextOnErrorChange,
                 thumbContent = {
@@ -1313,7 +1315,7 @@ fun PlayerSettings(
             title = { Text(stringResource(R.string.stop_music_on_task_clear)) },
             description = { Text(stringResource(R.string.stop_music_on_task_clear_desc)) },
             trailingContent = {
-              Switch(
+              VSwitch(
                 checked = stopMusicOnTaskClear,
                 onCheckedChange = onStopMusicOnTaskClearChange,
                 thumbContent = {
@@ -1339,7 +1341,7 @@ fun PlayerSettings(
               )
             },
             trailingContent = {
-              Switch(
+              VSwitch(
                 checked = lanSyncEnabled,
                 onCheckedChange = onLanSyncEnabledChange,
                 thumbContent = {
@@ -1363,7 +1365,7 @@ fun PlayerSettings(
             title = { Text(stringResource(R.string.pause_music_when_media_is_muted)) },
             description = { Text(stringResource(R.string.pause_music_when_media_is_muted_desc)) },
             trailingContent = {
-              Switch(
+              VSwitch(
                 checked = pauseOnMute,
                 onCheckedChange = onPauseOnMuteChange,
                 thumbContent = {
@@ -1384,7 +1386,7 @@ fun PlayerSettings(
             title = { Text(stringResource(R.string.resume_on_bluetooth_connect)) },
             description = { Text(stringResource(R.string.resume_on_bluetooth_connect_desc)) },
             trailingContent = {
-              Switch(
+              VSwitch(
                 checked = resumeOnBluetoothConnect,
                 onCheckedChange = onResumeOnBluetoothConnectChange,
                 thumbContent = {
@@ -1408,7 +1410,7 @@ fun PlayerSettings(
             title = { Text(stringResource(R.string.autoplay_on_automotive_connect)) },
             description = { Text(stringResource(R.string.autoplay_on_automotive_connect_desc)) },
             trailingContent = {
-              Switch(
+              VSwitch(
                 checked = autoplayOnAutomotiveConnect,
                 onCheckedChange = onAutoplayOnAutomotiveConnectChange,
                 thumbContent = {
@@ -1435,7 +1437,7 @@ fun PlayerSettings(
               Text(stringResource(R.string.keep_screen_on_when_player_is_expanded_desc))
             },
             trailingContent = {
-              Switch(
+              VSwitch(
                 checked = keepScreenOn,
                 onCheckedChange = onKeepScreenOnChange,
                 thumbContent = {
@@ -1458,7 +1460,7 @@ fun PlayerSettings(
             title = { Text(stringResource(R.string.export_desc)) },
             description = { Text("Show 'Export as MP3' in menus") },
             trailingContent = {
-              Switch(
+              VSwitch(
                 checked = enableExportAsMp3,
                 onCheckedChange = onEnableExportAsMp3Change,
                 thumbContent = {

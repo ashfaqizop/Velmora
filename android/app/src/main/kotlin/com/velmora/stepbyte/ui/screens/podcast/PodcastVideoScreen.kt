@@ -1,4 +1,5 @@
 package com.velmora.stepbyte.ui.screens.podcast
+import com.velmora.stepbyte.ui.component.VSlider
 
 import android.app.Activity
 import android.content.Context
@@ -760,7 +761,7 @@ fun PodcastVideoScreen(navController: NavController) {
           val sliderValue =
             if (duration > 0) (displayPos.toFloat() / duration).coerceIn(0f, 1f) else 0f
 
-          Slider(
+          VSlider(
             value = sliderValue,
             onValueChange = { frac ->
               isScrubbing = true

@@ -1,5 +1,7 @@
 /** Metrolist Project (C) 2026 Licensed under GPL-3.0 | See git history for contributors */
 package com.velmora.stepbyte.ui.screens.settings
+import com.velmora.stepbyte.ui.component.VSwitch
+import com.velmora.stepbyte.ui.component.VSlider
 
 import com.velmora.stepbyte.ui.component.glassContentColor
 import com.velmora.stepbyte.ui.component.glassPanel
@@ -359,7 +361,7 @@ fun LastFMSettingsScreen(navController: NavController) {
               title = { Text(stringResource(R.string.enable_scrobbling)) },
               description = { Text(stringResource(R.string.enable_scrobbling_desc)) },
               trailingContent = {
-                Switch(
+                VSwitch(
                   checked = lastfmScrobbling,
                   onCheckedChange = onlastfmScrobblingChange,
                   enabled = isLoggedIn,
@@ -382,7 +384,7 @@ fun LastFMSettingsScreen(navController: NavController) {
               title = { Text(stringResource(R.string.lastfm_now_playing)) },
               description = { Text(stringResource(R.string.lastfm_now_playing_desc)) },
               trailingContent = {
-                Switch(
+                VSwitch(
                   checked = useNowPlaying,
                   onCheckedChange = onUseNowPlayingChange,
                   enabled = isLoggedIn && lastfmScrobbling,
@@ -405,7 +407,7 @@ fun LastFMSettingsScreen(navController: NavController) {
               title = { Text(stringResource(R.string.last_fm_send_likes)) },
               description = { stringResource(R.string.last_fm_send_likes_description) },
               trailingContent = {
-                Switch(
+                VSwitch(
                   checked = useSendLikes,
                   onCheckedChange = onUseSendLikes,
                   enabled = isLoggedIn,
@@ -480,7 +482,7 @@ fun LastFMSettingsScreen(navController: NavController) {
               modifier = Modifier.padding(bottom = 16.dp),
             )
 
-            Slider(
+            VSlider(
               value = tempMinTrackDuration.toFloat(),
               onValueChange = { tempMinTrackDuration = it.toInt() },
               valueRange = 10f..60f,
@@ -547,7 +549,7 @@ fun LastFMSettingsScreen(navController: NavController) {
               modifier = Modifier.padding(bottom = 16.dp),
             )
 
-            Slider(
+            VSlider(
               value = tempScrobbleDelayPercent,
               onValueChange = { tempScrobbleDelayPercent = it },
               valueRange = 0.3f..0.95f,
@@ -610,7 +612,7 @@ fun LastFMSettingsScreen(navController: NavController) {
               modifier = Modifier.padding(bottom = 16.dp),
             )
 
-            Slider(
+            VSlider(
               value = tempScrobbleDelaySeconds.toFloat(),
               onValueChange = { tempScrobbleDelaySeconds = it.toInt() },
               valueRange = 30f..360f,

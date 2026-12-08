@@ -1,4 +1,7 @@
 package com.velmora.stepbyte.velmora.theatre
+import com.velmora.stepbyte.ui.component.GlassButton
+import com.velmora.stepbyte.ui.component.glassSegmentTrack
+import com.velmora.stepbyte.ui.component.glassSegmentedColors
 
 import android.content.Context
 import com.velmora.stepbyte.velmora.screens.glassFill
@@ -266,13 +269,14 @@ fun TheatreScreen(navController: NavController) {
         item(key = "featured") { Featured(s, now, onEnter = { enterScreening(context, scope, s) }) }
       }
       item(key = "tabs") {
-        SingleChoiceSegmentedButtonRow(Modifier.padding(horizontal = 16.dp, vertical = 10.dp).fillMaxWidth().glassIf(CircleShape)) {
+        SingleChoiceSegmentedButtonRow(Modifier.padding(horizontal = 16.dp, vertical = 10.dp).fillMaxWidth().glassSegmentTrack()) {
           listOf("Lineup", "My tickets" + if (mine.isNotEmpty()) " · ${mine.size}" else "").forEachIndexed { i, label ->
             SegmentedButton(
               selected = tab == i,
               onClick = { tab = i },
-              shape = SegmentedButtonDefaults.itemShape(i, 2),
-              colors = if (glassOn()) SegmentedButtonDefaults.colors(inactiveContainerColor = Color.Transparent, inactiveContentColor = glassContentColor()) else SegmentedButtonDefaults.colors(),
+              shape = if (glassOn()) CircleShape else SegmentedButtonDefaults.itemShape(i, 2),
+              icon = if (glassOn()) ({}) else ({ SegmentedButtonDefaults.Icon(tab == i) }),
+              colors = if (glassOn()) glassSegmentedColors() else SegmentedButtonDefaults.colors(),
             ) { Text(label) }
           }
         }
@@ -411,7 +415,7 @@ private fun Action(s: Screening, now: Long, onEnter: () -> Unit, big: Boolean = 
     s.status == "cancelled" -> Text("Cancelled", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelLarge)
     phase == ShowPhase.Lobby || phase == ShowPhase.Live ->
       if (!s.fixed || ticket == "booked" || ticket == "attended") {
-        Button(onClick = onEnter, modifier = modifier, colors = ButtonDefaults.buttonColors(containerColor = Brand.Blue)) {
+        GlassButton(onClick = onEnter, modifier = modifier, colors = ButtonDefaults.buttonColors(containerColor = Brand.Blue)) {
           Text(if (phase == ShowPhase.Live) "Join live" else "Enter the lobby", fontWeight = FontWeight.Bold)
         }
       } else if (ticket == "waitlist") {
@@ -436,7 +440,7 @@ private fun Action(s: Screening, now: Long, onEnter: () -> Unit, big: Boolean = 
       // Open screenings need no ticket; booking just adds a reminder.
       OutlinedButton(onClick = { scope.launch { say(Theatre.book(s)) } }, enabled = busy != s.id, modifier = modifier) { Text("Remind me") }
     else ->
-      Button(onClick = { scope.launch { say(Theatre.book(s)) } }, enabled = busy != s.id, modifier = modifier, colors = ButtonDefaults.buttonColors(containerColor = Brand.Blue)) {
+      GlassButton(onClick = { scope.launch { say(Theatre.book(s)) } }, enabled = busy != s.id, modifier = modifier, colors = ButtonDefaults.buttonColors(containerColor = Brand.Blue)) {
         Text(if (s.seatsLeft == 0) "Join waitlist" else "Book a seat", fontWeight = FontWeight.Bold)
       }
   }

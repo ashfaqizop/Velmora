@@ -1,4 +1,6 @@
 package com.velmora.stepbyte.velmora.settings
+import com.velmora.stepbyte.ui.component.VSwitch
+import com.velmora.stepbyte.ui.component.VSlider
 
 import android.content.Context
 import com.velmora.stepbyte.ui.component.glassOn
@@ -181,7 +183,7 @@ internal fun PageHead(title: String, subtitle: String?, navController: NavContro
 private fun icon(v: ImageVector) = rememberVectorPainter(v)
 
 @Composable
-private fun Toggle(on: Boolean, enabled: Boolean = true, onChange: (Boolean) -> Unit) = Switch(checked = on, onCheckedChange = onChange, enabled = enabled)
+private fun Toggle(on: Boolean, enabled: Boolean = true, onChange: (Boolean) -> Unit) = VSwitch(checked = on, onCheckedChange = onChange, enabled = enabled)
 
 // ── Account and Social ──
 
@@ -412,7 +414,7 @@ private fun WatchingPage() {
             modifier = Modifier.padding(14.dp).background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.55f), RoundedCornerShape(6.dp)).padding(horizontal = 8.dp, vertical = 2.dp),
           )
         }
-        Slider(
+        VSlider(
           value = subScale,
           onValueChange = { subScale = (it * 20).toInt() / 20f },
           onValueChangeFinished = { PlayerPrefs.setSubtitleScale(context, subScale) },

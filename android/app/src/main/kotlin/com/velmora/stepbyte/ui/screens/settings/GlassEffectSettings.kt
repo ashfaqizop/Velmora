@@ -1,4 +1,6 @@
 package com.velmora.stepbyte.ui.screens.settings
+import com.velmora.stepbyte.ui.component.VSwitch
+import com.velmora.stepbyte.ui.component.VSlider
 
 import com.velmora.stepbyte.ui.component.glassBar
 import com.velmora.stepbyte.ui.component.glassTopBarColors
@@ -151,7 +153,7 @@ fun GlassEffectSettings(
             title = { Text(stringResource(R.string.liquid_glass_global_enabled)) },
             description = { Text(stringResource(R.string.liquid_glass_performance_warning)) },
             trailingContent = {
-              Switch(
+              VSwitch(
                 checked = globalEnabled,
                 onCheckedChange = onGlobalEnabledChange,
                 enabled = true,
@@ -183,7 +185,7 @@ fun GlassEffectSettings(
             title = { Text(stringResource(R.string.floating_nav_bar)) },
             description = { Text(stringResource(R.string.floating_nav_bar_desc)) },
             trailingContent = {
-              Switch(
+              VSwitch(
                 checked = useFloatingNavBar,
                 onCheckedChange = onUseFloatingNavBarChange,
                 thumbContent = {
@@ -238,7 +240,7 @@ fun GlassEffectSettings(
             title = { Text(stringResource(R.string.liquid_glass_chromatic_aberration)) },
             description = { Text(stringResource(R.string.liquid_glass_chromatic_aberration_desc)) },
             trailingContent = {
-              Switch(
+              VSwitch(
                 checked = chromaticAberration,
                 onCheckedChange = onChromaticAberrationChange,
                 thumbContent = {
@@ -260,7 +262,7 @@ fun GlassEffectSettings(
             title = { Text(stringResource(R.string.liquid_glass_depth_effect)) },
             description = { Text(stringResource(R.string.liquid_glass_depth_effect_desc)) },
             trailingContent = {
-              Switch(
+              VSwitch(
                 checked = depthEffect,
                 onCheckedChange = onDepthEffectChange,
                 thumbContent = {
@@ -316,7 +318,7 @@ fun GlassEffectSettings(
             title = { Text(stringResource(R.string.liquid_glass_player)) },
             description = { Text(stringResource(R.string.liquid_glass_player_desc)) },
             trailingContent = {
-              Switch(
+              VSwitch(
                 checked = playerEnabled,
                 onCheckedChange = onPlayerEnabledChange,
                 thumbContent = {
@@ -338,7 +340,7 @@ fun GlassEffectSettings(
             title = { Text(stringResource(R.string.liquid_glass_mini_player)) },
             description = { Text(stringResource(R.string.liquid_glass_mini_player_desc)) },
             trailingContent = {
-              Switch(
+              VSwitch(
                 checked = miniPlayerEnabled,
                 onCheckedChange = onMiniPlayerEnabledChange,
                 thumbContent = {
@@ -360,7 +362,7 @@ fun GlassEffectSettings(
             title = { Text(stringResource(R.string.liquid_glass_nav_bar)) },
             description = { Text(stringResource(R.string.liquid_glass_nav_bar_desc)) },
             trailingContent = {
-              Switch(
+              VSwitch(
                 checked = navBarEnabled,
                 onCheckedChange = onNavBarEnabledChange,
                 thumbContent = {
@@ -430,7 +432,7 @@ fun GlassEffectSettings(
           style = MaterialTheme.typography.bodyLarge,
           modifier = Modifier.padding(bottom = 16.dp),
         )
-        Slider(
+        VSlider(
           value = tempValue,
           onValueChange = { tempValue = it },
           valueRange = 0f..2f,
@@ -482,7 +484,7 @@ fun GlassEffectSettings(
           style = MaterialTheme.typography.bodyLarge,
           modifier = Modifier.padding(bottom = 16.dp),
         )
-        Slider(
+        VSlider(
           value = tempValue,
           onValueChange = { tempValue = it },
           valueRange = 0f..100f,
@@ -534,7 +536,7 @@ fun GlassEffectSettings(
           style = MaterialTheme.typography.bodyLarge,
           modifier = Modifier.padding(bottom = 16.dp),
         )
-        Slider(
+        VSlider(
           value = tempValue,
           onValueChange = { tempValue = it },
           valueRange = 0f..1f,
@@ -586,7 +588,7 @@ fun GlassEffectSettings(
           style = MaterialTheme.typography.bodyLarge,
           modifier = Modifier.padding(bottom = 16.dp),
         )
-        Slider(
+        VSlider(
           value = tempValue,
           onValueChange = { tempValue = it },
           valueRange = 0f..1f,
@@ -638,7 +640,7 @@ fun GlassEffectSettings(
           style = MaterialTheme.typography.bodyLarge,
           modifier = Modifier.padding(bottom = 16.dp),
         )
-        Slider(
+        VSlider(
           value = tempValue,
           onValueChange = { tempValue = it },
           valueRange = 0f..1f,

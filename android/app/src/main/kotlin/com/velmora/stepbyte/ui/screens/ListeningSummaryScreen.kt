@@ -1,4 +1,5 @@
 package com.velmora.stepbyte.ui.screens
+import com.velmora.stepbyte.ui.component.VSwitch
 
 import com.velmora.stepbyte.ui.component.glassBar
 import com.velmora.stepbyte.ui.component.glassTopBarColors
@@ -293,7 +294,7 @@ fun ListeningSummaryScreen(
               style = MaterialTheme.typography.titleMedium,
               color = contentColor,
             )
-            Switch(checked = showDailyBreakdown, onCheckedChange = { showDailyBreakdown = it })
+            VSwitch(checked = showDailyBreakdown, onCheckedChange = { showDailyBreakdown = it })
           }
         }
       }

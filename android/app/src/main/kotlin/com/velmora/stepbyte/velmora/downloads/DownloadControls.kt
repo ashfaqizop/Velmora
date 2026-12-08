@@ -1,4 +1,5 @@
 package com.velmora.stepbyte.velmora.downloads
+import com.velmora.stepbyte.ui.component.VSwitch
 
 import android.widget.Toast
 import androidx.compose.animation.AnimatedContent
@@ -181,7 +182,7 @@ fun DownloadSheet(title: Title, target: Target, seasons: List<Season>, onDismiss
           Text("Wi-Fi only", style = MaterialTheme.typography.bodyLarge)
           Text("Waits for Wi-Fi when you're on mobile data", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Switch(checked = wifi, onCheckedChange = {
+        VSwitch(checked = wifi, onCheckedChange = {
           wifi = it
           VelmoraDownloads.setWifiOnly(it)
         })

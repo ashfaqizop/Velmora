@@ -1,4 +1,5 @@
 package com.velmora.stepbyte.ui.screens.settings
+import com.velmora.stepbyte.ui.component.VSwitch
 
 import com.velmora.stepbyte.ui.component.glassBar
 import com.velmora.stepbyte.ui.component.glassTopBarColors
@@ -62,7 +63,7 @@ fun MusicFlowSettings(
       icon = painterResource(icon),
       title = { Text(stringResource(title)) },
       description = { Text(stringResource(description)) },
-      trailingContent = { Switch(checked = checked, onCheckedChange = onCheckedChange) },
+      trailingContent = { VSwitch(checked = checked, onCheckedChange = onCheckedChange) },
       onClick = { onCheckedChange(!checked) },
     )
   }

@@ -1,4 +1,5 @@
 package com.velmora.stepbyte.ui.screens.settings
+import com.velmora.stepbyte.ui.component.VSwitch
 
 import com.velmora.stepbyte.ui.component.glassBar
 import com.velmora.stepbyte.ui.component.glassTopBarColors
@@ -148,7 +149,7 @@ fun PrivacySettings(
             title = { Text(stringResource(R.string.pause_listen_history)) },
             description = { Text(stringResource(R.string.pause_listen_history_desc)) },
             trailingContent = {
-              Switch(
+              VSwitch(
                 checked = pauseListenHistory,
                 onCheckedChange = onPauseListenHistoryChange,
                 thumbContent = {
@@ -188,7 +189,7 @@ fun PrivacySettings(
             title = { Text(stringResource(R.string.pause_search_history)) },
             description = { Text(stringResource(R.string.pause_search_history_desc)) },
             trailingContent = {
-              Switch(
+              VSwitch(
                 checked = pauseSearchHistory,
                 onCheckedChange = onPauseSearchHistoryChange,
                 thumbContent = {
@@ -228,7 +229,7 @@ fun PrivacySettings(
             title = { Text(stringResource(R.string.disable_screenshot)) },
             description = { Text(stringResource(R.string.disable_screenshot_desc)) },
             trailingContent = {
-              Switch(
+              VSwitch(
                 checked = disableScreenshot,
                 onCheckedChange = onDisableScreenshotChange,
                 thumbContent = {

@@ -1,4 +1,5 @@
 package com.velmora.stepbyte.ui.utils
+import com.velmora.stepbyte.ui.component.VSlider
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -185,7 +186,7 @@ fun ShowOffsetDialog(songProvider: () -> SongEntity?) {
         Icon(painter = painterResource(R.drawable.remove), contentDescription = "Decrease")
       }
 
-      Slider(
+      VSlider(
         value = lyricsOffset.toFloat(),
         onValueChange = { newValue ->
           val rounded = (newValue / 100).toInt() * 100

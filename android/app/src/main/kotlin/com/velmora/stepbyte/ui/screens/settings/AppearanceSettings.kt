@@ -1,4 +1,7 @@
 package com.velmora.stepbyte.ui.screens.settings
+import com.velmora.stepbyte.ui.component.VSlider
+import com.velmora.stepbyte.ui.component.VSwitch
+import com.velmora.stepbyte.ui.component.VSlider
 
 import com.velmora.stepbyte.ui.component.glassBar
 import com.velmora.stepbyte.ui.component.glassTopBarColors
@@ -454,7 +457,7 @@ fun AppearanceSettings(
           modifier = Modifier.padding(bottom = 16.dp),
         )
 
-        Slider(
+        VSlider(
           value = tempTextSize,
           onValueChange = { tempTextSize = it },
           valueRange = 16f..36f,
@@ -512,7 +515,7 @@ fun AppearanceSettings(
           modifier = Modifier.padding(bottom = 16.dp),
         )
 
-        Slider(
+        VSlider(
           value = tempLineSpacing,
           onValueChange = { tempLineSpacing = it },
           valueRange = 1.0f..4.0f,
@@ -775,7 +778,7 @@ fun AppearanceSettings(
               modifier = Modifier.weight(1f).fillMaxWidth(),
               contentAlignment = Alignment.Center,
             ) {
-              Slider(
+              VSlider(
                 value = 0.35f,
                 valueRange = 0f..1f,
                 onValueChange = {},
@@ -1162,7 +1165,7 @@ fun AppearanceSettings(
               title = { Text(stringResource(R.string.album_art_theme_recoloring)) },
               description = { Text(stringResource(R.string.album_art_theme_recoloring_desc)) },
               trailingContent = {
-                Switch(
+                VSwitch(
                   checked = albumArtThemeRecoloring,
                   onCheckedChange = onAlbumArtThemeRecoloringChange,
                   thumbContent = {
@@ -1198,7 +1201,7 @@ fun AppearanceSettings(
               title = { Text(stringResource(R.string.enable_high_refresh_rate)) },
               description = { Text(stringResource(R.string.enable_high_refresh_rate_desc)) },
               trailingContent = {
-                Switch(
+                VSwitch(
                   checked = enableHighRefreshRate,
                   onCheckedChange = onEnableHighRefreshRateChange,
                   thumbContent = {
@@ -1264,7 +1267,7 @@ fun AppearanceSettings(
             icon = painterResource(R.drawable.apple_music_me),
             title = { Text("Apple Music Inspired") },
             trailingContent = {
-              Switch(
+              VSwitch(
                 checked = !useNewPlayerDesign,
                 onCheckedChange = { isChecked ->
                   onUseNewPlayerDesignChange(!isChecked)
@@ -1299,7 +1302,7 @@ fun AppearanceSettings(
               title = { Text("Hide volume slider") },
               description = { Text("Hide the volume slider on the Apple Music player") },
               trailingContent = {
-                Switch(
+                VSwitch(
                   checked = hidePlayerSlider,
                   onCheckedChange = onHidePlayerSliderChange,
                   thumbContent = {
@@ -1344,7 +1347,7 @@ fun AppearanceSettings(
               title = { Text(stringResource(R.string.hide_player_thumbnail)) },
               description = { Text(stringResource(R.string.hide_player_thumbnail_desc)) },
               trailingContent = {
-                Switch(
+                VSwitch(
                   checked = hidePlayerThumbnail,
                   onCheckedChange = onHidePlayerThumbnailChange,
                   thumbContent = {
@@ -1385,7 +1388,7 @@ fun AppearanceSettings(
               title = { Text(stringResource(R.string.crop_album_art)) },
               description = { Text(stringResource(R.string.crop_album_art_desc)) },
               trailingContent = {
-                Switch(
+                VSwitch(
                   checked = cropAlbumArt,
                   onCheckedChange = onCropAlbumArtChange,
                   thumbContent = {
@@ -1441,7 +1444,7 @@ fun AppearanceSettings(
             title = { Text(stringResource(R.string.wavy_play_pause)) },
             description = { Text(stringResource(R.string.wavy_play_pause_desc)) },
             trailingContent = {
-              Switch(
+              VSwitch(
                 checked = wavyPlayPause,
                 onCheckedChange = onWavyPlayPauseChange,
                 thumbContent = {
@@ -1462,7 +1465,7 @@ fun AppearanceSettings(
             title = { Text(stringResource(R.string.enable_swipe_thumbnail)) },
             description = { Text(stringResource(R.string.enable_swipe_thumbnail_desc)) },
             trailingContent = {
-              Switch(
+              VSwitch(
                 checked = swipeThumbnail,
                 onCheckedChange = onSwipeThumbnailChange,
                 thumbContent = {
@@ -1485,7 +1488,7 @@ fun AppearanceSettings(
             title = { Text(stringResource(R.string.velmora_canvas)) },
             description = { Text(stringResource(R.string.velmora_canvas_desc)) },
             trailingContent = {
-              Switch(
+              VSwitch(
                 checked = canvasThumbnailAnimation,
                 onCheckedChange = onCanvasThumbnailAnimationChange,
                 thumbContent = {
@@ -1508,7 +1511,7 @@ fun AppearanceSettings(
             title = { Text(stringResource(R.string.rotating_thumbnail)) },
             description = { Text(stringResource(R.string.rotating_thumbnail_desc)) },
             trailingContent = {
-              Switch(
+              VSwitch(
                 checked = rotatingThumbnail,
                 onCheckedChange = onRotatingThumbnailChange,
                 thumbContent = {
@@ -1532,7 +1535,7 @@ fun AppearanceSettings(
             title = { Text(stringResource(R.string.show_comment_button)) },
             description = { Text(stringResource(R.string.show_comment_button_description)) },
             trailingContent = {
-              Switch(
+              VSwitch(
                 checked = showCommentButton,
                 onCheckedChange = onShowCommentButtonChange,
                 thumbContent = {
@@ -1555,7 +1558,7 @@ fun AppearanceSettings(
             title = { Text("Show codec on player") },
             description = { Text("Display audio codec information below the timeline") },
             trailingContent = {
-              Switch(
+              VSwitch(
                 checked = showCodecOnPlayer,
                 onCheckedChange = onShowCodecOnPlayerChange,
                 thumbContent = {
@@ -1638,7 +1641,7 @@ fun AppearanceSettings(
             modifier = Modifier.padding(bottom = 16.dp),
           )
 
-          Slider(
+          VSlider(
             value = tempSensitivity,
             onValueChange = { tempSensitivity = it },
             valueRange = 0f..1f,
@@ -1711,7 +1714,7 @@ fun AppearanceSettings(
               title = { Text(stringResource(R.string.apple_music_lyrics_blur)) },
               description = { Text(stringResource(R.string.apple_music_lyrics_blur_desc)) },
               trailingContent = {
-                Switch(
+                VSwitch(
                   checked = appleMusicLyricsBlur,
                   onCheckedChange = onAppleMusicLyricsBlurChange,
                   thumbContent = {
@@ -1735,7 +1738,7 @@ fun AppearanceSettings(
             title = { Text(stringResource(R.string.standard_lyrics_blur)) },
             description = { Text(stringResource(R.string.apple_music_lyrics_blur_desc)) },
             trailingContent = {
-              Switch(
+              VSwitch(
                 checked = lyricsStandardBlur,
                 onCheckedChange = onLyricsStandardBlurChange,
                 thumbContent = {
@@ -1772,7 +1775,7 @@ fun AppearanceSettings(
             title = { Text(stringResource(R.string.lyrics_click_change)) },
             description = { Text(stringResource(R.string.lyrics_click_change_desc)) },
             trailingContent = {
-              Switch(
+              VSwitch(
                 checked = lyricsClick,
                 onCheckedChange = onLyricsClickChange,
                 thumbContent = {
@@ -1793,7 +1796,7 @@ fun AppearanceSettings(
             title = { Text(stringResource(R.string.lyrics_auto_scroll)) },
             description = { Text(stringResource(R.string.lyrics_auto_scroll_desc)) },
             trailingContent = {
-              Switch(
+              VSwitch(
                 checked = lyricsScroll,
                 onCheckedChange = onLyricsScrollChange,
                 thumbContent = {
@@ -1816,7 +1819,7 @@ fun AppearanceSettings(
             title = { Text(stringResource(R.string.lyrics_swipe_to_change_song)) },
             description = { Text(stringResource(R.string.lyrics_swipe_to_change_song_desc)) },
             trailingContent = {
-              Switch(
+              VSwitch(
                 checked = swipeLyrics,
                 onCheckedChange = onSwipeLyricsChange,
                 thumbContent = {
@@ -1837,7 +1840,7 @@ fun AppearanceSettings(
             title = { Text(stringResource(R.string.lyrics_thumbnail_play_pause)) },
             description = { Text(stringResource(R.string.lyrics_thumbnail_play_pause_desc)) },
             trailingContent = {
-              Switch(
+              VSwitch(
                 checked = enableLyricsThumbnailPlayPause,
                 onCheckedChange = onEnableLyricsThumbnailPlayPauseChange,
                 thumbContent = {
@@ -1863,7 +1866,7 @@ fun AppearanceSettings(
             title = { Text(stringResource(R.string.hide_status_bar_on_fullscreen)) },
             description = { Text(stringResource(R.string.hide_status_bar_on_fullscreen_desc)) },
             trailingContent = {
-              Switch(
+              VSwitch(
                 checked = hideStatusBarOnFullscreen,
                 onCheckedChange = onHideStatusBarOnFullscreenChange,
                 thumbContent = {
@@ -1931,7 +1934,7 @@ fun AppearanceSettings(
             title = { Text(stringResource(R.string.swipe_song_to_add)) },
             description = { Text(stringResource(R.string.swipe_song_to_add_desc)) },
             trailingContent = {
-              Switch(
+              VSwitch(
                 checked = swipeToSong,
                 onCheckedChange = onSwipeToSongChange,
                 thumbContent = {
@@ -1959,7 +1962,7 @@ fun AppearanceSettings(
             title = { Text(stringResource(R.string.swipe_song_to_remove)) },
             description = { Text(stringResource(R.string.swipe_song_to_remove_desc)) },
             trailingContent = {
-              Switch(
+              VSwitch(
                 checked = swipeToRemoveSong,
                 onCheckedChange = onSwipeToRemoveSongChange,
                 thumbContent = {
@@ -2013,7 +2016,7 @@ fun AppearanceSettings(
             title = { Text(stringResource(R.string.show_liked_playlist)) },
             description = { Text(stringResource(R.string.show_liked_playlist_desc)) },
             trailingContent = {
-              Switch(
+              VSwitch(
                 checked = showLikedPlaylist,
                 onCheckedChange = onShowLikedPlaylistChange,
                 thumbContent = {
@@ -2036,7 +2039,7 @@ fun AppearanceSettings(
             title = { Text(stringResource(R.string.show_downloaded_playlist)) },
             description = { Text(stringResource(R.string.show_downloaded_playlist_desc)) },
             trailingContent = {
-              Switch(
+              VSwitch(
                 checked = showDownloadedPlaylist,
                 onCheckedChange = onShowDownloadedPlaylistChange,
                 thumbContent = {
@@ -2059,7 +2062,7 @@ fun AppearanceSettings(
             title = { Text(stringResource(R.string.action_exported)) },
             description = { Text(stringResource(R.string.action_exported_desc)) },
             trailingContent = {
-              Switch(
+              VSwitch(
                 checked = showExportedPlaylist,
                 onCheckedChange = onShowExportedPlaylistChange,
                 thumbContent = {
@@ -2082,7 +2085,7 @@ fun AppearanceSettings(
             title = { Text(stringResource(R.string.show_top_playlist)) },
             description = { Text(stringResource(R.string.show_top_playlist_desc)) },
             trailingContent = {
-              Switch(
+              VSwitch(
                 checked = showTopPlaylist,
                 onCheckedChange = onShowTopPlaylistChange,
                 thumbContent = {
@@ -2105,7 +2108,7 @@ fun AppearanceSettings(
             title = { Text(stringResource(R.string.show_bottom_playlist)) },
             description = { Text(stringResource(R.string.show_bottom_playlist_desc)) },
             trailingContent = {
-              Switch(
+              VSwitch(
                 checked = showBottomPlaylist,
                 onCheckedChange = onShowBottomPlaylistChange,
                 thumbContent = {
@@ -2128,7 +2131,7 @@ fun AppearanceSettings(
             title = { Text(stringResource(R.string.show_cached_playlist)) },
             description = { Text(stringResource(R.string.show_cached_playlist_desc)) },
             trailingContent = {
-              Switch(
+              VSwitch(
                 checked = showCachedPlaylist,
                 onCheckedChange = onShowCachedPlaylistChange,
                 thumbContent = {

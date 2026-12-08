@@ -1,4 +1,7 @@
 package com.velmora.stepbyte.ui.screens.settings
+import com.velmora.stepbyte.ui.component.VSwitch
+import com.velmora.stepbyte.ui.component.VSwitch
+import com.velmora.stepbyte.ui.component.VSlider
 
 import com.velmora.stepbyte.ui.component.glassContentColor
 import com.velmora.stepbyte.ui.component.glassPanel
@@ -347,7 +350,7 @@ fun ContentSettings(
             horizontalArrangement = Arrangement.SpaceBetween,
           ) {
             Text(stringResource(R.string.enable_authentication))
-            Switch(
+            VSwitch(
               checked = authEnabled,
               onCheckedChange = {
                 authEnabled = it
@@ -619,7 +622,7 @@ fun ContentSettings(
           horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
           Text(tempLength.toInt().toString())
-          Slider(
+          VSlider(
             value = tempLength,
             onValueChange = { tempLength = it },
             valueRange = 1f..100f,
@@ -732,7 +735,7 @@ fun ContentSettings(
               )
             },
             trailingContent = {
-              Switch(
+              VSwitch(
                 checked = forceOpus,
                 onCheckedChange = onForceOpusChange,
                 thumbContent = {
@@ -755,7 +758,7 @@ fun ContentSettings(
               Text("Use QUIC over UDP for zero-latency streaming (Restart required)")
             },
             trailingContent = {
-              Switch(
+              VSwitch(
                 checked = enableCronet,
                 onCheckedChange = onEnableCronetChange,
                 thumbContent = {
@@ -813,7 +816,7 @@ fun ContentSettings(
             title = { Text(stringResource(R.string.hide_explicit)) },
             description = { Text(stringResource(R.string.hide_explicit_desc)) },
             trailingContent = {
-              Switch(
+              VSwitch(
                 checked = hideExplicit,
                 onCheckedChange = onHideExplicitChange,
                 thumbContent = {
@@ -836,7 +839,7 @@ fun ContentSettings(
             title = { Text(stringResource(R.string.hide_video_songs)) },
             description = { Text(stringResource(R.string.hide_video_songs_desc)) },
             trailingContent = {
-              Switch(
+              VSwitch(
                 checked = hideVideoSongs,
                 onCheckedChange = onHideVideoSongsChange,
                 thumbContent = {
@@ -859,7 +862,7 @@ fun ContentSettings(
             title = { Text(stringResource(R.string.hide_youtube_shorts)) },
             description = { Text(stringResource(R.string.hide_youtube_shorts_desc)) },
             trailingContent = {
-              Switch(
+              VSwitch(
                 checked = hideYoutubeShorts,
                 onCheckedChange = onHideYoutubeShortsChange,
                 thumbContent = {
@@ -882,7 +885,7 @@ fun ContentSettings(
             title = { Text(stringResource(R.string.content_sponsor_block)) },
             description = { Text(stringResource(R.string.content_sponsor_block_desc)) },
             trailingContent = {
-              Switch(
+              VSwitch(
                 checked = sponsorBlockEnabled,
                 onCheckedChange = onSponsorBlockEnabledChange,
                 thumbContent = {
@@ -915,7 +918,7 @@ fun ContentSettings(
             title = { Text(stringResource(R.string.show_album_canvas)) },
             description = { Text(stringResource(R.string.show_album_canvas_desc)) },
             trailingContent = {
-              Switch(
+              VSwitch(
                 checked = albumCanvasEnabled,
                 onCheckedChange = onAlbumCanvasEnabledChange,
                 thumbContent = {
@@ -1006,7 +1009,7 @@ fun ContentSettings(
               title = { Text(stringResource(R.string.enable_proxy)) },
               description = { Text(stringResource(R.string.enable_proxy_desc)) },
               trailingContent = {
-                Switch(
+                VSwitch(
                   checked = proxyEnabled,
                   onCheckedChange = onProxyEnabledChange,
                   thumbContent = {
@@ -1051,7 +1054,7 @@ fun ContentSettings(
             title = { Text(stringResource(R.string.lyrics_romanization)) },
             description = { Text(stringResource(R.string.lyrics_romanization_desc)) },
             trailingContent = {
-              Switch(
+              VSwitch(
                 checked =
                   lyricsRomanizeJapanese &&
                     lyricsRomanizeKorean &&
@@ -1111,7 +1114,7 @@ fun ContentSettings(
             title = { Text(stringResource(R.string.lyrics_romanize_as_main)) },
             description = { Text(stringResource(R.string.lyrics_romanize_as_main_desc)) },
             trailingContent = {
-              Switch(
+              VSwitch(
                 checked = lyricsRomanizeAsMain,
                 onCheckedChange = onLyricsRomanizeAsMainChange,
                 thumbContent = {
@@ -1185,7 +1188,7 @@ fun ContentSettings(
             title = { Text(stringResource(R.string.randomize_home_order)) },
             description = { Text(stringResource(R.string.randomize_home_order_desc)) },
             trailingContent = {
-              Switch(
+              VSwitch(
                 checked = randomizeHomeOrder,
                 onCheckedChange = onRandomizeHomeOrderChange,
                 thumbContent = {
@@ -1229,7 +1232,7 @@ fun ContentSettings(
             title = { Text(stringResource(R.string.home_featured_carousel)) },
             description = { Text(stringResource(R.string.home_featured_carousel_desc)) },
             trailingContent = {
-              Switch(
+              VSwitch(
                 checked = showHomeHeroCarousel,
                 onCheckedChange = { onShowHomeHeroCarouselChange(it) },
                 colors =
@@ -1247,7 +1250,7 @@ fun ContentSettings(
             title = { Text(stringResource(R.string.from_the_community)) },
             description = { Text(stringResource(R.string.home_community_desc)) },
             trailingContent = {
-              Switch(
+              VSwitch(
                 checked = showHomeCommunity,
                 onCheckedChange = { onShowHomeCommunityChange(it) },
                 colors =
@@ -1265,7 +1268,7 @@ fun ContentSettings(
             title = { Text(stringResource(R.string.mood_and_genres)) },
             description = { Text(stringResource(R.string.home_mood_and_genres_desc)) },
             trailingContent = {
-              Switch(
+              VSwitch(
                 checked = showHomeMoodAndGenres,
                 onCheckedChange = { onShowHomeMoodAndGenresChange(it) },
                 colors =

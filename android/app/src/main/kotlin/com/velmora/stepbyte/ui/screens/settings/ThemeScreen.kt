@@ -5,6 +5,8 @@
 )
 
 package com.velmora.stepbyte.ui.screens.settings
+import com.velmora.stepbyte.ui.component.VSlider
+import com.velmora.stepbyte.ui.component.VSwitch
 
 import com.velmora.stepbyte.ui.component.glassClear
 import androidx.compose.animation.AnimatedVisibility
@@ -305,7 +307,7 @@ fun ThemeScreen(navController: NavController, highlightKey: String? = null) {
                   color = MaterialTheme.colorScheme.onSurface,
                 )
               }
-              Switch(
+              VSwitch(
                 checked = isDynamic,
                 onCheckedChange = { checked ->
                   if (checked) {
@@ -522,7 +524,7 @@ fun CustomColorSlider(
         Modifier.fillMaxWidth().height(32.dp).clip(RoundedCornerShape(16.dp)).background(brush),
       contentAlignment = Alignment.CenterStart,
     ) {
-      Slider(
+      VSlider(
         value = value,
         onValueChange = onValueChange,
         onValueChangeFinished = onValueChangeFinished,

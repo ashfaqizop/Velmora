@@ -1,4 +1,5 @@
 package com.velmora.stepbyte.ui.screens.settings
+import com.velmora.stepbyte.ui.component.VSwitch
 
 import com.velmora.stepbyte.ui.component.glassContentColor
 import com.velmora.stepbyte.ui.component.glassPanel
@@ -797,7 +798,7 @@ fun AiSettings(
               title = { Text(stringResource(R.string.ai_recommendations)) },
               description = { Text(stringResource(R.string.ai_recommendations_desc)) },
               trailingContent = {
-                Switch(checked = aiRecommendations, onCheckedChange = { aiRecommendations = it })
+                VSwitch(checked = aiRecommendations, onCheckedChange = { aiRecommendations = it })
               },
               onClick = { aiRecommendations = !aiRecommendations },
             ),
@@ -810,7 +811,7 @@ fun AiSettings(
               title = { Text("Create from Taste") },
               description = { Text("Daily update of a playlist from your taste history") },
               trailingContent = {
-                Switch(
+                VSwitch(
                   checked = createFromTasteDaily,
                   onCheckedChange = { createFromTasteDaily = it },
                 )

@@ -1,4 +1,5 @@
 package com.velmora.stepbyte.velmora.screens
+import com.velmora.stepbyte.ui.component.GlassButton
 
 import android.content.Intent
 import com.velmora.stepbyte.ui.component.glassOn
@@ -416,7 +417,7 @@ private fun Actions(title: Title, detail: TitleDetail?, onTrailer: String?, onOp
     horizontalArrangement = Arrangement.spacedBy(10.dp),
     verticalAlignment = Alignment.CenterVertically,
   ) {
-    Button(
+    GlassButton(
       onClick = { VideoSession.play(context, title) },
       modifier = Modifier.weight(1f).height(56.dp),
       shape = RoundedCornerShape(18.dp),

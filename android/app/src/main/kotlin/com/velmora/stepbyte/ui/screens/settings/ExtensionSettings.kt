@@ -1,4 +1,5 @@
 package com.velmora.stepbyte.ui.screens.settings
+import com.velmora.stepbyte.ui.component.VSwitch
 
 import com.velmora.stepbyte.ui.component.glassBar
 import com.velmora.stepbyte.ui.component.glassTopBarColors
@@ -118,7 +119,7 @@ fun ExtensionSettingsScreen(
             description = { Text("Search extensions before YouTube Music") },
             icon = painterResource(R.drawable.extension),
             trailingContent = {
-              Switch(
+              VSwitch(
                 checked = preferExtensionAudio,
                 onCheckedChange = onPreferExtensionAudioChange,
                 modifier = Modifier.scale(0.8f),
@@ -235,7 +236,7 @@ fun ExtensionSettingsScreen(
                   verticalAlignment = Alignment.CenterVertically,
                   horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                  Switch(
+                  VSwitch(
                     checked = addon.enabled,
                     onCheckedChange = { viewModel.toggleAddon(addon.id, it) },
                     modifier = Modifier.scale(0.8f),

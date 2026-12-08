@@ -1,4 +1,5 @@
 package com.velmora.stepbyte.ui.screens.settings
+import com.velmora.stepbyte.ui.component.VSwitch
 
 import com.velmora.stepbyte.ui.component.glassBar
 import com.velmora.stepbyte.ui.component.glassTopBarColors
@@ -121,7 +122,7 @@ fun HapticsSettings(
             title = { Text(stringResource(R.string.enable_haptics)) },
             description = { Text(stringResource(R.string.enable_haptics_desc)) },
             trailingContent = {
-              Switch(
+              VSwitch(
                 checked = enableHaptics,
                 onCheckedChange = onEnableHapticsChange,
                 thumbContent = {
@@ -166,7 +167,7 @@ fun HapticsSettings(
               title = { Text(stringResource(R.string.haptic_click_feedback)) },
               description = { Text(stringResource(R.string.haptic_click_feedback_desc)) },
               trailingContent = {
-                Switch(
+                VSwitch(
                   checked = enableClickHaptics,
                   onCheckedChange = onEnableClickHapticsChange,
                   thumbContent = {
@@ -191,7 +192,7 @@ fun HapticsSettings(
               title = { Text(stringResource(R.string.haptic_long_press_feedback)) },
               description = { Text(stringResource(R.string.haptic_long_press_feedback_desc)) },
               trailingContent = {
-                Switch(
+                VSwitch(
                   checked = enableLongPressHaptics,
                   onCheckedChange = onEnableLongPressHapticsChange,
                   thumbContent = {
@@ -217,7 +218,7 @@ fun HapticsSettings(
               title = { Text(stringResource(R.string.haptic_scroll_edge_feedback)) },
               description = { Text(stringResource(R.string.haptic_scroll_edge_feedback_desc)) },
               trailingContent = {
-                Switch(
+                VSwitch(
                   checked = enableScrollEdgeHaptics,
                   onCheckedChange = onEnableScrollEdgeHapticsChange,
                   thumbContent = {
@@ -242,7 +243,7 @@ fun HapticsSettings(
               title = { Text(stringResource(R.string.haptic_slider_feedback)) },
               description = { Text(stringResource(R.string.haptic_slider_feedback_desc)) },
               trailingContent = {
-                Switch(
+                VSwitch(
                   checked = enableSliderHaptics,
                   onCheckedChange = onEnableSliderHapticsChange,
                   thumbContent = {

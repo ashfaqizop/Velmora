@@ -188,7 +188,7 @@ fun SwitchPreference(
     description = description,
     icon = icon,
     trailingContent = {
-      Switch(
+      VSwitch(
         checked = checked,
         onCheckedChange = onCheckedChange,
         enabled = isEnabled,
@@ -300,7 +300,7 @@ fun SliderPreference(
 
           Spacer(Modifier.height(16.dp))
 
-          Slider(
+          VSlider(
             value = sliderValue,
             onValueChange = { sliderValue = it },
             valueRange = 15f..60f,

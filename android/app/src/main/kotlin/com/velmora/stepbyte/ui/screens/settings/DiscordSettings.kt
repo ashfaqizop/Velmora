@@ -1,6 +1,7 @@
 @file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
 
 package com.velmora.stepbyte.ui.screens.settings
+import com.velmora.stepbyte.ui.component.VSwitch
 
 import com.velmora.stepbyte.ui.component.glassContentColor
 import com.velmora.stepbyte.ui.component.glassPanel
@@ -957,7 +958,7 @@ private fun DiscordAccountGroupCard(
 
                 Spacer(modifier = Modifier.width(8.dp))
 
-                Switch(
+                VSwitch(
                   checked = discordRpcEnabled,
                   onCheckedChange = { isChecked ->
                     onDiscordRpcEnabledChange(isChecked)
@@ -1048,7 +1049,7 @@ private fun DiscordAccountGroupCard(
 
                 Spacer(modifier = Modifier.width(4.dp))
 
-                Switch(
+                VSwitch(
                   checked = discordRpcEnabled,
                   onCheckedChange = { isChecked ->
                     onDiscordRpcEnabledChange(isChecked)

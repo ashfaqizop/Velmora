@@ -1,6 +1,7 @@
 @file:OptIn(ExperimentalMaterial3Api::class)
 
 package com.velmora.stepbyte.ui.screens.settings
+import com.velmora.stepbyte.ui.component.VSwitch
 
 import com.velmora.stepbyte.ui.component.glassBar
 import com.velmora.stepbyte.ui.component.glassTopBarColors
@@ -483,7 +484,7 @@ fun EngineLabScreen(navController: NavController) {
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
               Text("Dub", modifier = Modifier.weight(1f))
-              Switch(checked = dub, onCheckedChange = { dub = it })
+              VSwitch(checked = dub, onCheckedChange = { dub = it })
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
               Button(onClick = ::findSources, enabled = !finding) { Text(if (finding) "Looking…" else "Find sources") }

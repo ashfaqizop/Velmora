@@ -118,13 +118,23 @@ fun MatchScreen(initial: Match, navController: NavController) {
     item(key = "watch-h") {
       Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 12.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Text("Where to watch", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-        AssistChip(
-          onClick = { picking = true },
-          label = { Text(flag(region) + " " + region) },
-          shape = if (glassOn()) CircleShape else MaterialTheme.shapes.small,
-          colors = velmoraAssistChipColors(),
-          modifier = Modifier.glassIf(CircleShape, lens = true),
-        )
+        Box {
+          AssistChip(
+            onClick = { picking = true },
+            label = { Text(flag(region) + " " + region) },
+            shape = if (glassOn()) CircleShape else MaterialTheme.shapes.small,
+            colors = velmoraAssistChipColors(),
+            modifier = Modifier.glassIf(CircleShape, lens = true),
+          )
+          // With glass on the country list opens as a card under the chip.
+          if (picking && glassOn()) {
+            RegionSheet(region, onDismiss = { picking = false }) {
+              picking = false
+              region = it
+              LiveTv.setRegion(context, it)
+            }
+          }
+        }
       }
     }
     when (val list = options) {
@@ -157,7 +167,7 @@ fun MatchScreen(initial: Match, navController: NavController) {
   }
   }
 
-  if (picking) {
+  if (picking && !glassOn()) {
     RegionSheet(region, onDismiss = { picking = false }) {
       picking = false
       region = it
@@ -283,20 +293,33 @@ private fun WatchRow(o: WatchOption, onPlay: () -> Unit, onOpen: () -> Unit) {
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 private fun RegionSheet(current: String, onDismiss: () -> Unit, onPick: (String) -> Unit) {
-  val codes = remember {
-    java.util.Locale.getISOCountries().map { it to java.util.Locale("", it).getDisplayCountry(java.util.Locale.ENGLISH) }.sortedBy { it.second }
+  if (glassOn()) {
+    com.velmora.stepbyte.ui.component.GlassPopover(expanded = true, onDismiss = onDismiss, width = 320.dp) {
+      RegionBody(Modifier.fillMaxWidth().padding(horizontal = 12.dp), 360.dp, current, onPick)
+    }
+    return
   }
-  var q by remember { mutableStateOf("") }
   androidx.compose.material3.ModalBottomSheet(
     scrimColor = com.velmora.stepbyte.ui.component.glassScrim(androidx.compose.material3.BottomSheetDefaults.ScrimColor),
     onDismissRequest = onDismiss,
     containerColor = com.velmora.stepbyte.ui.component.glassSheetContainer(androidx.compose.material3.BottomSheetDefaults.ContainerColor),
   ) {
-    Column(Modifier.fillMaxWidth().glassIf(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).padding(horizontal = 16.dp)) {
+    RegionBody(Modifier.fillMaxWidth().glassIf(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).padding(horizontal = 16.dp), 420.dp, current, onPick)
+  }
+}
+
+@Composable
+private fun RegionBody(modifier: Modifier, listHeight: androidx.compose.ui.unit.Dp, current: String, onPick: (String) -> Unit) {
+  val codes = remember {
+    java.util.Locale.getISOCountries().map { it to java.util.Locale("", it).getDisplayCountry(java.util.Locale.ENGLISH) }.sortedBy { it.second }
+  }
+  var q by remember { mutableStateOf("") }
+  run {
+    Column(modifier) {
       Text("Your country", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
       Text("Broadcasters differ by country.", style = MaterialTheme.typography.bodySmall, color = mutedInk(), modifier = Modifier.padding(bottom = 8.dp))
       androidx.compose.material3.TextField(value = q, onValueChange = { q = it }, singleLine = true, placeholder = { Text("Search") }, shape = if (glassOn()) RoundedCornerShape(24.dp) else androidx.compose.material3.TextFieldDefaults.shape, colors = velmoraFieldColors(androidx.compose.material3.TextFieldDefaults.colors()), modifier = Modifier.fillMaxWidth().glassIf(RoundedCornerShape(24.dp)))
-      LazyColumn(Modifier.fillMaxWidth().height(420.dp)) {
+      LazyColumn(Modifier.fillMaxWidth().height(listHeight)) {
         items(codes.filter { q.isBlank() || it.second.contains(q, ignoreCase = true) || it.first.equals(q, ignoreCase = true) }, key = { it.first }) { (code, name) ->
           androidx.compose.material3.ListItem(
             headlineContent = { Text(flag(code) + "  " + name) },

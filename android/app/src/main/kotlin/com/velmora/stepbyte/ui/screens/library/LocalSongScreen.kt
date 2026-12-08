@@ -1,4 +1,5 @@
 package com.velmora.stepbyte.ui.screens.library
+import com.velmora.stepbyte.ui.component.VSlider
 
 import com.velmora.stepbyte.ui.component.glassClear
 import android.Manifest
@@ -1228,7 +1229,7 @@ private fun LocalSongScanSheet(
               fontWeight = FontWeight.SemiBold,
               color = MaterialTheme.colorScheme.secondary,
             )
-            Slider(
+            VSlider(
               value = minimumDurationSeconds.toFloat(),
               onValueChange = { onMinimumDurationSecondsChange(it.roundToInt()) },
               valueRange = 0f..180f,

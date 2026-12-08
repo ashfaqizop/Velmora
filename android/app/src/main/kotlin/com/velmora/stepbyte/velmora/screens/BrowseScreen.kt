@@ -1,4 +1,6 @@
 package com.velmora.stepbyte.velmora.screens
+import com.velmora.stepbyte.ui.component.glassSegmentTrack
+import com.velmora.stepbyte.ui.component.glassSegmentedColors
 
 import android.content.Context
 import android.widget.Toast
@@ -526,14 +528,14 @@ private fun <T> ChipRow(options: List<T>, selected: T?, label: (T) -> String, on
 
 @Composable
 private fun <T> OrderRow(options: List<T>, selected: T, label: (T) -> String, onSelect: (T) -> Unit) {
-  SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().glassIf(CircleShape)) {
+  SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().glassSegmentTrack()) {
     options.forEachIndexed { i, o ->
       SegmentedButton(
         selected = o == selected,
         onClick = { onSelect(o) },
-        shape = SegmentedButtonDefaults.itemShape(index = i, count = options.size),
+        shape = if (glassOn()) CircleShape else SegmentedButtonDefaults.itemShape(index = i, count = options.size),
         icon = {},
-        colors = if (glassOn()) SegmentedButtonDefaults.colors(inactiveContainerColor = Color.Transparent, inactiveContentColor = glassContentColor(), activeContainerColor = com.velmora.stepbyte.ui.component.glassSelectedFill(), activeContentColor = com.velmora.stepbyte.ui.component.glassOnSelected()) else SegmentedButtonDefaults.colors(),
+        colors = if (glassOn()) glassSegmentedColors() else SegmentedButtonDefaults.colors(),
         label = { Text(label(o), maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelMedium) },
       )
     }
@@ -678,6 +680,7 @@ private fun TvPage(catalog: TvCatalog) {
     }
     item(span = { GridItemSpan(maxLineSpan) }, key = "country") {
       Row(verticalAlignment = Alignment.CenterVertically) {
+        Box {
         androidx.compose.material3.AssistChip(
           onClick = { pickCountry = true },
           label = { Text(catalog.country?.let { c -> flag(c) + " " + (catalog.countries.firstOrNull { it.id == c }?.name ?: c) } ?: "All countries") },
@@ -686,6 +689,14 @@ private fun TvPage(catalog: TvCatalog) {
           colors = velmoraAssistChipColors(),
           modifier = Modifier.glassIf(CircleShape, lens = true),
         )
+        // With glass on the country list opens as a card under the chip.
+        if (pickCountry && glassOn()) {
+          CountrySheet(catalog.countries, catalog.country, onDismiss = { pickCountry = false }) {
+            pickCountry = false
+            catalog.choose(context, scope, country = it)
+          }
+        }
+        }
         if (catalog.country == null) {
           val mine = LiveTv.region(context)
           if (catalog.countries.any { it.id.equals(mine, ignoreCase = true) }) {
@@ -726,7 +737,7 @@ private fun TvPage(catalog: TvCatalog) {
       }
     }
   }
-  if (pickCountry) {
+  if (pickCountry && !glassOn()) {
     CountrySheet(catalog.countries, catalog.country, onDismiss = { pickCountry = false }) {
       pickCountry = false
       catalog.choose(context, scope, country = it)
@@ -764,13 +775,26 @@ private fun SavedRow(title: String, list: List<SavedChannel>) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CountrySheet(countries: List<Facet>, current: String?, onDismiss: () -> Unit, onPick: (String?) -> Unit) {
-  var q by remember { mutableStateOf("") }
+  if (glassOn()) {
+    com.velmora.stepbyte.ui.component.GlassPopover(expanded = true, onDismiss = onDismiss, width = 320.dp) {
+      CountryBody(Modifier.fillMaxWidth().padding(horizontal = 12.dp), 360.dp, countries, current, onPick)
+    }
+    return
+  }
   androidx.compose.material3.ModalBottomSheet(
     scrimColor = com.velmora.stepbyte.ui.component.glassScrim(androidx.compose.material3.BottomSheetDefaults.ScrimColor),
     onDismissRequest = onDismiss,
     containerColor = com.velmora.stepbyte.ui.component.glassSheetContainer(BottomSheetDefaults.ContainerColor),
   ) {
-    Column(Modifier.fillMaxWidth().glassIf(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).padding(horizontal = 16.dp)) {
+    CountryBody(Modifier.fillMaxWidth().glassIf(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).padding(horizontal = 16.dp), 420.dp, countries, current, onPick)
+  }
+}
+
+@Composable
+private fun CountryBody(modifier: Modifier, listHeight: androidx.compose.ui.unit.Dp, countries: List<Facet>, current: String?, onPick: (String?) -> Unit) {
+  var q by remember { mutableStateOf("") }
+  run {
+    Column(modifier) {
       Text("Country", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 8.dp))
       TextField(
         value = q,
@@ -782,7 +806,7 @@ private fun CountrySheet(countries: List<Facet>, current: String?, onDismiss: ()
         colors = velmoraFieldColors(TextFieldDefaults.colors(focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent)),
         modifier = Modifier.fillMaxWidth(),
       )
-      androidx.compose.foundation.lazy.LazyColumn(Modifier.fillMaxWidth().height(420.dp)) {
+      androidx.compose.foundation.lazy.LazyColumn(Modifier.fillMaxWidth().height(listHeight)) {
         item {
           androidx.compose.material3.ListItem(
             headlineContent = { Text("All countries") },

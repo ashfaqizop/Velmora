@@ -1,4 +1,5 @@
 package com.velmora.stepbyte.ui.menu
+import com.velmora.stepbyte.ui.component.VSwitch
 
 import android.app.SearchManager
 import android.content.Intent
@@ -431,7 +432,7 @@ fun LyricsMenu(
                     }
                   },
                   trailingContent = {
-                    Switch(
+                    VSwitch(
                       checked = autoTranslate,
                       onCheckedChange = { newCheckedState ->
                         autoTranslate = newCheckedState
@@ -488,7 +489,7 @@ fun LyricsMenu(
                   }
                 },
                 trailingContent = {
-                  Switch(
+                  VSwitch(
                     checked = isChecked,
                     onCheckedChange = { newCheckedState ->
                       isChecked = newCheckedState

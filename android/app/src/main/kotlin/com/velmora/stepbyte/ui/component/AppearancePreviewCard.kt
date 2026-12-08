@@ -377,7 +377,7 @@ fun FullPlayerPreview(
               )
             }
             else -> {
-              Slider(
+              VSlider(
                 value = 0.42f,
                 onValueChange = {},
                 valueRange = 0f..1f,

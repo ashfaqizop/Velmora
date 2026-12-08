@@ -1,4 +1,6 @@
 package com.velmora.stepbyte.ui.screens.equalizer.axion
+import com.velmora.stepbyte.ui.component.VSwitch
+import com.velmora.stepbyte.ui.component.VSlider
 
 import com.velmora.stepbyte.ui.component.glassBar
 import com.velmora.stepbyte.ui.component.glassTopBarColors
@@ -80,7 +82,7 @@ fun AxionEqScreen(onBackClick: () -> Unit, viewModel: AxionEqViewModel = hiltVie
               title = { Text(stringResource(R.string.eq_enable_title)) },
               description = { Text(stringResource(R.string.eq_enable_summary)) },
               trailingContent = {
-                Switch(
+                VSwitch(
                   checked = enabled,
                   onCheckedChange = { viewModel.setEnabled(it) },
                   thumbContent = {
@@ -599,7 +601,7 @@ private fun EqBandSlider(
       modifier = Modifier.height(200.dp),
       contentAlignment = Alignment.Center,
     ) {
-      Slider(
+      VSlider(
         value = value,
         onValueChange = onValueChange,
         valueRange = -600f..600f,

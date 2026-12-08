@@ -1,4 +1,5 @@
 package com.velmora.stepbyte.velmora.downloads
+import com.velmora.stepbyte.ui.component.VSwitch
 
 import androidx.compose.animation.AnimatedVisibility
 import com.velmora.stepbyte.velmora.screens.glassFill
@@ -432,7 +433,7 @@ private fun SettingsCard() {
           Text("Wi-Fi only", style = MaterialTheme.typography.bodyLarge)
           Text("On mobile data, downloads wait", style = MaterialTheme.typography.bodySmall, color = mutedInk())
         }
-        Switch(checked = wifi, onCheckedChange = {
+        VSwitch(checked = wifi, onCheckedChange = {
           wifi = it
           VelmoraDownloads.setWifiOnly(it)
         })

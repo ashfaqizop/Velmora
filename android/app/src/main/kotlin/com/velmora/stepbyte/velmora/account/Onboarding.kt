@@ -1,4 +1,5 @@
 package com.velmora.stepbyte.velmora.account
+import com.velmora.stepbyte.ui.component.GlassButton
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
@@ -200,7 +201,7 @@ private fun StepPage(
     content()
     Spacer(Modifier.height(12.dp))
     if (button != null) {
-      Button(onClick = onButton, enabled = buttonEnabled, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+      GlassButton(onClick = onButton, enabled = buttonEnabled, modifier = Modifier.fillMaxWidth().height(56.dp)) {
         Text(button, style = MaterialTheme.typography.titleMedium)
       }
     }
@@ -241,7 +242,7 @@ private fun WelcomeStep(onNext: () -> Unit) {
       textAlign = TextAlign.Center,
     )
     Spacer(Modifier.height(36.dp))
-    Button(onClick = onNext, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+    GlassButton(onClick = onNext, modifier = Modifier.fillMaxWidth().height(56.dp)) {
       Text("Get started", style = MaterialTheme.typography.titleMedium)
     }
   }
@@ -430,7 +431,7 @@ private fun DoneStep(onFinish: () -> Unit) {
       textAlign = TextAlign.Center,
     )
     Spacer(Modifier.height(36.dp))
-    Button(onClick = onFinish, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+    GlassButton(onClick = onFinish, modifier = Modifier.fillMaxWidth().height(56.dp)) {
       Text("Start watching", style = MaterialTheme.typography.titleMedium)
     }
   }

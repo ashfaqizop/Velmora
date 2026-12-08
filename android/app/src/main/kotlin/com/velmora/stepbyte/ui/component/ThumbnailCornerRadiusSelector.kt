@@ -196,7 +196,7 @@ fun ThumbnailCornerRadiusModal(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
               )
 
-              Slider(
+              VSlider(
                 value = thumbnailCornerRadius,
                 onValueChange = { newValue ->
                   thumbnailCornerRadius = newValue

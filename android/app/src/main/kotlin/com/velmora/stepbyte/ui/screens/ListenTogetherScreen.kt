@@ -1,4 +1,5 @@
 package com.velmora.stepbyte.ui.screens
+import com.velmora.stepbyte.ui.component.VSwitch
 
 import com.velmora.stepbyte.ui.component.glassBar
 import com.velmora.stepbyte.ui.component.glassTopBarColors
@@ -1301,7 +1302,7 @@ private fun ParticipantControlCard(
             Text(stringResource(R.string.listen_together_allow_participant_control_desc))
           },
           trailingContent = {
-            Switch(
+            VSwitch(
               checked = allowParticipantControl,
               onCheckedChange = onAllowParticipantControlChange,
             )
