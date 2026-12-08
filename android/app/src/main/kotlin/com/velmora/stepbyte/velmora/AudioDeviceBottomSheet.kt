@@ -358,6 +358,7 @@ fun AudioDeviceBottomSheet(onDismiss: () -> Unit, modifier: Modifier = Modifier)
   }
 
   ModalBottomSheet(
+    scrimColor = com.velmora.stepbyte.ui.component.glassScrim(androidx.compose.material3.BottomSheetDefaults.ScrimColor),
     onDismissRequest = onDismiss,
     sheetState = bottomSheetState,
     modifier = modifier,

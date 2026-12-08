@@ -533,7 +533,7 @@ private fun <T> OrderRow(options: List<T>, selected: T, label: (T) -> String, on
         onClick = { onSelect(o) },
         shape = SegmentedButtonDefaults.itemShape(index = i, count = options.size),
         icon = {},
-        colors = if (glassOn()) SegmentedButtonDefaults.colors(inactiveContainerColor = Color.Transparent, inactiveContentColor = glassContentColor()) else SegmentedButtonDefaults.colors(),
+        colors = if (glassOn()) SegmentedButtonDefaults.colors(inactiveContainerColor = Color.Transparent, inactiveContentColor = glassContentColor(), activeContainerColor = com.velmora.stepbyte.ui.component.glassSelectedFill(), activeContentColor = com.velmora.stepbyte.ui.component.glassOnSelected()) else SegmentedButtonDefaults.colors(),
         label = { Text(label(o), maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelMedium) },
       )
     }
@@ -766,8 +766,9 @@ private fun SavedRow(title: String, list: List<SavedChannel>) {
 private fun CountrySheet(countries: List<Facet>, current: String?, onDismiss: () -> Unit, onPick: (String?) -> Unit) {
   var q by remember { mutableStateOf("") }
   androidx.compose.material3.ModalBottomSheet(
+    scrimColor = com.velmora.stepbyte.ui.component.glassScrim(androidx.compose.material3.BottomSheetDefaults.ScrimColor),
     onDismissRequest = onDismiss,
-    containerColor = glassFill(BottomSheetDefaults.ContainerColor),
+    containerColor = com.velmora.stepbyte.ui.component.glassSheetContainer(BottomSheetDefaults.ContainerColor),
   ) {
     Column(Modifier.fillMaxWidth().glassIf(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).padding(horizontal = 16.dp)) {
       Text("Country", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 8.dp))

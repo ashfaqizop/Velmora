@@ -1066,6 +1066,7 @@ private fun LocalSongScanSheet(
     )
 
   ModalBottomSheet(
+    scrimColor = com.velmora.stepbyte.ui.component.glassScrim(androidx.compose.material3.BottomSheetDefaults.ScrimColor),
     onDismissRequest = onDismiss,
     sheetState = sheetState,
     containerColor = MaterialTheme.colorScheme.surfaceContainerLow,

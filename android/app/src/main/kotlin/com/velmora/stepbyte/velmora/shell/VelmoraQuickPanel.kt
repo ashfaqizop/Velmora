@@ -51,10 +51,11 @@ fun VelmoraQuickPanel(
   val signedIn = account as? AccountState.SignedIn
   val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
   ModalBottomSheet(
+    scrimColor = com.velmora.stepbyte.ui.component.glassScrim(androidx.compose.material3.BottomSheetDefaults.ScrimColor),
     onDismissRequest = onDismissRequest,
     sheetState = sheetState,
     dragHandle = { BottomSheetDefaults.DragHandle() },
-    containerColor = glassFill(MaterialTheme.colorScheme.surfaceContainer),
+    containerColor = com.velmora.stepbyte.ui.component.glassSheetContainer(MaterialTheme.colorScheme.surfaceContainer),
   ) {
     Column(
       modifier =

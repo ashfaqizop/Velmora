@@ -137,7 +137,13 @@ fun velmoraAssistChipColors(): ChipColors {
 fun velmoraFilterChipColors(): SelectableChipColors {
   if (!glassOn()) return FilterChipDefaults.filterChipColors()
   val ink = glassContentColor()
-  return FilterChipDefaults.filterChipColors(labelColor = ink, iconColor = ink)
+  return FilterChipDefaults.filterChipColors(
+    labelColor = ink,
+    iconColor = ink,
+    selectedContainerColor = com.velmora.stepbyte.ui.component.glassSelectedFill(),
+    selectedLabelColor = com.velmora.stepbyte.ui.component.glassOnSelected(),
+    selectedLeadingIconColor = com.velmora.stepbyte.ui.component.glassOnSelected(),
+  )
 }
 
 /** Input chip colours, same idea. */
@@ -188,9 +194,10 @@ fun VelmoraSheet(
 ) {
   val glass = glassOn()
   androidx.compose.material3.ModalBottomSheet(
+    scrimColor = com.velmora.stepbyte.ui.component.glassScrim(androidx.compose.material3.BottomSheetDefaults.ScrimColor),
     onDismissRequest = onDismissRequest,
     sheetState = sheetState,
-    containerColor = glassFill(androidx.compose.material3.BottomSheetDefaults.ContainerColor),
+    containerColor = com.velmora.stepbyte.ui.component.glassSheetContainer(androidx.compose.material3.BottomSheetDefaults.ContainerColor),
     contentColor = glassInk(MaterialTheme.colorScheme.onSurface),
   ) {
     if (glass) {

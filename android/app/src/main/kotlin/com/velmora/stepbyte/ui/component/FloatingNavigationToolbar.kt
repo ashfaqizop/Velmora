@@ -460,6 +460,7 @@ fun FloatingToolbarOverflowMenuButton(
 
     if (showSheet) {
       ModalBottomSheet(
+        scrimColor = com.velmora.stepbyte.ui.component.glassScrim(androidx.compose.material3.BottomSheetDefaults.ScrimColor),
         onDismissRequest = { showSheet = false },
         sheetState = sheetState,
         dragHandle = { BottomSheetDefaults.DragHandle() },

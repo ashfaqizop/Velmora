@@ -31,6 +31,7 @@ fun LocalSongPickerDialog(playlist: Playlist, onDismiss: () -> Unit) {
   val selectedSongs = remember { mutableStateListOf<String>() }
 
   ModalBottomSheet(
+    scrimColor = com.velmora.stepbyte.ui.component.glassScrim(androidx.compose.material3.BottomSheetDefaults.ScrimColor),
     onDismissRequest = onDismiss,
     sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     modifier = Modifier.fillMaxHeight(0.9f),

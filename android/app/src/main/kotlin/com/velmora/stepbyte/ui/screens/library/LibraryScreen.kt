@@ -300,8 +300,9 @@ fun LibraryScreen(navController: NavController) {
   if (showFabMenu) {
     @kotlin.OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
     androidx.compose.material3.ModalBottomSheet(
-    containerColor = glassClear(androidx.compose.material3.BottomSheetDefaults.ContainerColor),
-    modifier = if (glassOn()) Modifier.glassPanel(androidx.compose.foundation.shape.RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), edges = false) else Modifier,
+    scrimColor = com.velmora.stepbyte.ui.component.glassScrim(androidx.compose.material3.BottomSheetDefaults.ScrimColor),
+    containerColor = com.velmora.stepbyte.ui.component.glassSheetContainer(androidx.compose.material3.BottomSheetDefaults.ContainerColor),
+    modifier = Modifier,
     contentColor = if (glassOn()) glassContentColor() else androidx.compose.material3.contentColorFor(androidx.compose.material3.BottomSheetDefaults.ContainerColor),
       onDismissRequest = { showFabMenu = false },
       sheetState =
@@ -348,8 +349,9 @@ fun LibraryScreen(navController: NavController) {
   if (showImportMenu) {
     @kotlin.OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
     androidx.compose.material3.ModalBottomSheet(
-    containerColor = glassClear(androidx.compose.material3.BottomSheetDefaults.ContainerColor),
-    modifier = if (glassOn()) Modifier.glassPanel(androidx.compose.foundation.shape.RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), edges = false) else Modifier,
+    scrimColor = com.velmora.stepbyte.ui.component.glassScrim(androidx.compose.material3.BottomSheetDefaults.ScrimColor),
+    containerColor = com.velmora.stepbyte.ui.component.glassSheetContainer(androidx.compose.material3.BottomSheetDefaults.ContainerColor),
+    modifier = Modifier,
     contentColor = if (glassOn()) glassContentColor() else androidx.compose.material3.contentColorFor(androidx.compose.material3.BottomSheetDefaults.ContainerColor),
       onDismissRequest = { showImportMenu = false },
       sheetState =

@@ -339,6 +339,7 @@ private fun SpotifyLoginSheet(
   }
 
   ModalBottomSheet(
+    scrimColor = com.velmora.stepbyte.ui.component.glassScrim(androidx.compose.material3.BottomSheetDefaults.ScrimColor),
     modifier = Modifier.fillMaxHeight(),
     onDismissRequest = onDismiss,
     sheetState = sheetState,
@@ -682,6 +683,7 @@ private fun SpotifySourcePickerSheet(
   val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
   ModalBottomSheet(
+    scrimColor = com.velmora.stepbyte.ui.component.glassScrim(androidx.compose.material3.BottomSheetDefaults.ScrimColor),
     modifier = Modifier.fillMaxHeight(),
     onDismissRequest = onDismiss,
     sheetState = sheetState,

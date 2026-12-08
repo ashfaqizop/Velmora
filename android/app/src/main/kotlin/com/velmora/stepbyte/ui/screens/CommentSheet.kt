@@ -96,12 +96,13 @@ fun CommentSheet(videoId: String, onDismiss: () -> Unit) {
   }
 
   ModalBottomSheet(
-    modifier = if (glassOn()) Modifier.glassPanel(androidx.compose.foundation.shape.RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), edges = false) else Modifier,
+    scrimColor = com.velmora.stepbyte.ui.component.glassScrim(androidx.compose.material3.BottomSheetDefaults.ScrimColor),
+    modifier = Modifier,
     contentColor = if (glassOn()) glassContentColor() else androidx.compose.material3.contentColorFor(MaterialTheme.colorScheme.surfaceContainer),
     onDismissRequest = onDismiss,
     sheetState = sheetState,
     dragHandle = { BottomSheetDefaults.DragHandle() },
-    containerColor = glassClear(MaterialTheme.colorScheme.surfaceContainer),
+    containerColor = com.velmora.stepbyte.ui.component.glassSheetContainer(MaterialTheme.colorScheme.surfaceContainer),
   ) {
     Column(modifier = Modifier.fillMaxHeight()) {
       Row(

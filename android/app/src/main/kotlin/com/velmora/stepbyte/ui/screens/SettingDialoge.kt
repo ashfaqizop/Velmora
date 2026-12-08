@@ -80,17 +80,9 @@ fun SettingDialoge(
   val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
   ModalBottomSheet(
+    scrimColor = com.velmora.stepbyte.ui.component.glassScrim(androidx.compose.material3.BottomSheetDefaults.ScrimColor),
     onDismissRequest = onDismissRequest,
     sheetState = sheetState,
-    modifier =
-      if (glassOn()) {
-        Modifier.glassPanel(
-          androidx.compose.foundation.shape.RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-          edges = false,
-        )
-      } else {
-        Modifier
-      },
     dragHandle = { BottomSheetDefaults.DragHandle() },
     containerColor = glassClear(MaterialTheme.colorScheme.surfaceContainer),
     contentColor =

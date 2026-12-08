@@ -47,8 +47,9 @@ fun SuggestionRegionSheet(
   val bottomSheetState = rememberModalBottomSheetState()
 
   ModalBottomSheet(
-    containerColor = glassClear(androidx.compose.material3.BottomSheetDefaults.ContainerColor),
-    modifier = if (glassOn()) Modifier.glassPanel(androidx.compose.foundation.shape.RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), edges = false) else Modifier,
+    scrimColor = com.velmora.stepbyte.ui.component.glassScrim(androidx.compose.material3.BottomSheetDefaults.ScrimColor),
+    containerColor = com.velmora.stepbyte.ui.component.glassSheetContainer(androidx.compose.material3.BottomSheetDefaults.ContainerColor),
+    modifier = Modifier,
     contentColor = if (glassOn()) glassContentColor() else androidx.compose.material3.contentColorFor(androidx.compose.material3.BottomSheetDefaults.ContainerColor),onDismissRequest = onDismiss, sheetState = bottomSheetState) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
       Text(text = "Choose Suggestions Region", style = MaterialTheme.typography.labelLarge)

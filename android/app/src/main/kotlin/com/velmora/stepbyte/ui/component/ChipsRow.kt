@@ -99,9 +99,9 @@ fun <E> ChipsRow(
           FilterChipDefaults.filterChipColors(
             containerColor = if (glass) Color.Transparent else containerColor,
             selectedContainerColor =
-              if (glass) ink.copy(alpha = 0.24f) else MaterialTheme.colorScheme.onSurface,
-            selectedLabelColor = if (glass) ink else MaterialTheme.colorScheme.surface,
-            selectedLeadingIconColor = if (glass) ink else MaterialTheme.colorScheme.surface,
+              if (glass) com.velmora.stepbyte.ui.component.glassSelectedFill() else MaterialTheme.colorScheme.onSurface,
+            selectedLabelColor = if (glass) com.velmora.stepbyte.ui.component.glassOnSelected() else MaterialTheme.colorScheme.surface,
+            selectedLeadingIconColor = if (glass) com.velmora.stepbyte.ui.component.glassOnSelected() else MaterialTheme.colorScheme.surface,
             labelColor = if (glass) ink else Color.Unspecified,
             iconColor = if (glass) ink else Color.Unspecified,
           ),
@@ -209,10 +209,10 @@ fun <Int> ChoiceChipsRow(
             FilterChipDefaults.filterChipColors(
               containerColor = if (glass) Color.Transparent else containerColor,
               selectedContainerColor =
-              if (glass) ink.copy(alpha = 0.24f) else MaterialTheme.colorScheme.onSurface,
+              if (glass) com.velmora.stepbyte.ui.component.glassSelectedFill() else MaterialTheme.colorScheme.onSurface,
               labelColor = if (glass) ink else MaterialTheme.colorScheme.onSurface,
               iconColor = if (glass) ink else Color.Unspecified,
-              selectedLabelColor = if (glass) ink else MaterialTheme.colorScheme.surface,
+              selectedLabelColor = if (glass) com.velmora.stepbyte.ui.component.glassOnSelected() else MaterialTheme.colorScheme.surface,
             ),
         )
 
@@ -265,9 +265,9 @@ fun <Int> ChoiceChipsRow(
             FilterChipDefaults.filterChipColors(
               containerColor = if (glass) Color.Transparent else containerColor,
               selectedContainerColor =
-              if (glass) ink.copy(alpha = 0.24f) else MaterialTheme.colorScheme.onSurface,
-              selectedLabelColor = if (glass) ink else MaterialTheme.colorScheme.surface,
-              selectedLeadingIconColor = if (glass) ink else MaterialTheme.colorScheme.surface,
+              if (glass) com.velmora.stepbyte.ui.component.glassSelectedFill() else MaterialTheme.colorScheme.onSurface,
+              selectedLabelColor = if (glass) com.velmora.stepbyte.ui.component.glassOnSelected() else MaterialTheme.colorScheme.surface,
+              selectedLeadingIconColor = if (glass) com.velmora.stepbyte.ui.component.glassOnSelected() else MaterialTheme.colorScheme.surface,
             labelColor = if (glass) ink else Color.Unspecified,
             iconColor = if (glass) ink else Color.Unspecified,
             ),

@@ -270,8 +270,7 @@ private fun AccountPage(navController: NavController) {
   if (confirm) {
     AlertDialog(
       onDismissRequest = { confirm = false },
-      modifier = Modifier.glassIf(RoundedCornerShape(28.dp)),
-      containerColor = glassFill(androidx.compose.material3.AlertDialogDefaults.containerColor),
+      containerColor = com.velmora.stepbyte.ui.component.glassSheetContainer(androidx.compose.material3.AlertDialogDefaults.containerColor),
       titleContentColor = glassInk(androidx.compose.material3.AlertDialogDefaults.titleContentColor),
       textContentColor = glassInk(androidx.compose.material3.AlertDialogDefaults.textContentColor),
       title = { Text("Sign out of Velmora?") },
@@ -736,8 +735,7 @@ private fun PrivacyPage(navController: NavController, snackbar: SnackbarHostStat
   preview?.let { text ->
     AlertDialog(
       onDismissRequest = { preview = null },
-      modifier = Modifier.glassIf(RoundedCornerShape(28.dp)),
-      containerColor = glassFill(androidx.compose.material3.AlertDialogDefaults.containerColor),
+      containerColor = com.velmora.stepbyte.ui.component.glassSheetContainer(androidx.compose.material3.AlertDialogDefaults.containerColor),
       titleContentColor = glassInk(androidx.compose.material3.AlertDialogDefaults.titleContentColor),
       textContentColor = glassInk(androidx.compose.material3.AlertDialogDefaults.textContentColor),
       title = { Text("What's sent") },

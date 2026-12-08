@@ -288,8 +288,9 @@ private fun RegionSheet(current: String, onDismiss: () -> Unit, onPick: (String)
   }
   var q by remember { mutableStateOf("") }
   androidx.compose.material3.ModalBottomSheet(
+    scrimColor = com.velmora.stepbyte.ui.component.glassScrim(androidx.compose.material3.BottomSheetDefaults.ScrimColor),
     onDismissRequest = onDismiss,
-    containerColor = glassFill(androidx.compose.material3.BottomSheetDefaults.ContainerColor),
+    containerColor = com.velmora.stepbyte.ui.component.glassSheetContainer(androidx.compose.material3.BottomSheetDefaults.ContainerColor),
   ) {
     Column(Modifier.fillMaxWidth().glassIf(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).padding(horizontal = 16.dp)) {
       Text("Your country", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)

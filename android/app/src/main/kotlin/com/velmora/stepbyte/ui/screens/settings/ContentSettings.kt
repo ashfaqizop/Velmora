@@ -288,8 +288,8 @@ fun ContentSettings(
     }
 
     AlertDialog(
-    containerColor = glassClear(androidx.compose.material3.AlertDialogDefaults.containerColor),
-    modifier = if (glassOn()) Modifier.glassPanel(androidx.compose.foundation.shape.RoundedCornerShape(28.dp), edges = false) else Modifier,
+    containerColor = com.velmora.stepbyte.ui.component.glassSheetContainer(androidx.compose.material3.AlertDialogDefaults.containerColor),
+    modifier = Modifier,
     titleContentColor = if (glassOn()) glassContentColor() else androidx.compose.material3.AlertDialogDefaults.titleContentColor,
     textContentColor = if (glassOn()) glassContentColor() else androidx.compose.material3.AlertDialogDefaults.textContentColor,
       onDismissRequest = { showProxyConfigurationDialog = false },
@@ -606,8 +606,8 @@ fun ContentSettings(
     var tempLength by rememberSaveable { mutableFloatStateOf(lengthTop.toFloat()) }
 
     AlertDialog(
-    containerColor = glassClear(androidx.compose.material3.AlertDialogDefaults.containerColor),
-    modifier = if (glassOn()) Modifier.glassPanel(androidx.compose.foundation.shape.RoundedCornerShape(28.dp), edges = false) else Modifier,
+    containerColor = com.velmora.stepbyte.ui.component.glassSheetContainer(androidx.compose.material3.AlertDialogDefaults.containerColor),
+    modifier = Modifier,
     titleContentColor = if (glassOn()) glassContentColor() else androidx.compose.material3.AlertDialogDefaults.titleContentColor,
     textContentColor = if (glassOn()) glassContentColor() else androidx.compose.material3.AlertDialogDefaults.textContentColor,
       onDismissRequest = { showTopLengthDialog = false },

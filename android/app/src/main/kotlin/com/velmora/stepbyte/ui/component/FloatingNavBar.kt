@@ -67,14 +67,14 @@ fun AppFloatingNavBar(
 
   val selectedContentColor =
     when {
-      useGlass -> adaptiveTextColor
+      useGlass -> MaterialTheme.colorScheme.primary
       pureBlack -> Color.White
       else -> MaterialTheme.colorScheme.primary
     }
 
   val unselectedContentColor =
     when {
-      useGlass -> adaptiveTextColor.copy(alpha = 0.65f)
+      useGlass -> adaptiveTextColor.copy(alpha = 0.8f)
       pureBlack -> Color.White.copy(alpha = 0.65f)
       else -> MaterialTheme.colorScheme.onSurfaceVariant
     }

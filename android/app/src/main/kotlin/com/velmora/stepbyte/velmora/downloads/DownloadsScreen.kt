@@ -196,8 +196,7 @@ fun DownloadsScreen(navController: NavController) {
     val name = list.first().titleValue.name + if (list.size == 1 && list.first().record.season != null) " · S${list.first().record.season} E${list.first().record.episode}" else ""
     AlertDialog(
       onDismissRequest = { confirm = null },
-      modifier = Modifier.glassIf(RoundedCornerShape(28.dp)),
-      containerColor = glassFill(AlertDialogDefaults.containerColor),
+      containerColor = com.velmora.stepbyte.ui.component.glassSheetContainer(AlertDialogDefaults.containerColor),
       titleContentColor = glassInk(AlertDialogDefaults.titleContentColor),
       textContentColor = glassInk(AlertDialogDefaults.textContentColor),
       title = { Text(if (list.size > 1) "Delete ${list.size} episodes?" else "Delete this download?") },

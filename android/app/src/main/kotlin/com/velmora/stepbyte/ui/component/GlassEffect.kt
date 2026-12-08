@@ -33,6 +33,7 @@ import com.velmora.stepbyte.ui.component.backdrop.effects.blur
 import com.velmora.stepbyte.ui.component.backdrop.effects.colorControls
 import com.velmora.stepbyte.ui.component.backdrop.effects.lens
 import com.velmora.stepbyte.ui.component.backdrop.highlight.Highlight
+import com.velmora.stepbyte.ui.component.backdrop.highlight.HighlightStyle
 import com.velmora.stepbyte.ui.component.backdrop.shadow.Shadow
 import kotlin.random.Random
 
@@ -101,7 +102,7 @@ const val DEFAULT_SURFACE_OPACITY = 0.32f
 
 /** Frost ignores the clear-glass sliders: it's always this blurred and at least this opaque. */
 internal const val FROST_BLUR_DP = 28f
-internal const val FROST_MIN_OPACITY = 0.55f
+internal const val FROST_MIN_OPACITY = 0.42f
 
 /** How far the glass leans toward the colour of what's on screen. */
 internal const val LIQUID_AMBIENT_MIX = 0.28f
@@ -308,15 +309,17 @@ fun Modifier.liquidGlass(
 /** The bright rim: crisper and brighter on dark glass, softer on light glass and on frost. */
 private fun rimFor(light: Boolean, frost: Boolean): Highlight =
   when {
-    frost -> Highlight(width = 1.dp, alpha = if (light) 0.45f else 0.35f)
-    light -> Highlight(width = 1.dp, alpha = 0.7f)
-    else -> Highlight(width = 0.8.dp, alpha = 0.9f)
+    // Dark glass needs an even, brighter rim or its edge disappears into the page.
+    !light -> Highlight(width = 1.dp, alpha = if (frost) 0.55f else 0.65f, style = HighlightStyle.Plain)
+    frost -> Highlight(width = 1.dp, alpha = 0.5f)
+    else -> Highlight(width = 1.dp, alpha = 0.75f)
   }
 
 /** A soft drop shadow; darker on dark themes, where a faint one disappears. */
 private fun shadowFor(light: Boolean): Shadow =
-  if (light) Shadow(radius = 24.dp, color = Color.Black.copy(alpha = 0.12f))
-  else Shadow(radius = 24.dp, color = Color.Black.copy(alpha = 0.32f))
+  // Light glass floats on a soft, faint shadow; a dark one reads as a grey outline.
+  if (light) Shadow(radius = 18.dp, color = Color.Black.copy(alpha = 0.06f))
+  else Shadow(radius = 22.dp, color = Color.Black.copy(alpha = 0.30f))
 
 /** Glass for phones that can't blur: an opaque frosted pill with a lit top edge. */
 private fun Modifier.frostedFallback(
@@ -365,6 +368,10 @@ fun Modifier.glassPanel(
   val config = LocalGlassEffectConfig.current
   val tint = glassTint(config)
   val light = MaterialTheme.colorScheme.surface.luminance() > 0.5f
+  // Inside a sheet or dialog the window behind can't be sampled, and the
+  // sheet itself is already frosted (glassSheetContainer), so panels in it
+  // are grouped rows: a faint fill and hairline, no shadow, no tile stack.
+  if (inOverlayWindow()) return groupedRow(shape, light)
   val backdrop = LocalScreenBackdrop.current
   if (backdrop == null || !isGlassSupported()) {
     return frostedFallback(tint, glassOpacity(config).coerceAtLeast(0.6f), shape, light, edges, config.frost)
@@ -400,4 +407,66 @@ fun Modifier.glassPanel(
     },
     backdropScale = scale,
   )
+}
+
+/**
+ * True inside a sheet, dialog or popup: those open in their own window, which can't blur the
+ * app window behind it.
+ */
+@Composable
+fun inOverlayWindow(): Boolean {
+  val view = androidx.compose.ui.platform.LocalView.current
+  val activity = androidx.compose.ui.platform.LocalContext.current.findActivity()
+  val decor = activity?.window?.decorView ?: return false
+  return view.rootView !== decor
+}
+
+private fun android.content.Context.findActivity(): android.app.Activity? {
+  var c: android.content.Context? = this
+  while (c is android.content.ContextWrapper) {
+    if (c is android.app.Activity) return c
+    c = c.baseContext
+  }
+  return null
+}
+
+/** A row group inside a frosted sheet: a faint fill and a hairline, like iOS grouped lists. */
+private fun Modifier.groupedRow(shape: CornerBasedShape, light: Boolean): Modifier =
+  clip(shape)
+    .background(if (light) Color.Black.copy(alpha = 0.045f) else Color.White.copy(alpha = 0.07f))
+    .border(0.6.dp, if (light) Color.Black.copy(alpha = 0.06f) else Color.White.copy(alpha = 0.10f), shape)
+
+/**
+ * The colour of a sheet or dialog with a glass look on: thick frosted glass, tinted by what's on
+ * screen, nearly opaque so the page behind never fights the text. [normal] with glass off.
+ */
+@Composable
+fun glassSheetContainer(normal: Color): Color {
+  val config = LocalGlassEffectConfig.current
+  if (!config.globalEnabled) return normal
+  val light = MaterialTheme.colorScheme.surface.luminance() > 0.5f
+  val base = if (light) Color(0xFFF4F4F7) else Color(0xFF16161B)
+  val ambient = LocalGlassAmbient.current
+  val tinted = if (ambient.isSpecified) lerp(base, ambient.copy(alpha = 1f), if (light) 0.10f else 0.16f) else base
+  return tinted.copy(alpha = if (config.frost) 0.97f else 0.95f)
+}
+
+/** The dimming behind a sheet with a glass look on, so it lifts off the page. */
+@Composable
+fun glassScrim(normal: Color): Color =
+  if (LocalGlassEffectConfig.current.globalEnabled) Color.Black.copy(alpha = 0.45f) else normal
+
+/** The fill of a selected chip, segment or tab on glass: the accent, not a lighter grey. */
+@Composable
+fun glassSelectedFill(): Color = MaterialTheme.colorScheme.primary.copy(alpha = 0.9f)
+
+/** Text and icons on [glassSelectedFill]. */
+@Composable
+fun glassOnSelected(): Color = MaterialTheme.colorScheme.onPrimary
+
+/** The sliding capsule behind the selected tab: a wash of the accent, clear enough to stay glass. */
+@Composable
+fun glassTabCapsule(): Color {
+  val light = MaterialTheme.colorScheme.surface.luminance() > 0.5f
+  return MaterialTheme.colorScheme.primary.copy(alpha = if (light) 0.16f else 0.28f)
 }

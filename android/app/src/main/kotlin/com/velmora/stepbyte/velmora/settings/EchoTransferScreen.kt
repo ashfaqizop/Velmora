@@ -204,8 +204,7 @@ fun EchoTransferScreen(navController: NavController, viewModel: BackupRestoreVie
   if (confirm) {
     AlertDialog(
       onDismissRequest = { confirm = false },
-      modifier = Modifier.glassIf(RoundedCornerShape(28.dp)),
-      containerColor = glassFill(androidx.compose.material3.AlertDialogDefaults.containerColor),
+      containerColor = com.velmora.stepbyte.ui.component.glassSheetContainer(androidx.compose.material3.AlertDialogDefaults.containerColor),
       titleContentColor = glassInk(androidx.compose.material3.AlertDialogDefaults.titleContentColor),
       textContentColor = glassInk(androidx.compose.material3.AlertDialogDefaults.textContentColor),
       title = { Text("Replace your music library?") },

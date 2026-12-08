@@ -19,6 +19,10 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.isSpecified
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
@@ -54,12 +58,14 @@ fun GlassScreen(art: Any?, modifier: Modifier = Modifier, content: @Composable B
   val screenBackdrop = rememberLayerBackdrop()
   val frost = LocalGlassEffectConfig.current.frost
   val data by rememberGlassArt(art)
-  val ambient = data?.ambient?.let { if (it == 0) Color.Unspecified else Color(it) } ?: Color.Unspecified
+  // The playing song's colour (set app-wide) colours screens that have no art of their own.
+  val outerAmbient = LocalGlassAmbient.current
+  val ambient = data?.ambient?.let { if (it == 0) Color.Unspecified else Color(it) } ?: outerAmbient
   Box(modifier) {
     // Screens used to be a Box, and their children still align in this one.
     val box = this
     Box(Modifier.matchParentSize().layerBackdrop(screenBackdrop)) {
-      GlassBackdropLayer(artKey = art?.toString(), data = data, frost = frost)
+      GlassBackdropLayer(artKey = art?.toString(), data = data, frost = frost, ambient = outerAmbient)
     }
     CompositionLocalProvider(
       LocalScreenBackdrop provides screenBackdrop,
@@ -71,7 +77,7 @@ fun GlassScreen(art: Any?, modifier: Modifier = Modifier, content: @Composable B
 }
 
 @Composable
-private fun GlassBackdropLayer(artKey: String?, data: GlassArt?, frost: Boolean) {
+private fun GlassBackdropLayer(artKey: String?, data: GlassArt?, frost: Boolean, ambient: Color) {
   val context = LocalContext.current
   val reduceMotion = remember {
     Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
@@ -89,16 +95,15 @@ private fun GlassBackdropLayer(artKey: String?, data: GlassArt?, frost: Boolean)
       }
     }
   val saturate = remember { ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(1.3f) }) }
-  val fallback =
-    remember(scheme.primary, scheme.tertiary, bg) {
-      Brush.linearGradient(
-        listOf(
-          lerp(bg, scheme.primary, 0.32f),
-          lerp(bg, scheme.tertiary, 0.22f),
-          bg,
-        ),
-      )
-    }
+  val light = bg.luminance() > 0.5f
+  // No art: an aurora of the playing song's colour (else the theme's) and the
+  // theme's accents, strong enough to read as colour in dark mode too, so the
+  // glass on top has something to frost.
+  val lead = if (ambient.isSpecified) ambient.copy(alpha = 1f) else scheme.primary
+  val mix = if (light) 0.42f else 0.58f
+  val glowA = lerp(bg, lead, mix)
+  val glowB = lerp(bg, scheme.tertiary, mix * 0.8f)
+  val glowC = lerp(bg, scheme.secondary, mix * 0.6f)
   Crossfade(
     targetState = shown,
     animationSpec = tween(if (reduceMotion) 0 else FADE_MS),
@@ -107,7 +112,14 @@ private fun GlassBackdropLayer(artKey: String?, data: GlassArt?, frost: Boolean)
   ) { bmp ->
     Box(Modifier.fillMaxSize()) {
       if (bmp == null) {
-        Box(Modifier.matchParentSize().background(fallback))
+        Box(
+          Modifier.matchParentSize().drawBehind {
+            val r = size.maxDimension
+            drawRect(Brush.radialGradient(listOf(glowA, Color.Transparent), center = Offset(size.width * 0.15f, size.height * 0.08f), radius = r * 0.75f))
+            drawRect(Brush.radialGradient(listOf(glowB, Color.Transparent), center = Offset(size.width * 0.95f, size.height * 0.45f), radius = r * 0.6f))
+            drawRect(Brush.radialGradient(listOf(glowC, Color.Transparent), center = Offset(size.width * 0.25f, size.height * 0.95f), radius = r * 0.6f))
+          },
+        )
       } else {
         val blurMod =
           if (soft) Modifier else Modifier.blur((if (frost) FROST_BACKDROP_BLUR_DP else LIQUID_BACKDROP_BLUR_DP).dp)
@@ -120,7 +132,9 @@ private fun GlassBackdropLayer(artKey: String?, data: GlassArt?, frost: Boolean)
           colorFilter = saturate,
         )
         // Pull the art toward the theme so text stays readable; frost is milkier.
-        Box(Modifier.matchParentSize().background(bg.copy(alpha = if (frost) 0.5f else 0.35f)))
+        // Light themes need far less veil than dark ones, or the art turns to milk.
+        val veil = if (light) (if (frost) 0.30f else 0.16f) else (if (frost) 0.44f else 0.30f)
+        Box(Modifier.matchParentSize().background(bg.copy(alpha = veil)))
       }
     }
   }

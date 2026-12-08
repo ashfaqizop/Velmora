@@ -770,7 +770,7 @@ private fun SharedTransitionScope.ExpandedTabs(
       JellyCapsule(
         targetLeft = with(density) { targetOffset.toPx() },
         targetWidth = with(density) { targetWidth.toPx() },
-        color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.25f),
+        color = com.velmora.stepbyte.ui.component.glassTabCapsule(),
         height = 52.dp,
         modifier = Modifier.matchParentSize(),
         fingerCenterX = fingerX,

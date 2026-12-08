@@ -1120,6 +1120,20 @@ class MainActivity : ComponentActivity() {
 
         var shouldShowTopBar by rememberSaveable { mutableStateOf(false) }
 
+        // If a mode's main page is showing under the other mode's chrome (a
+        // switch that didn't land), the mode follows the page, so the top bar
+        // and tabs always match what's on screen. Settings pages are shared by
+        // both modes and don't count.
+        LaunchedEffect(navBackStackEntry) {
+          val dest = navBackStackEntry?.destination
+          val route = dest?.route ?: return@LaunchedEffect
+          val pageMode = com.velmora.stepbyte.velmora.shell.modeOf(dest) ?: return@LaunchedEffect
+          if (pageMode != appMode && route in topLevelScreens && !route.startsWith("settings")) {
+            appMode = pageMode
+            dataStore.edit { it[AppModeKey] = pageMode.name }
+          }
+        }
+
         LaunchedEffect(navBackStackEntry, listenTogetherInTopBar) {
           val currentRoute = navBackStackEntry?.destination?.route
           val isListenTogetherScreen =

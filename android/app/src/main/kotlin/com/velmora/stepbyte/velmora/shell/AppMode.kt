@@ -4,6 +4,8 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.navigation.NavController
+import androidx.navigation.NavDestination
+import androidx.navigation.NavDestination.Companion.hierarchy
 import com.velmora.stepbyte.ui.screens.Screens
 
 /**
@@ -60,6 +62,27 @@ fun NavController.switchMode(to: AppMode) {
     popUpTo(graph.id) { saveState = true }
     launchSingleTop = true
     restoreState = true
+  }
+  // A saved stack can hold the other mode's pages (Velmora's panel opens
+  // Echo's Settings, which lives in the Music graph), and restoring it can
+  // land on the wrong side. Then start this mode fresh rather than leave the
+  // app showing one mode under the other's top bar.
+  if (modeOf(currentBackStackEntry?.destination) != to) {
+    clearBackStack(to.graph)
+    navigate(to.graph) {
+      popUpTo(graph.id) { inclusive = false }
+      launchSingleTop = true
+    }
+  }
+}
+
+/** The mode whose graph holds [destination], or null outside both. */
+fun modeOf(destination: NavDestination?): AppMode? {
+  val chain = destination?.hierarchy ?: return null
+  return when {
+    chain.any { it.route == VELMORA_GRAPH } -> AppMode.VELMORA
+    chain.any { it.route == MUSIC_GRAPH } -> AppMode.MUSIC
+    else -> null
   }
 }
 
