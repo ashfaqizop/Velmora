@@ -209,29 +209,9 @@ fun SettingDialoge(
             )
             add(
               Material3SettingsItem(
-                title = {
-                  Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Velmora Wrapped")
-                    Spacer(Modifier.width(8.dp))
-                    Surface(
-                      color = MaterialTheme.colorScheme.primaryContainer,
-                      shape = RoundedCornerShape(6.dp),
-                    ) {
-                      Text(
-                        text = "2026",
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                        style =
-                          MaterialTheme.typography.labelSmall.copy(
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 10.sp,
-                          ),
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                      )
-                    }
-                  }
-                },
-                description = { Text("Your year in sound & personal music recap") },
-                icon = painterResource(R.drawable.ic_velmora_wrapped),
+                title = { Text("Wrapped") },
+                description = { Text("Your listening, week by week and all time") },
+                icon = androidx.compose.ui.graphics.vector.rememberVectorPainter(androidx.compose.material.icons.Icons.Rounded.AutoAwesome),
                 onClick = {
                   onDismissRequest()
                   onNavigate("wrapped")
@@ -464,7 +444,9 @@ private fun DesktopReleaseBannerCard(
             ) {
               Text(
                 text = "NEW",
-                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                maxLines = 1,
+                softWrap = false,
                 style =
                   MaterialTheme.typography.labelSmall.copy(
                     fontWeight = FontWeight.Bold,

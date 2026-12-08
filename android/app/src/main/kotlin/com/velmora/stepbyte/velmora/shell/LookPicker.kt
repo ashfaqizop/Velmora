@@ -9,7 +9,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -33,6 +36,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.velmora.stepbyte.R
 import com.velmora.stepbyte.constants.GlassFrostKey
@@ -59,13 +63,16 @@ fun LookPicker() {
       color = MaterialTheme.colorScheme.primary,
       modifier = Modifier.padding(start = 12.dp, bottom = 8.dp),
     )
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(
+      modifier = Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 4.dp),
+      horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
       LookCard(
         title = "Material You",
         detail = if (blurSupported) "Your wallpaper's colours" else "Velmora's colours",
         selected = !glass,
         onClick = { setGlass(false) },
-        modifier = Modifier.weight(1f),
+        modifier = Modifier.width(150.dp),
       ) { MaterialPreview() }
       LookCard(
         title = "Liquid Glass",
@@ -75,7 +82,7 @@ fun LookPicker() {
           setFrost(false)
           setGlass(true)
         },
-        modifier = Modifier.weight(1f),
+        modifier = Modifier.width(150.dp),
       ) { GlassPreview() }
       LookCard(
         title = "Frosted Glass",
@@ -85,7 +92,7 @@ fun LookPicker() {
           setFrost(true)
           setGlass(true)
         },
-        modifier = Modifier.weight(1f),
+        modifier = Modifier.width(150.dp),
       ) { FrostPreview() }
     }
   }
@@ -122,11 +129,21 @@ private fun LookCard(
         Modifier.fillMaxWidth().height(110.dp).clip(RoundedCornerShape(16.dp)),
       ) {
         preview()
+      }
+      Spacer(Modifier.height(10.dp))
+      Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+          title,
+          style = MaterialTheme.typography.titleSmall,
+          fontWeight = FontWeight.Bold,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
+          modifier = Modifier.weight(1f),
+        )
         if (selected) {
           Box(
-            Modifier.align(Alignment.TopEnd)
-              .padding(6.dp)
-              .size(24.dp)
+            Modifier.padding(start = 6.dp)
+              .size(20.dp)
               .clip(CircleShape)
               .background(MaterialTheme.colorScheme.primary),
             contentAlignment = Alignment.Center,
@@ -135,14 +152,19 @@ private fun LookCard(
               painterResource(R.drawable.check),
               contentDescription = null,
               tint = MaterialTheme.colorScheme.onPrimary,
-              modifier = Modifier.size(16.dp),
+              modifier = Modifier.size(14.dp),
             )
           }
         }
       }
-      Spacer(Modifier.height(10.dp))
-      Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-      Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+      Text(
+        detail,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        minLines = 2,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+      )
     }
   }
 }

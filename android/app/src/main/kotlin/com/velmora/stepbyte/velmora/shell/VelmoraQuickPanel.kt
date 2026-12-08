@@ -119,7 +119,7 @@ fun VelmoraQuickPanel(
               Material3SettingsItem(
                 title = { Text("Wrapped") },
                 description = { Text("Your That's a Wrap: what you watched, week by week") },
-                icon = painterResource(R.drawable.ic_velmora_wrapped),
+                icon = androidx.compose.ui.graphics.vector.rememberVectorPainter(androidx.compose.material.icons.Icons.Rounded.AutoAwesome),
                 onClick = {
                   onDismissRequest()
                   onNavigate("velmora/wrapped/watch")

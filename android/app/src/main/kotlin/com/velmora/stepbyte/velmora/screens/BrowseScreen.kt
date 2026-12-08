@@ -449,7 +449,7 @@ fun BrowseScreen(navController: NavController) {
   Column(Modifier.fillMaxSize().padding(top = top)) {
     PrimaryScrollableTabRow(
       selectedTabIndex = pager.currentPage,
-      edgePadding = 12.dp,
+      edgePadding = 8.dp,
       divider = {},
       containerColor = Color.Transparent,
       modifier = if (glassOn()) Modifier.padding(horizontal = 12.dp, vertical = 4.dp).glassIf(RoundedCornerShape(24.dp)) else Modifier,
@@ -459,7 +459,7 @@ fun BrowseScreen(navController: NavController) {
           selected = pager.currentPage == i,
           onClick = { scope.launch { pager.animateScrollToPage(i) } },
           unselectedContentColor = glassInk(LocalContentColor.current),
-          text = { Text(tab.label, fontWeight = if (pager.currentPage == i) FontWeight.Bold else FontWeight.Medium) },
+          text = { Text(tab.label, maxLines = 1, softWrap = false, fontWeight = if (pager.currentPage == i) FontWeight.Bold else FontWeight.Medium) },
           icon = { Icon(tab.icon, contentDescription = null, modifier = Modifier.size(20.dp)) },
         )
       }
