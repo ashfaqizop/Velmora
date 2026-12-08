@@ -41,7 +41,6 @@ export const RELEASES: ReleaseNote[] = [
     version: "0.8.0",
     date: "2026-12-08",
     name: "Liquid Glass, and Wrapped on Android",
-    soon: true,
     summary:
       "Velmora for Android catches up with desktop and gets a new look. Wrapped and That's a Wrap come to your phone and count everything you play on any device. Liquid Glass is rebuilt, clearer and lit at the edges, Frosted Glass joins as a third look, and glass now reaches every screen. Downloads show their posters and a title page that works offline. Desktop takes the version number.",
     color: "#7aa7ff",
