@@ -80,7 +80,7 @@ fun GlassEffectSettings(
   val (lensAmount, onLensAmountChange) =
     rememberPreference(LiquidGlassLensAmountKey, defaultValue = 0.5f)
   val (chromaticAberration, onChromaticAberrationChange) =
-    rememberPreference(LiquidGlassChromaticAberrationKey, defaultValue = false)
+    rememberPreference(LiquidGlassChromaticAberrationKey, defaultValue = true)
   val (depthEffect, onDepthEffectChange) =
     rememberPreference(LiquidGlassDepthEffectKey, defaultValue = true)
   // 0 marks the theme-adaptive default tint (see MainActivity); the picker then

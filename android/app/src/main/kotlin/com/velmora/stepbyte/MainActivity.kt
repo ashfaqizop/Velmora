@@ -1309,7 +1309,7 @@ class MainActivity : ComponentActivity() {
         val (liquidGlassLensAmount) =
           rememberPreference(LiquidGlassLensAmountKey, defaultValue = 0.5f)
         val (liquidGlassChromaticAberration) =
-          rememberPreference(LiquidGlassChromaticAberrationKey, defaultValue = false)
+          rememberPreference(LiquidGlassChromaticAberrationKey, defaultValue = true)
         val (liquidGlassDepthEffect) =
           rememberPreference(LiquidGlassDepthEffectKey, defaultValue = true)
         val (liquidGlassSurfaceTintColorInt) =

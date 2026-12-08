@@ -130,6 +130,7 @@ import com.velmora.stepbyte.ui.component.Icon as MIcon
 import com.velmora.stepbyte.ui.component.LocalGlassEffectConfig
 import com.velmora.stepbyte.ui.component.isGlassSupported
 import com.velmora.stepbyte.ui.component.liquidGlass
+import com.velmora.stepbyte.ui.component.glassGlow
 import com.velmora.stepbyte.ui.component.motion.glassTouch
 import com.velmora.stepbyte.ui.screens.settings.DarkMode
 import com.velmora.stepbyte.ui.theme.PlayerColorExtractor
@@ -251,7 +252,7 @@ fun MiniPlayer(
     val morphT by rememberMiniMorph(sheetProgress, useGlass)
     val tabBarContentModifier =
       if (useGlass) {
-        Modifier.liquidGlass(
+        Modifier.glassGlow().liquidGlass(
           config = glassConfig,
           shape = miniMorphShape(morphT, MiniPlayerHeight - 16.dp),
         )

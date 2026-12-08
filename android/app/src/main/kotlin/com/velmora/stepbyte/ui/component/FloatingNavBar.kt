@@ -81,7 +81,7 @@ fun AppFloatingNavBar(
 
   val tabBarContentModifier =
     if (useGlass) {
-      Modifier.liquidGlass(
+      Modifier.glassGlow().liquidGlass(
         config = glassConfig,
         shape = RoundedCornerShape(percent = 50),
       )

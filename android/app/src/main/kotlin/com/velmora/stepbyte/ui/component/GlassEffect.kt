@@ -14,6 +14,7 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
@@ -63,7 +64,7 @@ data class GlassEffectConfig(
   val lensHeight: Float = 0.5f,
   /** 0..1, mapped to 0..[LENS_MAX_DP] dp of lens refraction amount. 0.5 = Apple's 24dp. */
   val lensAmount: Float = 0.5f,
-  val chromaticAberration: Boolean = false,
+  val chromaticAberration: Boolean = true,
   val depthEffect: Boolean = true,
   /** [Color.Unspecified] means adaptive: tinted by what's on screen ([LocalGlassAmbient]). */
   val surfaceTintColor: Color = Color.Unspecified,
@@ -98,11 +99,12 @@ enum class GlassComponent {
 /** Defaults for people who never touched the sliders (the 2026-12 re-tone). */
 const val DEFAULT_VIBRANCY = 0.4f
 const val DEFAULT_BLUR_DP = 16f
-const val DEFAULT_SURFACE_OPACITY = 0.32f
+/** Liquid Glass is nearly clear: the colour comes from what's behind it, not from a tint. */
+const val DEFAULT_SURFACE_OPACITY = 0.12f
 
 /** Frost ignores the clear-glass sliders: it's always this blurred and at least this opaque. */
 internal const val FROST_BLUR_DP = 28f
-internal const val FROST_MIN_OPACITY = 0.42f
+internal const val FROST_MIN_OPACITY = 0.55f
 
 /** How far the glass leans toward the colour of what's on screen. */
 internal const val LIQUID_AMBIENT_MIX = 0.28f
@@ -306,13 +308,20 @@ fun Modifier.liquidGlass(
   return glass
 }
 
-/** The bright rim: crisper and brighter on dark glass, softer on light glass and on frost. */
+/**
+ * The rim. Liquid: a specular edge, brightest at the top left and fading toward the bottom right,
+ * the way light catches a curved piece of glass (the shader takes the angle). Frost: a soft, even
+ * edge, since milky glass doesn't throw a sharp highlight.
+ */
 private fun rimFor(light: Boolean, frost: Boolean): Highlight =
-  when {
-    // Dark glass needs an even, brighter rim or its edge disappears into the page.
-    !light -> Highlight(width = 1.dp, alpha = if (frost) 0.55f else 0.65f, style = HighlightStyle.Plain)
-    frost -> Highlight(width = 1.dp, alpha = 0.5f)
-    else -> Highlight(width = 1.dp, alpha = 0.75f)
+  if (frost) {
+    Highlight(width = 1.dp, alpha = if (light) 0.45f else 0.4f, style = HighlightStyle.Plain)
+  } else {
+    Highlight(
+      width = 1.2.dp,
+      alpha = 1f,
+      style = HighlightStyle.Default(color = Color.White.copy(alpha = if (light) 0.7f else 0.6f), angle = 45f, falloff = 1f),
+    )
   }
 
 /** A soft drop shadow; darker on dark themes, where a faint one disappears. */
@@ -456,17 +465,47 @@ fun glassSheetContainer(normal: Color): Color {
 fun glassScrim(normal: Color): Color =
   if (LocalGlassEffectConfig.current.globalEnabled) Color.Black.copy(alpha = 0.45f) else normal
 
-/** The fill of a selected chip, segment or tab on glass: the accent, not a lighter grey. */
+/**
+ * The fill of a selected chip, segment or tab on glass: a neutral glass capsule, darker on light
+ * glass and lighter on dark, as iOS does it. The accent goes on the label ([glassOnSelected]);
+ * solid accent fills are for primary actions only ([glassPrimaryFill]).
+ */
 @Composable
-fun glassSelectedFill(): Color = MaterialTheme.colorScheme.primary.copy(alpha = 0.9f)
-
-/** Text and icons on [glassSelectedFill]. */
-@Composable
-fun glassOnSelected(): Color = MaterialTheme.colorScheme.onPrimary
-
-/** The sliding capsule behind the selected tab: a wash of the accent, clear enough to stay glass. */
-@Composable
-fun glassTabCapsule(): Color {
+fun glassSelectedFill(): Color {
   val light = MaterialTheme.colorScheme.surface.luminance() > 0.5f
-  return MaterialTheme.colorScheme.primary.copy(alpha = if (light) 0.16f else 0.28f)
+  return if (light) Color.Black.copy(alpha = 0.08f) else Color.White.copy(alpha = 0.16f)
+}
+
+/** Text and icons of the selected item: the accent. */
+@Composable
+fun glassOnSelected(): Color = MaterialTheme.colorScheme.primary
+
+/** The capsule behind the selected tab: the same neutral glass as a selected chip. */
+@Composable
+fun glassTabCapsule(): Color = glassSelectedFill()
+
+/** Primary actions on glass (Done, Play, Continue): a solid accent pill. */
+@Composable
+fun glassPrimaryFill(): Color = MaterialTheme.colorScheme.primary
+
+/**
+ * A soft glow of the accent (or the playing song's colour) behind floating glass, so dark glass
+ * has light to catch, like a bar lit from below. Draws outside the element's bounds; no-op on
+ * light themes and with glass off.
+ */
+@Composable
+fun Modifier.glassGlow(): Modifier {
+  val config = LocalGlassEffectConfig.current
+  if (!config.globalEnabled) return this
+  if (MaterialTheme.colorScheme.surface.luminance() > 0.5f) return this
+  val ambient = LocalGlassAmbient.current
+  val c = (if (ambient.isSpecified) ambient else MaterialTheme.colorScheme.primary).copy(alpha = 0.32f)
+  return drawBehind {
+    val r = size.width * 0.55f
+    drawCircle(
+      Brush.radialGradient(listOf(c, Color.Transparent), center = androidx.compose.ui.geometry.Offset(size.width / 2f, size.height * 0.9f), radius = r),
+      radius = r,
+      center = androidx.compose.ui.geometry.Offset(size.width / 2f, size.height * 0.9f),
+    )
+  }
 }
