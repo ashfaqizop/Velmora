@@ -130,6 +130,7 @@ import com.velmora.stepbyte.ui.component.Icon as MIcon
 import com.velmora.stepbyte.ui.component.LocalGlassEffectConfig
 import com.velmora.stepbyte.ui.component.isGlassSupported
 import com.velmora.stepbyte.ui.component.liquidGlass
+import com.velmora.stepbyte.ui.component.glassContentColor
 import com.velmora.stepbyte.ui.component.glassGlow
 import com.velmora.stepbyte.ui.component.motion.glassTouch
 import com.velmora.stepbyte.ui.screens.settings.DarkMode
@@ -271,8 +272,7 @@ fun MiniPlayer(
       FloatingMiniPlayer(
         isInline = false,
         contentColor =
-          if (useGlass && glassConfig.textColor != androidx.compose.ui.graphics.Color.Unspecified)
-            glassConfig.textColor
+          if (useGlass) glassContentColor(glassConfig)
           else if (pureBlack) androidx.compose.ui.graphics.Color.White
           else androidx.compose.material3.MaterialTheme.colorScheme.onSurface,
         onClick = onClick,
@@ -410,6 +410,7 @@ private fun NewMiniPlayer(
     onGradientColorsChange = onGradientColorsChange,
   )
 
+  val glassInk = glassContentColor(glassConfig)
   val isDynamicBackground = miniPlayerBackground != PlayerBackgroundStyle.DEFAULT
   val backgroundColor =
     if (useGlass) {
@@ -421,24 +422,24 @@ private fun NewMiniPlayer(
     }
 
   val primaryColor =
-    if (useGlass && glassConfig.textColor != androidx.compose.ui.graphics.Color.Unspecified)
-      glassConfig.textColor
+    if (useGlass)
+      glassInk
     else if (isDynamicBackground && !useGlass) androidx.compose.ui.graphics.Color.White
     else androidx.compose.material3.MaterialTheme.colorScheme.onSurface
   val onPrimaryColor =
-    if (useGlass && glassConfig.textColor != androidx.compose.ui.graphics.Color.Unspecified)
-      glassConfig.textColor
+    if (useGlass)
+      glassInk
     else if (isDynamicBackground && !useGlass) androidx.compose.ui.graphics.Color.Black
     else androidx.compose.material3.MaterialTheme.colorScheme.surface
   val outlineColor =
-    if (useGlass && glassConfig.textColor != androidx.compose.ui.graphics.Color.Unspecified)
-      glassConfig.textColor.copy(alpha = 0.5f)
+    if (useGlass)
+      glassInk.copy(alpha = 0.5f)
     else if (isDynamicBackground && !useGlass)
       androidx.compose.ui.graphics.Color.White.copy(alpha = 0.5f)
     else androidx.compose.material3.MaterialTheme.colorScheme.outline
   val onSurfaceColor =
-    if (useGlass && glassConfig.textColor != androidx.compose.ui.graphics.Color.Unspecified)
-      glassConfig.textColor
+    if (useGlass)
+      glassInk
     else if (isDynamicBackground && !useGlass) androidx.compose.ui.graphics.Color.White
     else androidx.compose.material3.MaterialTheme.colorScheme.onSurface
   val errorColor = MaterialTheme.colorScheme.error
@@ -1427,18 +1428,20 @@ private fun MiniPlayerControls(
           }
         },
     ) {
-      Box(
-        modifier =
-          Modifier.matchParentSize()
-            .graphicsLayer {
-              rotationZ = rotation
-              clip = true
-              shape =
-                if (wavyPlayPause) PolygonCookieShape(sides = 9, indent = cookieIndent)
-                else androidx.compose.foundation.shape.CircleShape
-            }
-            .background(primaryColor),
-      )
+      if (!glassMotion) {
+        Box(
+          modifier =
+            Modifier.matchParentSize()
+              .graphicsLayer {
+                rotationZ = rotation
+                clip = true
+                shape =
+                  if (wavyPlayPause) PolygonCookieShape(sides = 9, indent = cookieIndent)
+                  else androidx.compose.foundation.shape.CircleShape
+              }
+              .background(primaryColor),
+        )
+      }
 
       Icon(
         painter =
@@ -1451,8 +1454,8 @@ private fun MiniPlayerControls(
             },
           ),
         contentDescription = null,
-        tint = onPrimaryColor,
-        modifier = Modifier.size(24.dp),
+        tint = if (glassMotion) onSurfaceColor else onPrimaryColor,
+        modifier = Modifier.size(if (glassMotion) 30.dp else 24.dp),
       )
     }
 

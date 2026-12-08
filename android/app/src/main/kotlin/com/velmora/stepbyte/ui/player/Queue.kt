@@ -132,7 +132,9 @@ import com.velmora.stepbyte.ui.component.ActionPromptDialog
 import com.velmora.stepbyte.ui.component.BottomSheet
 import com.velmora.stepbyte.ui.component.BottomSheetState
 import com.velmora.stepbyte.ui.component.DefaultDialog
+import com.velmora.stepbyte.ui.component.GlassComponent
 import com.velmora.stepbyte.ui.component.LocalBottomSheetPageState
+import com.velmora.stepbyte.ui.component.LocalGlassEffectConfig
 import com.velmora.stepbyte.ui.component.LocalMenuState
 import com.velmora.stepbyte.ui.component.MediaMetadataListItem
 import com.velmora.stepbyte.ui.menu.PlayerMenu
@@ -338,6 +340,8 @@ fun Queue(
               ),
         ) {
           val buttonSize = 42.dp
+          val glassBar = LocalGlassEffectConfig.current.isEnabledFor(GlassComponent.PLAYER)
+          val glassBarInk = playerGlassInk()
           val iconSize = 24.dp
           val queueShape =
             RoundedCornerShape(
@@ -457,7 +461,11 @@ fun Queue(
 
           Box(
             modifier =
-              Modifier.size(buttonSize).clip(CircleShape).background(textButtonColor).clickable {
+              Modifier.size(buttonSize)
+                .clip(CircleShape)
+                .background(if (glassBar) glassBarInk.copy(alpha = 0.16f) else textButtonColor)
+                .playerGlassRim(glassBar)
+                .clickable {
                 menuState.show {
                   PlayerMenu(
                     mediaMetadata = mediaMetadata,
@@ -479,7 +487,7 @@ fun Queue(
               painter = painterResource(id = R.drawable.more_vert),
               contentDescription = null,
               modifier = Modifier.size(iconSize),
-              tint = iconButtonColor,
+              tint = if (glassBar) glassBarInk else iconButtonColor,
             )
           }
         }
@@ -1448,8 +1456,20 @@ private fun PlayerQueueButton(
 
   val alphaFactor = if (enabled) 1f else 0.35f
 
+  val glass = LocalGlassEffectConfig.current.isEnabledFor(GlassComponent.PLAYER)
+  val ink = playerGlassInk()
+
   val appliedModifier =
-    if (isActive) {
+    if (glass) {
+      modifier
+        .then(
+          Modifier.clip(CircleShape)
+            .background(ink.copy(alpha = if (isActive) 0.32f else 0.16f))
+            .playerGlassRim(true)
+            .clickable(enabled = enabled, onClick = onClick),
+        )
+        .alpha(alphaFactor)
+    } else if (isActive) {
       modifier.then(buttonModifier.background(textButtonColor)).alpha(alphaFactor)
     } else {
       modifier
@@ -1467,7 +1487,7 @@ private fun PlayerQueueButton(
     if (text != null) {
       Text(
         text = text,
-        color = iconButtonColor.copy(alpha = if (enabled) 1f else 0.6f),
+        color = (if (glass) ink else iconButtonColor).copy(alpha = if (enabled) 1f else 0.6f),
         fontSize = 10.sp,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
@@ -1476,7 +1496,9 @@ private fun PlayerQueueButton(
       )
     } else {
       val baseTint =
-        if (isActive) {
+        if (glass) {
+          ink
+        } else if (isActive) {
           iconButtonColor
         } else {
           when (playerBackground) {

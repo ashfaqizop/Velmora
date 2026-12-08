@@ -89,6 +89,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -224,6 +225,8 @@ import com.velmora.stepbyte.ui.component.BottomSheetState
 import com.velmora.stepbyte.ui.component.HeartBurstIcon
 import com.velmora.stepbyte.ui.component.Icon as MIcon
 import com.velmora.stepbyte.ui.component.LocalBottomSheetPageState
+import com.velmora.stepbyte.ui.component.GlassComponent
+import com.velmora.stepbyte.ui.component.LocalGlassAmbient
 import com.velmora.stepbyte.ui.component.LocalGlassEffectConfig
 import com.velmora.stepbyte.ui.component.LocalMenuState
 import com.velmora.stepbyte.ui.component.motion.glassPress
@@ -350,7 +353,12 @@ fun BottomSheetPlayer(
       key = PlayerBackgroundStyleKey,
       defaultValue = PlayerBackgroundStyle.GRADIENT,
     )
-  val playerBackground = playerBackgroundPref
+  // With a glass look on, the player is the cover art heavily blurred, whatever background the
+  // user picked for the plain look.
+  val glassPlayer = LocalGlassEffectConfig.current.isEnabledFor(GlassComponent.PLAYER)
+  val glassInk = playerGlassInk()
+  val playerBackground =
+    if (glassPlayer) PlayerBackgroundStyle.LIQUID_GLASS else playerBackgroundPref
   val playerButtonsStyle by
     rememberEnumPreference(key = PlayerButtonsStyleKey, defaultValue = PlayerButtonsStyle.DEFAULT)
 
@@ -726,9 +734,10 @@ fun BottomSheetPlayer(
     listOf(MaterialTheme.colorScheme.surface, MaterialTheme.colorScheme.surfaceVariant)
   val fallbackColor = MaterialTheme.colorScheme.surface.toArgb()
 
-  LaunchedEffect(mediaMetadata?.id, playerBackground) {
+  LaunchedEffect(mediaMetadata?.id, playerBackground, glassPlayer) {
     if (
-      playerBackground == PlayerBackgroundStyle.GRADIENT ||
+      glassPlayer ||
+        playerBackground == PlayerBackgroundStyle.GRADIENT ||
         playerBackground == PlayerBackgroundStyle.GLOW_ANIMATED
     ) {
       val currentMetadata = mediaMetadata
@@ -1204,6 +1213,11 @@ fun BottomSheetPlayer(
   val backgroundAlphaProvider = remember(state) { { state.progress.coerceIn(0f, 1f) } }
   val showCanvas by remember(state) { derivedStateOf { backgroundAlphaProvider() > 0.01f } }
 
+  CompositionLocalProvider(
+    LocalGlassAmbient provides
+      (if (glassPlayer) (gradientColors.firstOrNull() ?: Color.Unspecified)
+      else LocalGlassAmbient.current),
+  ) {
   BottomSheet(
     state = state,
     modifier = modifier,
@@ -1982,6 +1996,8 @@ fun BottomSheetPlayer(
             )
 
           val middleShape = RoundedCornerShape(3.dp)
+          val secContainer = if (glassPlayer) glassInk.copy(alpha = 0.16f) else textButtonColor
+          val secContent = if (glassPlayer) glassInk else iconButtonColor
 
           Row(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -1992,13 +2008,13 @@ fun BottomSheetPlayer(
               if (showLyrics) {
                 FilledIconButton(
                   onClick = { isFullScreen = !isFullScreen },
-                  shape = shareShape,
+                  shape = if (glassPlayer) CircleShape else shareShape,
                   colors =
                     IconButtonDefaults.filledIconButtonColors(
-                      containerColor = textButtonColor,
-                      contentColor = iconButtonColor,
+                      containerColor = secContainer,
+                      contentColor = secContent,
                     ),
-                  modifier = Modifier.size(42.dp),
+                  modifier = Modifier.size(42.dp).playerGlassRim(glassPlayer),
                 ) {
                   Icon(
                     painter =
@@ -2044,13 +2060,13 @@ fun BottomSheetPlayer(
                       }
                     }
                   },
-                  shape = shareShape,
+                  shape = if (glassPlayer) CircleShape else shareShape,
                   colors =
                     IconButtonDefaults.filledIconButtonColors(
-                      containerColor = textButtonColor,
-                      contentColor = iconButtonColor,
+                      containerColor = secContainer,
+                      contentColor = secContent,
                     ),
-                  modifier = Modifier.size(42.dp),
+                  modifier = Modifier.size(42.dp).playerGlassRim(glassPlayer),
                 ) {
                   when (download?.state) {
                     Download.STATE_COMPLETED -> {
@@ -2095,13 +2111,13 @@ fun BottomSheetPlayer(
                       )
                     }
                   },
-                  shape = favShape,
+                  shape = if (glassPlayer) CircleShape else favShape,
                   colors =
                     IconButtonDefaults.filledIconButtonColors(
-                      containerColor = textButtonColor,
-                      contentColor = iconButtonColor,
+                      containerColor = secContainer,
+                      contentColor = secContent,
                     ),
-                  modifier = Modifier.size(42.dp),
+                  modifier = Modifier.size(42.dp).playerGlassRim(glassPlayer),
                 ) {
                   Icon(
                     painter = painterResource(R.drawable.more_horiz),
@@ -2116,17 +2132,17 @@ fun BottomSheetPlayer(
                 ) {
                   FilledIconButton(
                     onClick = onToggleDislike,
-                    shape = middleShape,
+                    shape = if (glassPlayer) CircleShape else middleShape,
                     colors =
                       IconButtonDefaults.filledIconButtonColors(
                         containerColor =
                           if (isDisliked)
                             MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.85f)
-                          else textButtonColor,
+                          else secContainer,
                         contentColor =
-                          if (isDisliked) MaterialTheme.colorScheme.error else iconButtonColor,
+                          if (isDisliked) MaterialTheme.colorScheme.error else secContent,
                       ),
-                    modifier = Modifier.size(42.dp),
+                    modifier = Modifier.size(42.dp).playerGlassRim(glassPlayer),
                   ) {
                     Icon(
                       painter =
@@ -2134,25 +2150,25 @@ fun BottomSheetPlayer(
                           if (isDisliked) R.drawable.thumb_down_filled else R.drawable.thumb_down,
                         ),
                       contentDescription = "Dislike",
-                      tint = if (isDisliked) MaterialTheme.colorScheme.error else iconButtonColor,
+                      tint = if (isDisliked) MaterialTheme.colorScheme.error else secContent,
                       modifier = Modifier.size(22.dp),
                     )
                   }
 
                   FilledIconButton(
                     onClick = playerConnection::toggleLike,
-                    shape = favShape,
+                    shape = if (glassPlayer) CircleShape else favShape,
                     colors =
                       IconButtonDefaults.filledIconButtonColors(
-                        containerColor = textButtonColor,
-                        contentColor = iconButtonColor,
+                        containerColor = secContainer,
+                        contentColor = secContent,
                       ),
-                    modifier = Modifier.size(42.dp),
+                    modifier = Modifier.size(42.dp).playerGlassRim(glassPlayer),
                   ) {
                     HeartBurstIcon(
                       isLiked = currentSong?.song?.liked == true,
                       iconSize = 24.dp,
-                      unlikedColor = iconButtonColor,
+                      unlikedColor = secContent,
                     )
                   }
                 }
@@ -2166,7 +2182,8 @@ fun BottomSheetPlayer(
                 modifier =
                   Modifier.size(40.dp)
                     .clip(RoundedCornerShape(24.dp))
-                    .background(textButtonColor.copy(alpha = 0.2f))
+                    .background(if (glassPlayer) glassInk.copy(alpha = 0.16f) else textButtonColor.copy(alpha = 0.2f))
+                    .playerGlassRim(glassPlayer)
                     .clickable { isFullScreen = !isFullScreen },
               ) {
                 Icon(
@@ -2178,7 +2195,7 @@ fun BottomSheetPlayer(
                     stringResource(
                       if (isFullScreen) R.string.exit_fullscreen else R.string.enter_fullscreen,
                     ),
-                  tint = textButtonColor,
+                  tint = if (glassPlayer) glassInk else textButtonColor,
                   modifier = Modifier.align(Alignment.Center).size(24.dp),
                 )
               }
@@ -2187,7 +2204,8 @@ fun BottomSheetPlayer(
                 modifier =
                   Modifier.size(40.dp)
                     .clip(RoundedCornerShape(24.dp))
-                    .background(textButtonColor.copy(alpha = 0.2f))
+                    .background(if (glassPlayer) glassInk.copy(alpha = 0.16f) else textButtonColor.copy(alpha = 0.2f))
+                    .playerGlassRim(glassPlayer)
                     .clickable {
                       menuState.show {
                         OldPlayerMenu(
@@ -2205,7 +2223,7 @@ fun BottomSheetPlayer(
                 Icon(
                   painter = painterResource(R.drawable.more_vert),
                   contentDescription = null,
-                  tint = textButtonColor,
+                  tint = if (glassPlayer) glassInk else textButtonColor,
                   modifier = Modifier.align(Alignment.Center).size(24.dp),
                 )
               }
@@ -2221,8 +2239,10 @@ fun BottomSheetPlayer(
                   .clip(RoundedCornerShape(24.dp))
                   .background(
                     if (isDisliked) MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.6f)
+                    else if (glassPlayer) glassInk.copy(alpha = 0.16f)
                     else textButtonColor.copy(alpha = 0.2f),
                   )
+                  .playerGlassRim(glassPlayer)
                   .clickable(onClick = onToggleDislike),
             ) {
               Icon(
@@ -2231,7 +2251,7 @@ fun BottomSheetPlayer(
                     if (isDisliked) R.drawable.thumb_down_filled else R.drawable.thumb_down,
                   ),
                 contentDescription = "Dislike",
-                tint = if (isDisliked) MaterialTheme.colorScheme.error else textButtonColor,
+                tint = if (isDisliked) MaterialTheme.colorScheme.error else if (glassPlayer) glassInk else textButtonColor,
                 modifier = Modifier.align(Alignment.Center).size(22.dp),
               )
             }
@@ -2246,7 +2266,8 @@ fun BottomSheetPlayer(
                 modifier =
                   Modifier.size(40.dp)
                     .clip(RoundedCornerShape(24.dp))
-                    .background(textButtonColor.copy(alpha = 0.2f))
+                    .background(if (glassPlayer) glassInk.copy(alpha = 0.16f) else textButtonColor.copy(alpha = 0.2f))
+                    .playerGlassRim(glassPlayer)
                     .clickable {
                       menuState.show {
                         com.velmora.stepbyte.ui.menu.LyricsMenu(
@@ -2266,7 +2287,7 @@ fun BottomSheetPlayer(
                 Icon(
                   painter = painterResource(R.drawable.more_horiz),
                   contentDescription = null,
-                  tint = textButtonColor,
+                  tint = if (glassPlayer) glassInk else textButtonColor,
                   modifier = Modifier.align(Alignment.Center).size(24.dp),
                 )
               }
@@ -2275,7 +2296,8 @@ fun BottomSheetPlayer(
                 modifier =
                   Modifier.size(40.dp)
                     .clip(RoundedCornerShape(24.dp))
-                    .background(textButtonColor.copy(alpha = 0.2f))
+                    .background(if (glassPlayer) glassInk.copy(alpha = 0.16f) else textButtonColor.copy(alpha = 0.2f))
+                    .playerGlassRim(glassPlayer)
                     .clickable(onClick = playerConnection::toggleLike),
               ) {
                 Icon(
@@ -2285,7 +2307,7 @@ fun BottomSheetPlayer(
                       else R.drawable.favorite_border,
                     ),
                   contentDescription = null,
-                  tint = textButtonColor,
+                  tint = if (glassPlayer) glassInk else textButtonColor,
                   modifier = Modifier.align(Alignment.Center).size(24.dp),
                 )
               }
@@ -2296,7 +2318,65 @@ fun BottomSheetPlayer(
 
       Spacer(Modifier.height(if (useNewPlayerDesign) 24.dp else 20.dp))
 
-      when (sliderStyle) {
+      if (glassPlayer) {
+        val glassSeekSource = remember { MutableInteractionSource() }
+        val glassSeekDragged by glassSeekSource.collectIsDraggedAsState()
+        val glassSeekPressed by glassSeekSource.collectIsPressedAsState()
+        val glassSeekActive = glassSeekDragged || glassSeekPressed
+        val glassThumbSize by
+          animateDpAsState(
+            targetValue = if (glassSeekActive) 20.dp else 9.dp,
+            animationSpec = spring(dampingRatio = 0.7f, stiffness = 600f),
+            label = "glassThumbSize",
+          )
+        val glassTrackHeight by
+          animateDpAsState(
+            targetValue = if (glassSeekActive) 8.dp else 5.dp,
+            animationSpec = spring(dampingRatio = 0.7f, stiffness = 600f),
+            label = "glassTrackHeight",
+          )
+        Slider(
+          value = (sliderPosition ?: effectivePosition).toFloat(),
+          valueRange = 0f..(if (duration == C.TIME_UNSET) 0f else duration.toFloat()),
+          onValueChange = {
+            if (!isListenTogetherGuest) {
+              sliderPosition = it.toLong()
+            }
+          },
+          onValueChangeFinished = {
+            if (!isListenTogetherGuest) {
+              sliderPosition?.let {
+                if (isCasting) {
+                  castHandler?.seekTo(it)
+                  lastManualSeekTime = System.currentTimeMillis()
+                } else if (isLanRemote) {
+                  lanSync.seekRemote(it)
+                  lastManualSeekTime = System.currentTimeMillis()
+                } else {
+                  playerConnection.player.seekTo(it)
+                }
+                position = it
+              }
+              sliderPosition = null
+            }
+          },
+          enabled = !isListenTogetherGuest,
+          interactionSource = glassSeekSource,
+          thumb = { Box(modifier = Modifier.size(glassThumbSize).background(glassInk, CircleShape)) },
+          track = { sliderState ->
+            PlayerSliderTrack(
+              sliderState = sliderState,
+              trackHeight = glassTrackHeight,
+              colors =
+                SliderDefaults.colors(
+                  activeTrackColor = glassInk,
+                  inactiveTrackColor = glassInk.copy(alpha = 0.25f),
+                ),
+            )
+          },
+          modifier = Modifier.padding(horizontal = PlayerHorizontalPadding),
+        )
+      } else when (sliderStyle) {
         SliderStyle.DEFAULT -> {
           Slider(
             value = (sliderPosition ?: effectivePosition).toFloat(),
@@ -2469,7 +2549,7 @@ fun BottomSheetPlayer(
         Text(
           text = makeTimeString(sliderPosition ?: effectivePosition),
           style = MaterialTheme.typography.labelMedium,
-          color = TextBackgroundColor,
+          color = if (glassPlayer) glassInk.copy(alpha = 0.7f) else TextBackgroundColor,
           maxLines = 1,
           overflow = TextOverflow.Ellipsis,
           modifier = Modifier.weight(1f),
@@ -2798,7 +2878,7 @@ fun BottomSheetPlayer(
         Text(
           text = if (duration != C.TIME_UNSET) makeTimeString(duration) else "",
           style = MaterialTheme.typography.labelMedium,
-          color = TextBackgroundColor,
+          color = if (glassPlayer) glassInk.copy(alpha = 0.7f) else TextBackgroundColor,
           maxLines = 1,
           overflow = TextOverflow.Ellipsis,
           textAlign = TextAlign.End,
@@ -2949,6 +3029,12 @@ fun BottomSheetPlayer(
             val mainButtonSize = if (showSeekButtons) 58.dp else 88.dp
             val mainButtonSquircle = RoundedCornerShape(if (showSeekButtons) 18.dp else 26.dp)
             val seekButtonSquircle = RoundedCornerShape(15.dp)
+            // Glass: bare ink icons straight on the glass, no button containers; play is bigger.
+            val transportContainer = if (glassPlayer) Color.Transparent else sideButtonContainerColor
+            val transportContent = if (glassPlayer) glassInk else sideButtonContentColor
+            val playContainer = if (glassPlayer) Color.Transparent else textButtonColor
+            val playContent = if (glassPlayer) glassInk else iconButtonColor
+            val playButtonSize = if (glassPlayer) mainButtonSize + 14.dp else mainButtonSize
 
             Row(
               horizontalArrangement =
@@ -2968,8 +3054,8 @@ fun BottomSheetPlayer(
                 interactionSource = backInteractionSource,
                 colors =
                   IconButtonDefaults.filledIconButtonColors(
-                    containerColor = sideButtonContainerColor,
-                    contentColor = sideButtonContentColor,
+                    containerColor = transportContainer,
+                    contentColor = transportContent,
                   ),
                 modifier =
                   Modifier.size(mainButtonSize).graphicsLayer {
@@ -2992,8 +3078,8 @@ fun BottomSheetPlayer(
                   interactionSource = seekBackInteractionSource,
                   colors =
                     IconButtonDefaults.filledIconButtonColors(
-                      containerColor = sideButtonContainerColor,
-                      contentColor = sideButtonContentColor,
+                      containerColor = transportContainer,
+                      contentColor = transportContent,
                     ),
                   modifier =
                     Modifier.size(48.dp).graphicsLayer {
@@ -3056,11 +3142,11 @@ fun BottomSheetPlayer(
                 interactionSource = playPauseInteractionSource,
                 colors =
                   IconButtonDefaults.filledIconButtonColors(
-                    containerColor = textButtonColor,
-                    contentColor = iconButtonColor,
+                    containerColor = playContainer,
+                    contentColor = playContent,
                   ),
                 modifier =
-                  Modifier.size(mainButtonSize).graphicsLayer {
+                  Modifier.size(playButtonSize).graphicsLayer {
                     scaleX = playPauseScale
                     scaleY = playPauseScale
                   }.glassPress(playPauseInteractionSource, shape = mainButtonSquircle),
@@ -3086,7 +3172,11 @@ fun BottomSheetPlayer(
                         if (effectiveIsPlaying) stringResource(R.string.pause)
                         else stringResource(R.string.play)
                       },
-                    modifier = Modifier.size(if (showSeekButtons) 30.dp else 38.dp),
+                    modifier =
+                      Modifier.size(
+                        if (glassPlayer) (if (showSeekButtons) 44.dp else 52.dp)
+                        else (if (showSeekButtons) 30.dp else 38.dp),
+                      ),
                   )
                 }
               }
@@ -3099,8 +3189,8 @@ fun BottomSheetPlayer(
                   interactionSource = seekForwardInteractionSource,
                   colors =
                     IconButtonDefaults.filledIconButtonColors(
-                      containerColor = sideButtonContainerColor,
-                      contentColor = sideButtonContentColor,
+                      containerColor = transportContainer,
+                      contentColor = transportContent,
                     ),
                   modifier =
                     Modifier.size(48.dp).graphicsLayer {
@@ -3125,8 +3215,8 @@ fun BottomSheetPlayer(
                 interactionSource = nextInteractionSource,
                 colors =
                   IconButtonDefaults.filledIconButtonColors(
-                    containerColor = sideButtonContainerColor,
-                    contentColor = sideButtonContentColor,
+                    containerColor = transportContainer,
+                    contentColor = transportContent,
                   ),
                 modifier =
                   Modifier.size(mainButtonSize).graphicsLayer {
@@ -3639,6 +3729,7 @@ fun BottomSheetPlayer(
       )
     }
   }
+  }
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -3732,10 +3823,14 @@ fun MoreActionsButton(
 ) {
   val menuState = LocalMenuState.current
   val bottomSheetPageState = LocalBottomSheetPageState.current
+  val glass = LocalGlassEffectConfig.current.isEnabledFor(GlassComponent.PLAYER)
+  val ink = playerGlassInk()
 
   Box(
     modifier =
-      Modifier.size(40.dp).clip(RoundedCornerShape(24.dp)).background(textButtonColor).clickable {
+      Modifier.size(40.dp).clip(RoundedCornerShape(24.dp)).background(if (glass) ink.copy(alpha = 0.16f) else textButtonColor)
+        .playerGlassRim(glass)
+        .clickable {
         menuState.show {
           PlayerMenu(
             mediaMetadata = mediaMetadata,
@@ -3752,7 +3847,7 @@ fun MoreActionsButton(
     Image(
       painter = painterResource(R.drawable.more_vert),
       contentDescription = null,
-      colorFilter = ColorFilter.tint(iconButtonColor),
+      colorFilter = ColorFilter.tint(if (glass) ink else iconButtonColor),
     )
   }
 }
@@ -3767,11 +3862,15 @@ private fun PlayerMoreMenuButton(
 ) {
   val menuState = LocalMenuState.current
   val bottomSheetPageState = LocalBottomSheetPageState.current
+  val glass = LocalGlassEffectConfig.current.isEnabledFor(GlassComponent.PLAYER)
+  val ink = playerGlassInk()
 
   Box(
     contentAlignment = Alignment.Center,
     modifier =
-      Modifier.size(40.dp).clip(RoundedCornerShape(24.dp)).background(textButtonColor).clickable {
+      Modifier.size(40.dp).clip(RoundedCornerShape(24.dp)).background(if (glass) ink.copy(alpha = 0.16f) else textButtonColor)
+        .playerGlassRim(glass)
+        .clickable {
         menuState.show {
           PlayerMenu(
             mediaMetadata = mediaMetadata,
@@ -3788,7 +3887,7 @@ private fun PlayerMoreMenuButton(
     Image(
       painter = painterResource(R.drawable.more_horiz),
       contentDescription = null,
-      colorFilter = ColorFilter.tint(iconButtonColor),
+      colorFilter = ColorFilter.tint(if (glass) ink else iconButtonColor),
     )
   }
 }
@@ -4013,3 +4112,27 @@ private fun PillTabItem(
 
 /** How long an empty queue waits for a page that just started before an automix pick fills in. */
 private const val AUTOMIX_APPEND_GRACE_MS = 3_000L
+
+/** Ink on the glass player: the user's pick, else white (the glass player is always a dark cover blur). */
+@Composable
+internal fun playerGlassInk(): Color {
+  val config = LocalGlassEffectConfig.current
+  return if (config.textColor != Color.Unspecified) config.textColor else Color.White
+}
+
+/** The thin bright rim of a small glass disc on the glass player. No-op when [enabled] is false. */
+internal fun Modifier.playerGlassRim(enabled: Boolean, shape: Shape = CircleShape): Modifier =
+  if (!enabled) this
+  else
+    this.border(
+      width = 0.8.dp,
+      brush =
+        Brush.linearGradient(
+          listOf(
+            Color.White.copy(alpha = 0.55f),
+            Color.White.copy(alpha = 0.08f),
+            Color.White.copy(alpha = 0.30f),
+          ),
+        ),
+      shape = shape,
+    )
