@@ -25,6 +25,7 @@ export const STEPS = [
 
 export const ROADMAP = [
   { icon: "celebration", when: "0.8.0", title: "Wrapped and That's a Wrap", text: "Your weekly, monthly, yearly and all-time recap of what you heard and watched, counted across your phone and PC, with the same nine designs as desktop and cards to share." },
+  { icon: "blur_on", when: "0.8.0", title: "Three looks", text: "Material You, a re-toned Liquid Glass and a new Frosted Glass, now on every screen, with glass sheets, controls and a glass music player." },
   { icon: "download_done", when: "0.8.0", title: "Downloads with their pages", text: "Downloads show their posters and open a title page that works offline." },
   { icon: "palette", when: "Update 1", title: "Look and layout", text: "One design language across every screen, colors taken from each poster, and tablet layouts made on purpose." },
   { icon: "animation", when: "Update 2", title: "Transitions and motion", text: "Posters that grow into title pages, a mini player that opens into the full one, springs everywhere. Nothing jumps." },

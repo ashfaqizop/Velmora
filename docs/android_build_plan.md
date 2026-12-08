@@ -385,17 +385,17 @@ Android shipped in 0.6.7. Desktop then got Reimagined, MovieLinkBD and Phase 4
 | Part | What | State |
 |---|---|---|
 | A1 | MovieLinkBD and any other new providers join saved preferences | done |
-| A2 | The Wrapped log: song plays and watch sittings into `wrapped.db`, synced with the account through `wrapped_push`, Echo's play history imported once | in progress |
-| A3 | Stats, the story and the 9 designs in Kotlin, with unit tests in CI | in progress |
-| A4 | Heatwave, Gradient ASCII and Silk on OpenGL ES 3.0 (Android 8 and up) | in progress |
-| A5 | The Wrapped screen, the tap-through story (tap, auto-advance, hold to pause), PNG export in three sizes to Pictures or the share sheet, "ready" notifications, opened from the avatar panel and a Home card | next |
-| A6 | Downloads with their title pages: poster grid, a hero, an offline title page, older downloads matched on Wi-Fi | in progress |
+| A2 | The Wrapped log: song plays and watch sittings into `wrapped.db`, synced with the account through `wrapped_push`, Echo's play history imported once | done |
+| A3 | Stats, the story and the 9 designs in Kotlin, with unit tests in CI | done |
+| A4 | Heatwave, Gradient ASCII and Silk on OpenGL ES 3.0 (Android 8 and up) | done |
+| A5 | The Wrapped screen, the tap-through story (tap, auto-advance, hold to pause), PNG export in three sizes to Pictures or the share sheet, "ready" notifications, opened from the avatar panel and a Home card | done |
+| A6 | Downloads with their title pages: poster grid, a hero, an offline title page, older downloads matched on Wi-Fi | done |
 
 The shared shapes live in `velmora/wrapped/WrappedModel.kt`, mirroring
 desktop's `wrapped.rs`, `watchlog.ts` and `story.ts`, so a phone and a PC tell
 the same story from the same account.
 
-## Next update after 0.8.0: the glass update
+## The glass update (shipped in 0.8.0)
 
 Decided 2026-12-07. Android gets three looks:
 
@@ -431,3 +431,13 @@ map sheet). Targets for the next tuning pass:
 | Text on glass | theme ink | pure white or near-black, medium weight, no shadow |
 | Chromatic aberration | off | only at curved edges of lens parts (tab capsule, round buttons), subtle |
 | Frosted | | stays the thick 80 to 85% white or smoke version |
+
+### Released in 0.8.0 (2026-12-08)
+
+0.8.0 shipped both the desktop Phase 4 port (A1 to A6) and the glass update:
+the re-toned Liquid Glass, Frosted Glass as a third look, glass on every
+screen, frosted sheets and popovers, glass controls, the glass music player,
+liquid motion, and the 36 fixes from the first emulator test. Next version:
+the music player rebuilt after Apple Music's now-playing screen (vibrant moving
+gradient, big bare controls, volume slider), and the rest of the iOS tuning
+notes above.

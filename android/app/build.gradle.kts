@@ -27,8 +27,8 @@ android {
     minSdk = 26
     targetSdk = 36
     // Same numbers as the desktop app. Code = major * 1,000,000 + minor * 1,000 + patch.
-    versionCode = 7000
-    versionName = "0.7.0"
+    versionCode = 8000
+    versionName = "0.8.0"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     vectorDrawables.useSupportLibrary = true
