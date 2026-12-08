@@ -95,12 +95,13 @@ fun AnimatedBottomSheet(
 
   val glass = glassOn()
   val glassInk = glassContentColor()
+  val look = rememberGlassSheetLook(sheetState, shape, modifier)
   ModalBottomSheet(
     onDismissRequest = onDismissRequest,
-    modifier = modifier,
+    modifier = look.modifier,
     sheetState = sheetState,
     sheetMaxWidth = sheetMaxWidth,
-    shape = shape,
+    shape = look.shape,
     containerColor = if (glass) com.velmora.stepbyte.ui.component.glassSheetContainer(containerColor) else containerColor,
     contentColor = if (glass) glassInk else contentColor,
     tonalElevation = tonalElevation,

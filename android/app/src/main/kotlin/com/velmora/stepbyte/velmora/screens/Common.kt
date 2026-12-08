@@ -59,6 +59,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
@@ -193,15 +194,26 @@ fun VelmoraSheet(
   content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit,
 ) {
   val glass = glassOn()
+  val look = com.velmora.stepbyte.ui.component.rememberGlassSheetLook(sheetState)
+  val closeScope = androidx.compose.runtime.rememberCoroutineScope()
   androidx.compose.material3.ModalBottomSheet(
     scrimColor = com.velmora.stepbyte.ui.component.glassScrim(androidx.compose.material3.BottomSheetDefaults.ScrimColor),
     onDismissRequest = onDismissRequest,
     sheetState = sheetState,
+    modifier = look.modifier,
+    shape = look.shape,
+    dragHandle = if (glass) ({ com.velmora.stepbyte.ui.component.GlassSheetHandle() }) else ({ androidx.compose.material3.BottomSheetDefaults.DragHandle() }),
     containerColor = com.velmora.stepbyte.ui.component.glassSheetContainer(androidx.compose.material3.BottomSheetDefaults.ContainerColor),
     contentColor = glassInk(MaterialTheme.colorScheme.onSurface),
   ) {
     if (glass) {
-      Column(Modifier.fillMaxWidth().glassPanel(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))) { content() }
+      androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth()) {
+        Column(Modifier.fillMaxWidth().glassPanel(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))) { content() }
+        com.velmora.stepbyte.ui.component.GlassCloseButton(
+          onClick = { closeScope.launch { sheetState.hide() }.invokeOnCompletion { if (!sheetState.isVisible) onDismissRequest() } },
+          modifier = Modifier.align(Alignment.TopEnd).padding(end = 16.dp),
+        )
+      }
     } else {
       content()
     }

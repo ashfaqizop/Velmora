@@ -216,6 +216,28 @@ fun <Int> ChoiceChipsRow(
             ),
         )
 
+        if (glass) {
+          GlassPopover(
+            expanded = menuExpanded,
+            onDismiss = {
+              menuExpanded = false
+              expandIconDegree += 180
+            },
+            width = 200.dp,
+          ) {
+            options.forEach { option ->
+              GlassPopoverItem(
+                onClick = {
+                  onSelectionChange(option.first)
+                  expandIconDegree += 180
+                  menuExpanded = false
+                },
+              ) {
+                Text(text = option.second)
+              }
+            }
+          }
+        } else
         DropdownMenu(
           expanded = menuExpanded,
           onDismissRequest = {

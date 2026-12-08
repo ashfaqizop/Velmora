@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -79,12 +80,16 @@ fun SettingDialoge(
     rememberPreference(DismissDesktopReleaseBannerKey, false)
 
   val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+  val look = com.velmora.stepbyte.ui.component.rememberGlassSheetLook(sheetState)
+  val closeScope = rememberCoroutineScope()
 
   ModalBottomSheet(
     scrimColor = com.velmora.stepbyte.ui.component.glassScrim(androidx.compose.material3.BottomSheetDefaults.ScrimColor),
     onDismissRequest = onDismissRequest,
     sheetState = sheetState,
-    dragHandle = { BottomSheetDefaults.DragHandle() },
+    modifier = look.modifier,
+    shape = look.shape,
+    dragHandle = if (glassOn()) ({ com.velmora.stepbyte.ui.component.GlassSheetHandle() }) else ({ BottomSheetDefaults.DragHandle() }),
     containerColor = glassClear(MaterialTheme.colorScheme.surfaceContainer),
     contentColor =
       if (glassOn()) glassContentColor()
@@ -96,6 +101,7 @@ fun SettingDialoge(
       if (glassOn()) glassContentColor().copy(alpha = 0.7f)
       else MaterialTheme.colorScheme.onSurfaceVariant
 
+    Box(Modifier.fillMaxWidth()) {
     Column(
       modifier =
         Modifier.fillMaxWidth()
@@ -345,6 +351,13 @@ fun SettingDialoge(
           textAlign = androidx.compose.ui.text.style.TextAlign.Center,
         )
       }
+    }
+    if (glassOn()) {
+      com.velmora.stepbyte.ui.component.GlassCloseButton(
+        onClick = { closeScope.launch { sheetState.hide() }.invokeOnCompletion { if (!sheetState.isVisible) onDismissRequest() } },
+        modifier = Modifier.align(androidx.compose.ui.Alignment.TopEnd).padding(end = 16.dp),
+      )
+    }
     }
   }
 }

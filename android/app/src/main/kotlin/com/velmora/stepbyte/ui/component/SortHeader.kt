@@ -155,6 +155,30 @@ inline fun <reified T : Enum<T>> SortHeader(
     modifier = modifier.padding(vertical = 8.dp),
   )
 
+  if (glassOn()) {
+    GlassPopover(expanded = menuExpanded, onDismiss = { menuExpanded = false }, width = 220.dp) {
+      enumValues<T>().forEach { type ->
+        GlassPopoverItem(
+          onClick = {
+            onSortTypeChange(type)
+            menuExpanded = false
+          },
+          trailing = {
+            Icon(
+              painter =
+                painterResource(
+                  if (sortType == type) R.drawable.radio_button_checked
+                  else R.drawable.radio_button_unchecked,
+                ),
+              contentDescription = null,
+            )
+          },
+        ) {
+          Text(text = stringResource(sortTypeText(type)), fontSize = 16.sp, fontWeight = FontWeight.Normal)
+        }
+      }
+    }
+  } else
   DropdownMenu(
     expanded = menuExpanded,
     onDismissRequest = { menuExpanded = false },
