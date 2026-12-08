@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Velmora for Android 0.8.0: Instagram posters</title>
+<!--
+  Five 1080x1350 Instagram posters for the 0.8.0 Android update.
+  Each <section class="poster"> is one image; render.mjs screenshots them
+  into out/. Open this file in Chrome to preview (scroll down).
+  Glass here is real CSS (backdrop-filter), so it looks like the app.
+-->
+<style>
+  @font-face { font-family: "Serif"; src: url(fonts/instrument-serif-latin-400-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Serif"; font-style: italic; src: url(fonts/instrument-serif-latin-400-italic.woff2) format("woff2"); }
+  @font-face { font-family: "Sans"; font-weight: 200 800; src: url(fonts/plus-jakarta-sans-latin-wght-normal.woff2) format("woff2"); }
+
+  :root {
+    --blue: #3271fe;
+    --blue-deep: #1b3fb0;
+    --violet: #7a5cff;
+    --cream: #f8e8c8;
+    --amber: #ffb74d;
+    --rose: #ff6b8b;
+    --mint: #3ddc84;
+    --night: #07080d;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #222; font-family: "Sans", sans-serif; color: #fff; display: grid; gap: 40px; padding: 40px; justify-content: center; }
+
+  .poster {
+    position: relative;
+    width: 1080px;
+    height: 1350px;
+    overflow: hidden;
+    background: var(--night);
+    isolation: isolate;
+  }
+
+  /* ---------- shared pieces ---------- */
+  .blob { position: absolute; border-radius: 50%; filter: blur(90px); z-index: -1; }
+  .grain::after {
+    content: "";
+    position: absolute; inset: 0; z-index: 50; pointer-events: none; opacity: 0.09; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+
+  .brand { position: absolute; top: 64px; left: 72px; display: flex; align-items: center; gap: 18px; z-index: 10; }
+  .brand img { width: 64px; height: 64px; border-radius: 18px; box-shadow: 0 10px 30px rgb(0 0 0 / 35%); }
+  .brand b { font-family: "Serif"; font-weight: 400; font-size: 44px; letter-spacing: -0.01em; }
+  .brand small { display: block; font-size: 15px; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; opacity: 0.6; margin-top: 2px; }
+
+  .tag {
+    position: absolute; top: 72px; right: 72px; z-index: 10;
+    padding: 12px 22px; border-radius: 999px; font-size: 19px; font-weight: 650; letter-spacing: 0.04em;
+    background: rgb(255 255 255 / 12%); border: 1px solid rgb(255 255 255 / 30%);
+    backdrop-filter: blur(20px) saturate(1.4);
+  }
+
+  .foot {
+    position: absolute; left: 72px; right: 72px; bottom: 60px; z-index: 10;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 21px; font-weight: 600; opacity: 0.78;
+  }
+  .foot .dots { display: flex; gap: 10px; }
+  .foot .dots i { width: 10px; height: 10px; border-radius: 50%; background: rgb(255 255 255 / 30%); }
+  .foot .dots i.on { width: 34px; border-radius: 99px; background: #fff; }
+
+  h1 { font-family: "Serif"; font-weight: 400; letter-spacing: -0.02em; line-height: 0.92; }
+  h1 em { font-style: italic; }
+  .lede { font-size: 30px; line-height: 1.38; font-weight: 500; opacity: 0.86; }
+
+  /* glass, three strengths, like the app */
+  .liquid {
+    background: linear-gradient(180deg, rgb(255 255 255 / 16%), rgb(255 255 255 / 5%));
+    backdrop-filter: blur(14px) saturate(1.5);
+    border: 1px solid rgb(255 255 255 / 34%);
+    box-shadow: inset 1.5px 1.5px 0 rgb(255 255 255 / 55%), inset -1px -1px 0 rgb(255 255 255 / 12%), 0 24px 60px rgb(0 0 0 / 30%);
+  }
+  .frost {
+    background: linear-gradient(180deg, rgb(255 255 255 / 62%), rgb(255 255 255 / 46%));
+    backdrop-filter: blur(36px) saturate(1.2);
+    border: 1px solid rgb(255 255 255 / 70%);
+    box-shadow: 0 30px 70px rgb(0 0 0 / 22%);
+    color: #15161c;
+  }
+
+  /* ---------- phone ---------- */
+  .phone {
+    position: absolute; width: 400px; height: 820px; border-radius: 64px; padding: 14px;
+    background: linear-gradient(145deg, #3a3d48, #121319 40%, #2a2c35);
+    box-shadow: 0 60px 120px rgb(0 0 0 / 55%), inset 0 0 0 2px rgb(255 255 255 / 10%);
+  }
+  .screen { position: relative; width: 100%; height: 100%; border-radius: 52px; overflow: hidden; background: #0c0e15; }
+  .island { position: absolute; top: 14px; left: 50%; translate: -50% 0; width: 110px; height: 32px; border-radius: 20px; background: #000; z-index: 20; }
+
+  .app-bg { position: absolute; inset: 0; }
+  .app-top { position: absolute; top: 58px; left: 22px; right: 22px; display: flex; align-items: center; justify-content: space-between; z-index: 5; }
+  .app-top b { font-family: "Serif"; font-weight: 400; font-size: 30px; }
+  .app-top .acts { display: flex; gap: 8px; }
+  .app-top .acts span { width: 38px; height: 38px; border-radius: 50%; }
+
+  .hero-card { position: absolute; top: 116px; left: 18px; right: 18px; height: 250px; border-radius: 28px; overflow: hidden; }
+  .hero-card .art { position: absolute; inset: 0; }
+  .hero-card .meta { position: absolute; left: 20px; bottom: 18px; right: 90px; }
+  .hero-card .meta small { display: inline-block; padding: 5px 12px; border-radius: 99px; font-size: 12px; font-weight: 700; margin-bottom: 10px; }
+  .hero-card .meta b { display: block; font-family: "Serif"; font-weight: 400; font-size: 36px; line-height: 1; }
+  .hero-card .play { position: absolute; right: 18px; bottom: 18px; width: 56px; height: 56px; border-radius: 50%; background: #fff; display: grid; place-items: center; }
+  .hero-card .play::after { content: ""; border-left: 16px solid #111; border-top: 10px solid transparent; border-bottom: 10px solid transparent; margin-left: 4px; }
+
+  .chips { position: absolute; top: 384px; left: 18px; right: 18px; display: flex; gap: 8px; }
+  .chips span { padding: 10px 16px; border-radius: 99px; font-size: 14px; font-weight: 650; white-space: nowrap; }
+  .chips span.sel { background: rgb(255 255 255 / 22%) !important; }
+
+  .row-title { position: absolute; top: 446px; left: 22px; font-size: 20px; font-weight: 750; }
+  .tiles { position: absolute; top: 484px; left: 18px; right: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .tiles i { height: 200px; border-radius: 20px; }
+
+  .tabbar { position: absolute; left: 24px; right: 24px; bottom: 26px; height: 70px; border-radius: 99px; display: flex; align-items: center; justify-content: space-around; padding: 0 8px; z-index: 6; }
+  .tabbar .cap { position: absolute; left: 8px; top: 7px; bottom: 7px; width: 116px; border-radius: 99px; }
+  .tabbar span { position: relative; font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .tabbar span i { width: 20px; height: 20px; border-radius: 6px; background: currentColor; opacity: 0.9; }
+  .tabbar span.dim { opacity: 0.75; }
+  .tabbar span.dim i { border-radius: 50%; }
+</style>
+</head>
+<body>
+
+<!-- 1 · Just updated -->
+<section class="poster grain" id="p1">
+  <div class="blob" style="width:900px;height:900px;left:-260px;top:-200px;background:var(--blue)"></div>
+  <div class="blob" style="width:700px;height:700px;right:-240px;top:300px;background:var(--violet);opacity:.85"></div>
+  <div class="blob" style="width:620px;height:620px;left:120px;bottom:-280px;background:var(--amber);opacity:.7"></div>
+
+  <div class="brand"><img src="assets/velmora.png" alt="" /><div><b>Velmora</b><small>for Android</small></div></div>
+  <div class="tag">v0.8.0</div>
+
+  <div style="position:absolute;left:72px;top:250px;width:600px;z-index:5">
+    <div class="liquid" style="display:inline-flex;align-items:center;gap:12px;padding:12px 24px;border-radius:99px;font-size:21px;font-weight:700;margin-bottom:38px">
+      <span style="width:12px;height:12px;border-radius:50%;background:var(--mint);box-shadow:0 0 16px var(--mint)"></span>Rolling out soon
+    </div>
+    <h1 style="font-size:150px">Just<br /><em>updated.</em></h1>
+    <p class="lede" style="margin-top:40px;width:470px">A rebuilt Liquid Glass, a brand new Frosted Glass look, Wrapped on your phone, and more.</p>
+  </div>
+
+  <div class="phone" style="right:70px;top:300px;rotate:6deg">
+    <div class="screen">
+      <div class="island"></div>
+      <div class="app-bg" style="background:radial-gradient(circle at 20% 10%, #3b5bd6, transparent 55%), radial-gradient(circle at 90% 50%, #6a3fb8, transparent 55%), radial-gradient(circle at 30% 95%, #b8743a, transparent 50%), #0c0e15"></div>
+      <div class="app-top"><b>Velmora</b><div class="acts"><span class="liquid"></span><span class="liquid"></span></div></div>
+      <div class="hero-card">
+        <div class="art" style="background:linear-gradient(160deg,#ffcf8a 0%,#ff7a59 35%,#7a2e6b 70%,#1d1240 100%)"></div>
+        <div class="meta"><small class="liquid">Anime · 2026</small><b>Ember Road</b></div>
+        <div class="play"></div>
+      </div>
+      <div class="chips"><span class="liquid sel" style="color:#9fc0ff">My List</span><span class="liquid">Trending</span><span class="liquid">New</span></div>
+      <div class="row-title">Continue watching</div>
+      <div class="tiles"><i style="background:linear-gradient(160deg,#4aa3ff,#173b8f)"></i><i style="background:linear-gradient(160deg,#ffd36e,#d0532f)"></i></div>
+      <div class="tabbar liquid"><div class="cap" style="background:rgb(255 255 255 / 18%)"></div><span style="color:#9fc0ff"><i></i>Home</span><span class="dim"><i></i></span><span class="dim"><i></i></span><span class="dim"><i></i></span></div>
+    </div>
+  </div>
+
+  <div class="foot"><span>getvelmora.dpdns.org</span><div class="dots"><i class="on"></i><i></i><i></i><i></i><i></i></div></div>
+</section>
+
+<!-- 2 · Better Liquid Glass -->
+<section class="poster grain" id="p2" style="background:#05060a">
+  <div class="blob" style="width:760px;height:760px;left:-120px;top:420px;background:#ff5f6d;filter:blur(40px)"></div>
+  <div class="blob" style="width:620px;height:620px;right:-120px;top:300px;background:#2f7bff;filter:blur(40px)"></div>
+  <div class="blob" style="width:520px;height:520px;left:330px;top:700px;background:#ffc24b;filter:blur(40px)"></div>
+  <div style="position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(115deg, transparent 0 58px, rgb(255 255 255 / 7%) 58px 62px)"></div>
+
+  <div class="brand"><img src="assets/velmora.png" alt="" /><div><b>Velmora</b><small>for Android</small></div></div>
+  <div class="tag">New in 0.8</div>
+
+  <div style="position:absolute;left:72px;top:230px;z-index:5">
+    <h1 style="font-size:132px">Liquid Glass,<br /><em>rebuilt.</em></h1>
+    <p class="lede" style="margin-top:34px;width:820px">Nearly clear, lit at the edges, coloured by whatever sits behind it. It used to look grey and flat. Not anymore.</p>
+  </div>
+
+  <!-- the hero glass: a big tab bar with the jelly capsule -->
+  <div class="liquid" style="position:absolute;left:110px;right:110px;top:820px;height:150px;border-radius:99px;display:flex;align-items:center;justify-content:space-around;padding:0 18px;z-index:5">
+    <div style="position:absolute;left:18px;top:16px;bottom:16px;width:260px;border-radius:99px;background:rgb(255 255 255 / 18%);border:1px solid rgb(255 255 255 / 40%);box-shadow:inset 1px 1px 0 rgb(255 255 255 / 60%)"></div>
+    <span style="position:relative;font-size:34px;font-weight:800;color:#fff">Home</span>
+    <span style="font-size:34px;font-weight:650;opacity:.82">Browse</span>
+    <span style="font-size:34px;font-weight:650;opacity:.82">Theatre</span>
+  </div>
+  <div class="liquid" style="position:absolute;right:120px;top:1010px;width:132px;height:132px;border-radius:50%;z-index:5;display:grid;place-items:center">
+    <svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+  </div>
+  <div class="liquid" style="position:absolute;left:120px;top:1010px;height:132px;padding:0 44px;border-radius:99px;z-index:5;display:flex;align-items:center;gap:20px;font-size:28px;font-weight:700">
+    <span style="width:72px;height:72px;border-radius:16px;background:linear-gradient(140deg,#ffd36e,#ff5f6d)"></span>Now playing
+  </div>
+
+  <div class="foot"><span>Settings · Appearance · Liquid Glass</span><div class="dots"><i></i><i class="on"></i><i></i><i></i><i></i></div></div>
+</section>
+
+<!-- 3 · Frosted Glass -->
+<section class="poster grain" id="p3" style="background:#e9e4ee">
+  <div class="blob" style="width:800px;height:800px;left:-200px;top:-120px;background:#9cb8ff;opacity:.95"></div>
+  <div class="blob" style="width:700px;height:700px;right:-220px;top:380px;background:#ffb3c7;opacity:.9"></div>
+  <div class="blob" style="width:640px;height:640px;left:80px;bottom:-240px;background:#ffd59a;opacity:.95"></div>
+
+  <div class="brand" style="color:#15161c"><img src="assets/velmora.png" alt="" /><div><b>Velmora</b><small>for Android</small></div></div>
+  <div class="tag" style="color:#15161c;background:rgb(255 255 255 / 45%);border-color:rgb(255 255 255 / 80%)">New look</div>
+
+  <div style="position:absolute;left:72px;top:230px;z-index:5;color:#15161c">
+    <h1 style="font-size:140px">Meet<br /><em>Frosted Glass.</em></h1>
+    <p class="lede" style="margin-top:34px;width:640px;opacity:.75">A third look, next to Material You and Liquid Glass. Soft, milky glass on every screen, and it looks just as good on Android 8 as on 16.</p>
+  </div>
+
+  <!-- a frosted sheet with grouped rows -->
+  <div class="frost" style="position:absolute;left:96px;right:96px;bottom:150px;height:440px;border-radius:44px;padding:34px 36px;z-index:5">
+    <div style="width:64px;height:7px;border-radius:9px;background:rgb(0 0 0 / 18%);margin:0 auto 26px"></div>
+    <div style="font-size:15px;font-weight:750;letter-spacing:.2em;opacity:.5;margin-bottom:14px">LOOK</div>
+    <div style="border-radius:26px;background:rgb(0 0 0 / 4%);border:1px solid rgb(0 0 0 / 6%)">
+      <div style="display:flex;align-items:center;gap:22px;padding:20px 24px;border-bottom:1px solid rgb(0 0 0 / 8%)"><span style="width:84px;height:58px;border-radius:14px;background:linear-gradient(140deg,#3b4a7a,#8090c0)"></span><b style="font-size:26px;flex:1">Material You</b><span style="width:30px;height:30px;border-radius:50%;border:2.5px solid rgb(0 0 0 / 30%)"></span></div>
+      <div style="display:flex;align-items:center;gap:22px;padding:20px 24px;border-bottom:1px solid rgb(0 0 0 / 8%)"><span style="width:84px;height:58px;border-radius:14px;background:linear-gradient(140deg,#3271fe,#7a5cff,#ffb74d)"></span><b style="font-size:26px;flex:1">Liquid Glass</b><span style="width:30px;height:30px;border-radius:50%;border:2.5px solid rgb(0 0 0 / 30%)"></span></div>
+      <div style="display:flex;align-items:center;gap:22px;padding:20px 24px"><span style="width:84px;height:58px;border-radius:14px;background:linear-gradient(140deg,#c9d6ff,#ffd2dd);box-shadow:inset 0 0 0 1px #fff"></span><b style="font-size:26px;flex:1">Frosted Glass</b><span style="width:30px;height:30px;border-radius:50%;background:var(--blue);display:grid;place-items:center;color:#fff;font-size:18px;font-weight:800">✓</span></div>
+    </div>
+  </div>
+
+  <div class="foot" style="color:#15161c"><span>Pick it in Settings · Appearance</span><div class="dots"><i style="background:rgb(0 0 0 / 20%)"></i><i style="background:rgb(0 0 0 / 20%)"></i><i class="on" style="background:#15161c"></i><i style="background:rgb(0 0 0 / 20%)"></i><i style="background:rgb(0 0 0 / 20%)"></i></div></div>
+</section>
+
+<!-- 4 · Wrapped on Android -->
+<section class="poster grain" id="p4" style="background:#140806">
+  <div class="blob" style="width:1100px;height:900px;left:-60px;bottom:-420px;background:radial-gradient(circle,#ffcf5a,#ff6a2b 45%,#b0182b 75%);filter:blur(60px);border-radius:50%"></div>
+  <div style="position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(0deg, rgb(255 210 140 / 10%) 0 2px, transparent 2px 26px);mask-image:linear-gradient(to top, #000, transparent 70%)"></div>
+
+  <div class="brand"><img src="assets/velmora.png" alt="" /><div><b>Velmora</b><small>for Android</small></div></div>
+  <div class="tag">Wrapped</div>
+
+  <div style="position:absolute;left:72px;top:230px;z-index:5">
+    <h1 style="font-size:128px">Wrapped,<br /><em>in your pocket.</em></h1>
+    <p class="lede" style="margin-top:34px;width:880px">Weekly, monthly, yearly and all time. Your music and your movies, from your phone and your PC, counted together.</p>
+  </div>
+
+  <!-- story cards fanned out -->
+  <div style="position:absolute;left:60px;top:700px;width:330px;height:480px;border-radius:34px;rotate:-9deg;z-index:4;background:linear-gradient(170deg,#2a1240,#0d0618);box-shadow:0 40px 80px rgb(0 0 0 / 50%);padding:34px;display:flex;flex-direction:column;justify-content:space-between">
+    <small style="font-size:15px;font-weight:750;letter-spacing:.2em;opacity:.6">THAT'S A WRAP</small>
+    <div style="width:190px"><b style="font-family:Serif;font-weight:400;font-size:92px;line-height:.9;display:block">41h</b><span style="font-size:22px;opacity:.75">of movies and shows</span></div>
+  </div>
+  <div style="position:absolute;left:365px;top:650px;width:350px;height:540px;border-radius:36px;z-index:6;background:linear-gradient(165deg,#ffcf5a,#ff6a2b 55%,#c2213a);box-shadow:0 50px 100px rgb(0 0 0 / 55%);padding:36px;color:#1c0a05;display:flex;flex-direction:column;justify-content:space-between">
+    <small style="font-size:15px;font-weight:800;letter-spacing:.2em;opacity:.65">YOUR TOP ARTIST</small>
+    <div style="width:170px;height:170px;border-radius:50%;background:linear-gradient(140deg,#3a1a10,#7a2a1a);align-self:center;box-shadow:0 0 0 8px rgb(255 255 255 / 35%);display:grid;place-items:center;font-size:76px;color:#ffcf8a">♪</div>
+    <div><b style="font-family:Serif;font-weight:400;font-size:62px;line-height:.95;display:block">On repeat</b><span style="font-size:21px;font-weight:650;opacity:.75">312 plays this month</span></div>
+  </div>
+  <div style="position:absolute;left:690px;top:710px;width:330px;height:470px;border-radius:34px;rotate:8deg;z-index:5;background:#0a0f1d;border:1px solid rgb(120 255 170 / 30%);box-shadow:0 40px 80px rgb(0 0 0 / 50%);padding:32px;font-family:ui-monospace,Consolas,monospace;color:#8dffb4;display:flex;flex-direction:column;justify-content:space-between">
+    <small style="font-size:15px;letter-spacing:.18em;opacity:.7;padding-left:70px">&gt; LISTENER</small>
+    <div style="padding-left:56px"><b style="font-size:38px;display:block;line-height:1.08;white-space:nowrap">The<br />Night Owl</b><span style="font-size:17px;opacity:.7;white-space:nowrap">up after 11 pm</span></div>
+  </div>
+
+  <div class="foot"><span>Nine designs · share as images</span><div class="dots"><i></i><i></i><i></i><i class="on"></i><i></i></div></div>
+</section>
+
+<!-- 5 · And more -->
+<section class="poster grain" id="p5">
+  <div class="blob" style="width:900px;height:900px;right:-300px;top:-260px;background:var(--blue);opacity:.9"></div>
+  <div class="blob" style="width:700px;height:700px;left:-280px;bottom:-200px;background:var(--violet);opacity:.75"></div>
+  <div class="blob" style="width:420px;height:420px;right:60px;bottom:120px;background:var(--amber);opacity:.55"></div>
+
+  <div class="brand"><img src="assets/velmora.png" alt="" /><div><b>Velmora</b><small>for Android</small></div></div>
+  <div class="tag">0.8.0</div>
+
+  <div style="position:absolute;left:72px;top:220px;z-index:5">
+    <h1 style="font-size:132px">And <em>more.</em></h1>
+  </div>
+
+  <div style="position:absolute;left:72px;right:72px;top:420px;display:grid;grid-template-columns:1fr 1fr;gap:22px;z-index:5">
+    <div class="liquid" style="border-radius:34px;padding:34px"><b style="font-size:30px;display:block;margin-bottom:10px">Glass everywhere</b><span style="font-size:21px;line-height:1.4;opacity:.82">Home, Browse, Music, Settings, Downloads and Theatre.</span></div>
+    <div class="liquid" style="border-radius:34px;padding:34px"><b style="font-size:30px;display:block;margin-bottom:10px">Floating sheets</b><span style="font-size:21px;line-height:1.4;opacity:.82">Rounded, frosted, and small menus open right from their button.</span></div>
+    <div class="liquid" style="border-radius:34px;padding:34px"><b style="font-size:30px;display:block;margin-bottom:10px">A glass player</b><span style="font-size:21px;line-height:1.4;opacity:.82">The music player in the colours of the cover.</span></div>
+    <div class="liquid" style="border-radius:34px;padding:34px"><b style="font-size:30px;display:block;margin-bottom:10px">Glass that moves</b><span style="font-size:21px;line-height:1.4;opacity:.82">A tab bubble that stretches, buttons that swell.</span></div>
+    <div class="liquid" style="border-radius:34px;padding:34px"><b style="font-size:30px;display:block;margin-bottom:10px">Offline title pages</b><span style="font-size:21px;line-height:1.4;opacity:.82">Downloads show posters and open with no internet.</span></div>
+    <div class="liquid" style="border-radius:34px;padding:34px"><b style="font-size:30px;display:block;margin-bottom:10px">A new source</b><span style="font-size:21px;line-height:1.4;opacity:.82">MovieLinkBD joins the search on Android.</span></div>
+  </div>
+
+  <div class="liquid" style="position:absolute;left:72px;right:72px;bottom:140px;height:120px;border-radius:99px;display:flex;align-items:center;justify-content:space-between;padding:0 18px 0 44px;z-index:5">
+    <span style="font-size:30px;font-weight:700">Rolling out soon</span>
+    <span style="background:#fff;color:#0b0d14;border-radius:99px;padding:24px 38px;font-size:26px;font-weight:800">getvelmora.dpdns.org</span>
+  </div>
+
+  <div class="foot"><span>Free · open source · no ads on Android</span><div class="dots"><i></i><i></i><i></i><i></i><i class="on"></i></div></div>
+</section>
+
+</body>
+</html>

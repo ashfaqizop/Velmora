@@ -50,8 +50,10 @@ app/src-tauri/lib/
 .velmora-license/
 vault.enc
 
-# Local developer tools (Max license admin), kept off GitHub
-/tools/
+# Local developer tools (Max license admin), kept off GitHub; only the
+# Instagram posters are shared.
+/tools/*
+!/tools/instagram/
 
 # Third-party repos cloned for reference, never committed
 /.cache/
