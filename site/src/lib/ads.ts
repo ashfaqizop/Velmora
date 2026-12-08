@@ -2,6 +2,13 @@
 // that shows them), so they live here instead of in environment variables.
 // The app's own ad pages are in public/ad/.
 
+/**
+ * The website's ads, all of them at once (banners, native, Social Bar,
+ * Popunder). Paused on 2026-12-08 for a few days around the 0.8.0 release.
+ * The app's own ad pages in public/ad/ are not affected.
+ */
+export const SITE_ADS_ON = false;
+
 export const BANNER_HOST = "https://www.highrevenueformat.com";
 
 export const BANNERS = {

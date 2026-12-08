@@ -45,8 +45,8 @@
       ]}
     />
     <div class="wrap center">
-      <a class="pill" href="/android/">
-        <span class="new dev"><i></i>Out now</span><span class="pill-text">Velmora for Android</span><span class="pill-sep"></span><span class="pill-go">Get it</span>
+      <a class="pill" href="/changelog/">
+        <span class="new dev"><i></i>New in 0.8</span><span class="pill-text">Liquid Glass and Wrapped on Android</span><span class="pill-sep"></span><span class="pill-go">What's new</span>
         <m3e-icon name="arrow_forward"></m3e-icon>
       </a>
       <h1 class="display">Every source.<br /><em>One search.</em></h1>

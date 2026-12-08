@@ -38,6 +38,61 @@ export const KIND_ICON: Record<ChangeKind, string> = { new: "add_circle", improv
 
 export const RELEASES: ReleaseNote[] = [
   {
+    version: "0.8.0",
+    date: "2026-12-08",
+    name: "Liquid Glass, and Wrapped on Android",
+    soon: true,
+    summary:
+      "Velmora for Android catches up with desktop and gets a new look. Wrapped and That's a Wrap come to your phone and count everything you play on any device. Liquid Glass is rebuilt, clearer and lit at the edges, Frosted Glass joins as a third look, and glass now reaches every screen. Downloads show their posters and a title page that works offline. Desktop takes the version number.",
+    color: "#7aa7ff",
+    shape: "soft-burst",
+    highlights: [
+      { icon: "blur_on", title: "Three looks", text: "Material You, a rebuilt Liquid Glass and a new Frosted Glass. Pick one in Settings, Appearance, or during setup." },
+      { icon: "celebration", title: "Wrapped on Android", text: "Weekly, monthly, yearly and all-time recaps of your music and your watching, from your phone and your PC together." },
+      { icon: "auto_awesome", title: "Glass that moves", text: "A tab bubble that stretches as it slides, buttons that swell under your finger, and a mini player that grows into the player." },
+      { icon: "download_done", title: "Downloads with their pages", text: "A poster grid and a title page you can open with no internet." },
+    ],
+    changes: [
+      { kind: "new", title: "Frosted Glass", text: "A third look: milky glass over a blurred copy of the poster or cover on every screen. It looks the same on Android 8 as on 16." },
+      { kind: "improved", title: "Liquid Glass, rebuilt", text: "Nearly clear glass that takes its colour from what's behind it, with a bright edge where the light catches it. It used to look grey and flat." },
+      { kind: "new", title: "Glass on every screen", text: "Home, Browse, title pages, Music, Settings, Downloads and Theatre, with grouped settings panels and a glass top bar." },
+      { kind: "new", title: "Glass sheets and menus", text: "Sheets float with rounded corners and dim the page behind them; small menus like sort and country open right from their button." },
+      { kind: "new", title: "Glass controls and player", text: "Glass buttons, switches, sliders and tabs, and a music player made of glass in the cover's colours." },
+      { kind: "new", title: "Wrapped and That's a Wrap", text: "The same nine designs as desktop, a story you tap through, cards to save or share, and a notice when a new one is ready." },
+      { kind: "new", title: "One count across devices", text: "Songs and movies you play on Android count in the same Wrapped as your PC. Your old Echo Music history counts too." },
+      { kind: "new", title: "Downloads with their title pages", text: "Posters, a hero for the newest title, and an offline title page with every episode you've saved." },
+      { kind: "new", title: "MovieLinkBD on Android", text: "The newest source reaches the Android app, including for people who had changed their source order." },
+      { kind: "improved", title: "Switching modes", text: "Switch to Velmora is in Music's account panel too, and a switch can no longer leave you stuck between the two." },
+      { kind: "fixed", title: "Glass on older phones", text: "On Android 8 to 11 the glass bars used to lose their background; they're frosted now." },
+    ],
+  },
+  {
+    version: "0.7.0",
+    date: "2026-12-05",
+    name: "Reimagined and Wrapped",
+    summary:
+      "A new look for desktop, and a recap of everything you heard and watched. Reimagined is Velmora's new default interface, with Material kept next to it. Wrapped and That's a Wrap turn your week, month, year or all time into a story you play card by card and share as images. Songs you play are kept for offline, and downloads show their title pages.",
+    color: "#ff8a3d",
+    shape: "sunny",
+    highlights: [
+      { icon: "auto_awesome", title: "Reimagined", text: "A new interface built from light, glass and motion, on every page. Material is still there in Settings, Appearance." },
+      { icon: "celebration", title: "Wrapped and That's a Wrap", text: "Weekly, monthly, yearly and all time, for music and for movies, shows and anime. Synced with your account." },
+      { icon: "palette", title: "Nine designs", text: "Each Wrapped gets one at random, built on moving Heatwave, Silk and Gradient ASCII backgrounds. Change it anytime." },
+      { icon: "offline_pin", title: "Music that stays", text: "Songs you play are kept, with their covers and lyrics, so they play offline. Keep any of them as a download." },
+    ],
+    changes: [
+      { kind: "new", title: "Reimagined interface", text: "The new default look on Windows, from Home to Settings, Theatre, Live and Music." },
+      { kind: "new", title: "Wrapped", text: "Your top songs, artists and albums, your listening rhythm and your listener type, as a story you click through." },
+      { kind: "new", title: "That's a Wrap", text: "The same for movies, shows and anime, including Theatre screenings and downloads you watched offline." },
+      { kind: "new", title: "Share cards", text: "Export any card as a PNG, in story, wide or square sizes." },
+      { kind: "new", title: "Wrapped is ready", text: "A Windows notification when a new weekly, monthly or yearly Wrapped is waiting." },
+      { kind: "new", title: "Cached songs", text: "Up to 2 GB of the songs you play stay on your PC with covers and lyrics, and play with no internet." },
+      { kind: "new", title: "Downloads with their title pages", text: "Posters, a hero and the title's page, saved with each download so they show offline." },
+      { kind: "new", title: "MovieLinkBD", text: "A new source, which follows the site when it moves and finds the right page for long seasons." },
+      { kind: "improved", title: "A branded installer", text: "The Windows installer has Velmora's own art." },
+    ],
+  },
+  {
     version: "0.6.7",
     date: "2026-11-28",
     name: "Velmora for Android",

@@ -5,7 +5,7 @@
 // script loads only on the first page of a session. It opens behind the
 // current tab and never stops a click, so a download still starts.
 // Imported by every page except the legal ones.
-import { POPUNDER, SOCIAL_BAR } from "./ads";
+import { POPUNDER, SITE_ADS_ON, SOCIAL_BAR } from "./ads";
 
 const POP_FLAG = "velmora.pop";
 
@@ -28,7 +28,7 @@ function seen(): boolean {
 }
 
 // Local dev and preview builds stay ad free.
-if (location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
+if (SITE_ADS_ON && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
   setTimeout(() => {
     if (!seen()) load(POPUNDER);
   }, 3000);

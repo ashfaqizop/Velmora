@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { BANNER_HOST, BANNERS, NATIVE, type BannerSize } from "../lib/ads";
+  import { BANNER_HOST, BANNERS, NATIVE, SITE_ADS_ON, type BannerSize } from "../lib/ads";
 
   // One Adsterra placement on the website.
   //   banner: 728x90, 468x60 or 320x50, whichever fits the screen
@@ -13,7 +13,7 @@
   // Local dev shows nothing.
   let { kind = "banner" }: { kind?: "banner" | "box" | "rail" | "native" } = $props();
 
-  const live = typeof location !== "undefined" && location.hostname !== "localhost" && location.hostname !== "127.0.0.1";
+  const live = SITE_ADS_ON && typeof location !== "undefined" && location.hostname !== "localhost" && location.hostname !== "127.0.0.1";
 
   let size = $state<BannerSize | null>(null);
   let nativeBox = $state<HTMLElement>();
