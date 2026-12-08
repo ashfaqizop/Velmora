@@ -107,6 +107,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -1435,6 +1436,41 @@ class MainActivity : ComponentActivity() {
                 enter = fadeIn(animationSpec = tween(durationMillis = 300)),
                 exit = fadeOut(animationSpec = tween(durationMillis = 200)),
               ) {
+                val topBarGlass = glassOn()
+                val topBarInk = glassContentColor()
+                val topBarGlassModifier =
+                  if (topBarGlass) {
+                    // Glass look: the bar blurs the content scrolling under it (the page
+                    // already runs behind the bar), and fades out at its lower edge.
+                    Modifier.graphicsLayer {
+                        compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen
+                      }
+                      .drawWithContent {
+                        drawContent()
+                        val fade = 14.dp.toPx().coerceAtMost(size.height)
+                        if (size.height > 0f) {
+                          drawRect(
+                            brush =
+                              Brush.verticalGradient(
+                                colorStops =
+                                  arrayOf(
+                                    0f to Color.Black,
+                                    ((size.height - fade) / size.height) to Color.Black,
+                                    1f to Color.Transparent,
+                                  ),
+                              ),
+                            blendMode = androidx.compose.ui.graphics.BlendMode.DstIn,
+                          )
+                        }
+                      }
+                      .liquidGlass(
+                        LocalGlassEffectConfig.current,
+                        RoundedCornerShape(0.dp),
+                        applyEdgeEffects = false,
+                      )
+                  } else {
+                    Modifier
+                  }
                 Row {
                   TopAppBar(
                     title = {
@@ -1466,16 +1502,26 @@ class MainActivity : ComponentActivity() {
                     },
                     scrollBehavior = topAppBarScrollBehavior,
                     colors =
-                      TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.surface,
-                        scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                        titleContentColor = MaterialTheme.colorScheme.onSurface,
-                        actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        navigationIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                      ),
+                      if (topBarGlass) {
+                        TopAppBarDefaults.topAppBarColors(
+                          containerColor = Color.Transparent,
+                          scrolledContainerColor = Color.Transparent,
+                          titleContentColor = topBarInk,
+                          actionIconContentColor = topBarInk,
+                          navigationIconContentColor = topBarInk,
+                        )
+                      } else {
+                        TopAppBarDefaults.topAppBarColors(
+                          containerColor = MaterialTheme.colorScheme.surface,
+                          scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                          titleContentColor = MaterialTheme.colorScheme.onSurface,
+                          actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                          navigationIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                      },
                     windowInsets = WindowInsets.systemBars.only(WindowInsetsSides.Top),
                     modifier =
-                      Modifier.windowInsetsPadding(
+                      topBarGlassModifier.windowInsetsPadding(
                         if (showRail) {
                           WindowInsets(left = NavigationBarHeight)
                             .add(cutoutInsets.only(WindowInsetsSides.Start))
