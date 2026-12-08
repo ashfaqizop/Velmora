@@ -84,6 +84,8 @@
     color: #15161c;
   }
 
+  .img { background-size: cover; background-position: center; }
+
   /* ---------- phone ---------- */
   .phone {
     position: absolute; width: 400px; height: 820px; border-radius: 64px; padding: 14px;
@@ -145,16 +147,16 @@
   <div class="phone" style="right:70px;top:300px;rotate:6deg">
     <div class="screen">
       <div class="island"></div>
-      <div class="app-bg" style="background:radial-gradient(circle at 20% 10%, #3b5bd6, transparent 55%), radial-gradient(circle at 90% 50%, #6a3fb8, transparent 55%), radial-gradient(circle at 30% 95%, #b8743a, transparent 50%), #0c0e15"></div>
+      <div class="app-bg img" style="background-image:url(assets/art/frieren-backdrop.jpg);filter:blur(28px) saturate(1.3) brightness(.7);transform:scale(1.3)"></div>
       <div class="app-top"><b>Velmora</b><div class="acts"><span class="liquid"></span><span class="liquid"></span></div></div>
       <div class="hero-card">
-        <div class="art" style="background:linear-gradient(160deg,#ffcf8a 0%,#ff7a59 35%,#7a2e6b 70%,#1d1240 100%)"></div>
-        <div class="meta"><small class="liquid">Anime · 2026</small><b>Ember Road</b></div>
+        <div class="art img" style="background-image:linear-gradient(to top, rgb(0 0 0 / 65%), transparent 55%),url(assets/art/frieren-backdrop.jpg)"></div>
+        <div class="meta"><small class="liquid">Anime · 2023</small><b>Frieren</b></div>
         <div class="play"></div>
       </div>
       <div class="chips"><span class="liquid sel" style="color:#9fc0ff">My List</span><span class="liquid">Trending</span><span class="liquid">New</span></div>
       <div class="row-title">Continue watching</div>
-      <div class="tiles"><i style="background:linear-gradient(160deg,#4aa3ff,#173b8f)"></i><i style="background:linear-gradient(160deg,#ffd36e,#d0532f)"></i></div>
+      <div class="tiles"><i class="img" style="background-image:url(assets/art/dune-poster.jpg)"></i><i class="img" style="background-image:url(assets/art/oppenheimer-poster.jpg)"></i></div>
       <div class="tabbar liquid"><div class="cap" style="background:rgb(255 255 255 / 18%)"></div><span style="color:#9fc0ff"><i></i>Home</span><span class="dim"><i></i></span><span class="dim"><i></i></span><span class="dim"><i></i></span></div>
     </div>
   </div>
@@ -164,10 +166,19 @@
 
 <!-- 2 · Better Liquid Glass -->
 <section class="poster grain" id="p2" style="background:#05060a">
-  <div class="blob" style="width:760px;height:760px;left:-120px;top:420px;background:#ff5f6d;filter:blur(40px)"></div>
-  <div class="blob" style="width:620px;height:620px;right:-120px;top:300px;background:#2f7bff;filter:blur(40px)"></div>
-  <div class="blob" style="width:520px;height:520px;left:330px;top:700px;background:#ffc24b;filter:blur(40px)"></div>
-  <div style="position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(115deg, transparent 0 58px, rgb(255 255 255 / 7%) 58px 62px)"></div>
+  <div style="position:absolute;left:-90px;right:-90px;top:640px;display:grid;grid-template-columns:repeat(5,1fr);gap:18px;rotate:-8deg;z-index:-1">
+    <i class="img" style="height:390px;border-radius:22px;background-image:url(assets/art/spiderverse-poster.jpg)"></i>
+    <i class="img" style="height:390px;border-radius:22px;background-image:url(assets/art/batman-poster.jpg);margin-top:60px"></i>
+    <i class="img" style="height:390px;border-radius:22px;background-image:url(assets/art/dune-poster.jpg)"></i>
+    <i class="img" style="height:390px;border-radius:22px;background-image:url(assets/art/furiosa-poster.jpg);margin-top:60px"></i>
+    <i class="img" style="height:390px;border-radius:22px;background-image:url(assets/art/sololeveling-poster.jpg)"></i>
+    <i class="img" style="height:390px;border-radius:22px;background-image:url(assets/art/interstellar-poster.jpg)"></i>
+    <i class="img" style="height:390px;border-radius:22px;background-image:url(assets/art/frieren-poster.jpg);margin-top:60px"></i>
+    <i class="img" style="height:390px;border-radius:22px;background-image:url(assets/art/oppenheimer-poster.jpg)"></i>
+    <i class="img" style="height:390px;border-radius:22px;background-image:url(assets/art/spiderverse-poster.jpg);margin-top:60px"></i>
+    <i class="img" style="height:390px;border-radius:22px;background-image:url(assets/art/batman-poster.jpg)"></i>
+  </div>
+  <div style="position:absolute;inset:0;z-index:-1;background:linear-gradient(to bottom, #05060a 34%, rgb(5 6 10 / 30%) 60%, rgb(5 6 10 / 75%))"></div>
 
   <div class="brand"><img src="assets/velmora.png" alt="" /><div><b>Velmora</b><small>for Android</small></div></div>
   <div class="tag">New in 0.8</div>
@@ -188,7 +199,7 @@
     <svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
   </div>
   <div class="liquid" style="position:absolute;left:120px;top:1010px;height:132px;padding:0 44px;border-radius:99px;z-index:5;display:flex;align-items:center;gap:20px;font-size:28px;font-weight:700">
-    <span style="width:72px;height:72px;border-radius:16px;background:linear-gradient(140deg,#ffd36e,#ff5f6d)"></span>Now playing
+    <span class="img" style="width:72px;height:72px;border-radius:16px;background-image:url(assets/art/afterhours-cover.jpg)"></span><span style="line-height:1.15">Blinding Lights<br /><small style="font-size:20px;font-weight:550;opacity:.75">The Weeknd</small></span>
   </div>
 
   <div class="foot"><span>Settings · Appearance · Liquid Glass</span><div class="dots"><i></i><i class="on"></i><i></i><i></i><i></i></div></div>
@@ -196,16 +207,16 @@
 
 <!-- 3 · Frosted Glass -->
 <section class="poster grain" id="p3" style="background:#e9e4ee">
-  <div class="blob" style="width:800px;height:800px;left:-200px;top:-120px;background:#9cb8ff;opacity:.95"></div>
-  <div class="blob" style="width:700px;height:700px;right:-220px;top:380px;background:#ffb3c7;opacity:.9"></div>
-  <div class="blob" style="width:640px;height:640px;left:80px;bottom:-240px;background:#ffd59a;opacity:.95"></div>
+  <div class="img" style="position:absolute;inset:-120px;z-index:-2;background-image:url(assets/art/shortnsweet-cover.jpg);filter:blur(70px) saturate(1.2)"></div>
+  <div style="position:absolute;inset:0;z-index:-1;background:rgb(255 255 255 / 38%)"></div>
+  <div class="img" style="position:absolute;right:70px;top:250px;width:300px;height:300px;border-radius:30px;rotate:7deg;background-image:url(assets/art/shortnsweet-cover.jpg);box-shadow:0 40px 80px rgb(0 0 0 / 25%);z-index:1"></div>
 
   <div class="brand" style="color:#15161c"><img src="assets/velmora.png" alt="" /><div><b>Velmora</b><small>for Android</small></div></div>
   <div class="tag" style="color:#15161c;background:rgb(255 255 255 / 45%);border-color:rgb(255 255 255 / 80%)">New look</div>
 
   <div style="position:absolute;left:72px;top:230px;z-index:5;color:#15161c">
     <h1 style="font-size:140px">Meet<br /><em>Frosted Glass.</em></h1>
-    <p class="lede" style="margin-top:34px;width:640px;opacity:.75">A third look, next to Material You and Liquid Glass. Soft, milky glass on every screen, and it looks just as good on Android 8 as on 16.</p>
+    <p class="lede" style="margin-top:34px;width:600px;opacity:.75">A third look, next to Material You and Liquid Glass. Soft, milky glass on every screen, and it looks just as good on Android 8 as on 16.</p>
   </div>
 
   <!-- a frosted sheet with grouped rows -->
@@ -213,9 +224,9 @@
     <div style="width:64px;height:7px;border-radius:9px;background:rgb(0 0 0 / 18%);margin:0 auto 26px"></div>
     <div style="font-size:15px;font-weight:750;letter-spacing:.2em;opacity:.5;margin-bottom:14px">LOOK</div>
     <div style="border-radius:26px;background:rgb(0 0 0 / 4%);border:1px solid rgb(0 0 0 / 6%)">
-      <div style="display:flex;align-items:center;gap:22px;padding:20px 24px;border-bottom:1px solid rgb(0 0 0 / 8%)"><span style="width:84px;height:58px;border-radius:14px;background:linear-gradient(140deg,#3b4a7a,#8090c0)"></span><b style="font-size:26px;flex:1">Material You</b><span style="width:30px;height:30px;border-radius:50%;border:2.5px solid rgb(0 0 0 / 30%)"></span></div>
-      <div style="display:flex;align-items:center;gap:22px;padding:20px 24px;border-bottom:1px solid rgb(0 0 0 / 8%)"><span style="width:84px;height:58px;border-radius:14px;background:linear-gradient(140deg,#3271fe,#7a5cff,#ffb74d)"></span><b style="font-size:26px;flex:1">Liquid Glass</b><span style="width:30px;height:30px;border-radius:50%;border:2.5px solid rgb(0 0 0 / 30%)"></span></div>
-      <div style="display:flex;align-items:center;gap:22px;padding:20px 24px"><span style="width:84px;height:58px;border-radius:14px;background:linear-gradient(140deg,#c9d6ff,#ffd2dd);box-shadow:inset 0 0 0 1px #fff"></span><b style="font-size:26px;flex:1">Frosted Glass</b><span style="width:30px;height:30px;border-radius:50%;background:var(--blue);display:grid;place-items:center;color:#fff;font-size:18px;font-weight:800">✓</span></div>
+      <div style="display:flex;align-items:center;gap:22px;padding:20px 24px;border-bottom:1px solid rgb(0 0 0 / 8%)"><span class="img" style="width:84px;height:58px;border-radius:14px;background-image:url(assets/art/batman-backdrop.jpg)"></span><b style="font-size:26px;flex:1">Material You</b><span style="width:30px;height:30px;border-radius:50%;border:2.5px solid rgb(0 0 0 / 30%)"></span></div>
+      <div style="display:flex;align-items:center;gap:22px;padding:20px 24px;border-bottom:1px solid rgb(0 0 0 / 8%)"><span class="img" style="width:84px;height:58px;border-radius:14px;background-image:url(assets/art/spiderverse-backdrop.jpg)"></span><b style="font-size:26px;flex:1">Liquid Glass</b><span style="width:30px;height:30px;border-radius:50%;border:2.5px solid rgb(0 0 0 / 30%)"></span></div>
+      <div style="display:flex;align-items:center;gap:22px;padding:20px 24px"><span class="img" style="width:84px;height:58px;border-radius:14px;background-image:url(assets/art/frieren-backdrop.jpg);box-shadow:inset 0 0 0 1px #fff"></span><b style="font-size:26px;flex:1">Frosted Glass</b><span style="width:30px;height:30px;border-radius:50%;background:var(--blue);display:grid;place-items:center;color:#fff;font-size:18px;font-weight:800">✓</span></div>
     </div>
   </div>
 
@@ -235,20 +246,10 @@
     <p class="lede" style="margin-top:34px;width:880px">Weekly, monthly, yearly and all time. Your music and your movies, from your phone and your PC, counted together.</p>
   </div>
 
-  <!-- story cards fanned out -->
-  <div style="position:absolute;left:60px;top:700px;width:330px;height:480px;border-radius:34px;rotate:-9deg;z-index:4;background:linear-gradient(170deg,#2a1240,#0d0618);box-shadow:0 40px 80px rgb(0 0 0 / 50%);padding:34px;display:flex;flex-direction:column;justify-content:space-between">
-    <small style="font-size:15px;font-weight:750;letter-spacing:.2em;opacity:.6">THAT'S A WRAP</small>
-    <div style="width:190px"><b style="font-family:Serif;font-weight:400;font-size:92px;line-height:.9;display:block">41h</b><span style="font-size:22px;opacity:.75">of movies and shows</span></div>
-  </div>
-  <div style="position:absolute;left:365px;top:650px;width:350px;height:540px;border-radius:36px;z-index:6;background:linear-gradient(165deg,#ffcf5a,#ff6a2b 55%,#c2213a);box-shadow:0 50px 100px rgb(0 0 0 / 55%);padding:36px;color:#1c0a05;display:flex;flex-direction:column;justify-content:space-between">
-    <small style="font-size:15px;font-weight:800;letter-spacing:.2em;opacity:.65">YOUR TOP ARTIST</small>
-    <div style="width:170px;height:170px;border-radius:50%;background:linear-gradient(140deg,#3a1a10,#7a2a1a);align-self:center;box-shadow:0 0 0 8px rgb(255 255 255 / 35%);display:grid;place-items:center;font-size:76px;color:#ffcf8a">♪</div>
-    <div><b style="font-family:Serif;font-weight:400;font-size:62px;line-height:.95;display:block">On repeat</b><span style="font-size:21px;font-weight:650;opacity:.75">312 plays this month</span></div>
-  </div>
-  <div style="position:absolute;left:690px;top:710px;width:330px;height:470px;border-radius:34px;rotate:8deg;z-index:5;background:#0a0f1d;border:1px solid rgb(120 255 170 / 30%);box-shadow:0 40px 80px rgb(0 0 0 / 50%);padding:32px;font-family:ui-monospace,Consolas,monospace;color:#8dffb4;display:flex;flex-direction:column;justify-content:space-between">
-    <small style="font-size:15px;letter-spacing:.18em;opacity:.7;padding-left:70px">&gt; LISTENER</small>
-    <div style="padding-left:56px"><b style="font-size:38px;display:block;line-height:1.08;white-space:nowrap">The<br />Night Owl</b><span style="font-size:17px;opacity:.7;white-space:nowrap">up after 11 pm</span></div>
-  </div>
+  <!-- real exports from the app's nine designs (docs/wrapped-samples) -->
+  <img src="assets/wrapped/mirage-titles-watch.jpg" alt="" style="position:absolute;left:84px;top:690px;width:268px;height:476px;border-radius:26px;rotate:-9deg;z-index:4;box-shadow:0 40px 80px rgb(0 0 0 / 55%);object-fit:cover" />
+  <img src="assets/wrapped/terminal-rhythm-music.jpg" alt="" style="position:absolute;right:84px;top:690px;width:268px;height:476px;border-radius:26px;rotate:9deg;z-index:4;box-shadow:0 40px 80px rgb(0 0 0 / 55%);object-fit:cover" />
+  <img src="assets/wrapped/solstice-artist-music.jpg" alt="" style="position:absolute;left:371px;top:630px;width:338px;height:601px;border-radius:32px;z-index:6;box-shadow:0 60px 120px rgb(0 0 0 / 65%), 0 0 0 1px rgb(255 255 255 / 12%);object-fit:cover" />
 
   <div class="foot"><span>Nine designs · share as images</span><div class="dots"><i></i><i></i><i></i><i class="on"></i><i></i></div></div>
 </section>
@@ -269,9 +270,9 @@
   <div style="position:absolute;left:72px;right:72px;top:420px;display:grid;grid-template-columns:1fr 1fr;gap:22px;z-index:5">
     <div class="liquid" style="border-radius:34px;padding:34px"><b style="font-size:30px;display:block;margin-bottom:10px">Glass everywhere</b><span style="font-size:21px;line-height:1.4;opacity:.82">Home, Browse, Music, Settings, Downloads and Theatre.</span></div>
     <div class="liquid" style="border-radius:34px;padding:34px"><b style="font-size:30px;display:block;margin-bottom:10px">Floating sheets</b><span style="font-size:21px;line-height:1.4;opacity:.82">Rounded, frosted, and small menus open right from their button.</span></div>
-    <div class="liquid" style="border-radius:34px;padding:34px"><b style="font-size:30px;display:block;margin-bottom:10px">A glass player</b><span style="font-size:21px;line-height:1.4;opacity:.82">The music player in the colours of the cover.</span></div>
+    <div class="liquid" style="border-radius:34px;padding:34px"><span class="img" style="float:right;width:84px;height:84px;border-radius:16px;margin-left:16px;background-image:url(assets/art/hmhas-cover.jpg)"></span><b style="font-size:30px;display:block;margin-bottom:10px">A glass player</b><span style="font-size:21px;line-height:1.4;opacity:.82">The music player in the colours of the cover.</span></div>
     <div class="liquid" style="border-radius:34px;padding:34px"><b style="font-size:30px;display:block;margin-bottom:10px">Glass that moves</b><span style="font-size:21px;line-height:1.4;opacity:.82">A tab bubble that stretches, buttons that swell.</span></div>
-    <div class="liquid" style="border-radius:34px;padding:34px"><b style="font-size:30px;display:block;margin-bottom:10px">Offline title pages</b><span style="font-size:21px;line-height:1.4;opacity:.82">Downloads show posters and open with no internet.</span></div>
+    <div class="liquid" style="border-radius:34px;padding:34px"><span class="img" style="float:right;width:64px;height:96px;border-radius:12px;margin-left:16px;background-image:url(assets/art/interstellar-poster.jpg)"></span><b style="font-size:30px;display:block;margin-bottom:10px">Offline title pages</b><span style="font-size:21px;line-height:1.4;opacity:.82">Downloads show posters and open with no internet.</span></div>
     <div class="liquid" style="border-radius:34px;padding:34px"><b style="font-size:30px;display:block;margin-bottom:10px">A new source</b><span style="font-size:21px;line-height:1.4;opacity:.82">MovieLinkBD joins the search on Android.</span></div>
   </div>
 
